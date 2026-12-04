@@ -1,0 +1,1533 @@
+{
+ "schema": 1,
+ "project": {
+  "name": "Bread Club",
+  "short": "Bread Club",
+  "customer": "the club member",
+  "team": "the Crumb & Co. team",
+  "repo": "",
+  "branch": "main",
+  "lang": "en"
+ },
+ "updated": "2026-12-04",
+ "reviewed": "",
+ "published": {
+  "url": "",
+  "d": ""
+ },
+ "sources": [
+  {
+   "kind": "transcript",
+   "ref": "sources/kickoff-bread-club.txt",
+   "read": "2026-12-04",
+   "note": "Kickoff of 2026-11-25 with Ana (owner), Bruno (kitchen and counter) and Leo (developer): 35 turns, 650 words, 4 minutes."
+  }
+ ],
+ "prs": [],
+ "tickets": [],
+ "columns": [
+  {
+   "k": "find",
+   "name": "Find the club",
+   "action": "Sees the club on Instagram or on the chalkboard at the counter and scans its QR code.",
+   "evidence": "An Instagram post; the chalkboard with a QR code. Neither made yet."
+  },
+  {
+   "k": "read",
+   "name": "Read about it",
+   "action": "Lands on a page that explains the club: what you get, the price, the two pickup days, the rules.",
+   "evidence": "The club page. Not built yet."
+  },
+  {
+   "k": "choose",
+   "name": "Choose a plan",
+   "action": "Picks one or two loaves a week, which loaf (sourdough, rye or seeded) and Friday or Saturday.",
+   "evidence": "The plan form on the club page. Not built yet."
+  },
+  {
+   "k": "join",
+   "name": "Pay and join",
+   "action": "Gives name, e-mail and card once and agrees to a charge on the 1st of every month.",
+   "evidence": "The payment page and a welcome e-mail. Not built yet."
+  },
+  {
+   "k": "skip",
+   "name": "Skip or pause",
+   "action": "If they can't come, opens their own link and skips the week before Wednesday at midnight, or pauses the club.",
+   "evidence": "Their personal link and the page it opens. Not built yet."
+  },
+  {
+   "k": "bake",
+   "name": "Wait for bread",
+   "action": "Waits. On Thursday at six the kitchen prints the bake list and bakes.",
+   "evidence": "None: it happens in the kitchen."
+  },
+  {
+   "k": "remind",
+   "name": "Get the reminder",
+   "action": "Receives an e-mail the day before pickup: your loaf will be ready tomorrow.",
+   "evidence": "The reminder e-mail. Not written yet."
+  },
+  {
+   "k": "pickup",
+   "name": "Collect the loaf",
+   "action": "Comes to the counter on Friday or Saturday, says their name and takes the loaf.",
+   "evidence": "The counter and the printed list. List not built yet."
+  },
+  {
+   "k": "renew",
+   "name": "Pay each month",
+   "action": "Does nothing: the card is charged on the 1st of the month.",
+   "evidence": "A charge on their card and a receipt e-mail. Not set up yet."
+  },
+  {
+   "k": "cancel",
+   "name": "Leave the club",
+   "action": "Opens the same link and leaves; the club stops at the next month.",
+   "evidence": "The same personal link and a confirmation e-mail. Not built yet."
+  }
+ ],
+ "pieces": [
+  {
+   "id": "qr-board",
+   "col": "find",
+   "lane": "front",
+   "name": "The QR code on the chalkboard and the Instagram link",
+   "level": 0,
+   "proposal": true,
+   "prs": [],
+   "what": "Brings people from the chalkboard at the counter and from Instagram to the club page.",
+   "how": "Proposed: one short address for the club page. A QR code of that address will be printed and fixed to the chalkboard at the counter; the same address will go in the Instagram bio and in the posts about the club. Scanning or tapping opens the club page (step 2). Nothing is sent to Instagram and nothing is recorded at this step.",
+   "tech": [
+    [
+     "Printed QR code",
+     "proposed: opens the club page from the chalkboard"
+    ],
+    [
+     "Instagram bio and posts",
+     "proposed: link to the same address, where most people hear about the club"
+    ]
+   ],
+   "why": [
+    "Ana: most people hear about it on Instagram, the rest at the counter, so both point at one page.",
+    "One address for both keeps it simple. Weak point: nobody will know which of the two brings more members; two addresses would tell, if Ana ever wants to know (not asked for)."
+   ],
+   "who": "Proposed from the kickoff of 2026-11-25 (Ana named Instagram and the chalkboard QR code); not approved yet.",
+   "files": [],
+   "missing": "Everything: the address of the club page, the printed QR code, the Instagram post.",
+   "deps": [
+    "club-page"
+   ],
+   "said": [
+    {
+     "q": "Instagram, mostly. And the chalkboard at the counter. They scan the QR code on the board and land on a page that explains the club.",
+     "who": "Ana, owner of Crumb & Co.",
+     "src": "sources/kickoff-bread-club.txt"
+    }
+   ],
+   "unverified": "Who prints the QR code and writes the posts was not discussed; assumed to be the bakery team."
+  },
+  {
+   "id": "club-page",
+   "col": "read",
+   "lane": "front",
+   "name": "The page that explains the club",
+   "level": 0,
+   "proposal": true,
+   "prs": [],
+   "what": "Tells a visitor on one page what the club is, what it costs, the two pickup days, and how to skip, pause or leave.",
+   "how": "Proposed: one public page on the bakery's existing website. At the top, the promise in Ana's words: sign up once and your loaf is waiting. Then the two plans with their monthly price, the three loaves, the two pickup days (Friday or Saturday), that the charge comes on the 1st of each month, that a week can be skipped until Wednesday at midnight, that a loaf not collected is lost, that pickup is at the counter by name, and that leaving takes one click. The plan form (step 3) sits on the same page.",
+   "tech": [
+    [
+     "A page on the bakery's existing website",
+     "proposed: served by the site that already takes cake orders; its framework was not read"
+    ]
+   ],
+   "why": [
+    "The rules before the money: a member who knows that skips close on Wednesday and that a missed pickup is lost is less likely to feel cheated.",
+    "Same site as the cake orders: no new hosting bill (Ana asked not to pay for another service if not needed).",
+    "Weak point: the price is not known yet, so the page cannot be written until Ana gives it."
+   ],
+   "who": "Proposed from the kickoff of 2026-11-25; the wording and the prices are Ana's to approve.",
+   "files": [],
+   "missing": "The monthly price of each plan (an ask for Ana), the text, photos of the three loaves.",
+   "deps": [],
+   "said": [
+    {
+     "q": "So, a Bread Club. You sign up once and your loaf is waiting for you.",
+     "who": "Ana, owner of Crumb & Co.",
+     "src": "sources/kickoff-bread-club.txt"
+    }
+   ],
+   "unverified": "The bakery's current website and its code were not given to me: whether the club page fits on it is Leo's call."
+  },
+  {
+   "id": "plan-form",
+   "col": "choose",
+   "lane": "front",
+   "name": "Pick a plan, a loaf and a pickup day",
+   "level": 0,
+   "proposal": true,
+   "prs": [],
+   "what": "The visitor chooses one or two loaves a week, which loaf, and Friday or Saturday.",
+   "how": "Proposed: three choices on the club page, every option visible at once (no drop-downs): plan (one loaf a week or two loaves a week), loaf (sourdough, rye or seeded), pickup day (Friday or Saturday). Then name and e-mail. The button goes on to payment (step 4). Nothing is saved until the payment goes through; in the first test slice the choice will be saved straight away, on the test address only (see Next steps).",
+   "tech": [
+    [
+     "A form on the club page",
+     "proposed: three choices plus name and e-mail"
+    ]
+   ],
+   "why": [
+    "Exactly the choices Ana listed, no more: fewer options, fewer mistakes on the bake list.",
+    "Two pickup days only, because Bruno cannot bake club bread every day.",
+    "Weak point: on the two-loaf plan, the kickoff did not say whether the loaves can be of two kinds; proposed here as one kind per member."
+   ],
+   "who": "Proposed from the kickoff of 2026-11-25; not approved yet.",
+   "files": [],
+   "missing": "Not discussed in the kickoff: two kinds of loaf on the two-loaf plan; changing loaf or day later; a phone number (only needed if WhatsApp comes later).",
+   "deps": [
+    "club-page",
+    "join-api"
+   ],
+   "said": [
+    {
+     "q": "On that page they pick a plan. One loaf a week or two loaves a week. And they pick which loaf, sourdough, rye or the seeded one.",
+     "who": "Ana, owner of Crumb & Co.",
+     "src": "sources/kickoff-bread-club.txt"
+    },
+    {
+     "q": "Yes, Friday or Saturday. That's it. Two pickup days. Bruno can't bake club bread every day.",
+     "who": "Ana, owner of Crumb & Co.",
+     "src": "sources/kickoff-bread-club.txt"
+    }
+   ],
+   "unverified": "One kind of loaf per member is my proposal, not something Ana said."
+  },
+  {
+   "id": "pay-page",
+   "col": "join",
+   "lane": "front",
+   "name": "Pay and join",
+   "level": 0,
+   "proposal": true,
+   "prs": [],
+   "what": "The visitor gives their card once and agrees to be charged every month on the 1st.",
+   "how": "Proposed: after the plan form, the visitor goes to the payment page of the chosen payment service (Stripe or Mercado Pago, still open), which shows the plan, the monthly price and the charge date, and takes the card. The card number never touches the bakery's site. When the payment service confirms, the visitor comes back to a 'Welcome to the club' page that says when their first loaf will be ready.",
+   "tech": [
+    [
+     "The payment service's own checkout page",
+     "proposed: takes the card and the agreement to monthly charges; which service is Ana's open decision"
+    ]
+   ],
+   "why": [
+    "The payment service's page, not a form of our own: card numbers stay with the payment service and the bakery never has to protect them.",
+    "Weak point: until Ana chooses the service this page cannot be built; the first test slice leaves payment out."
+   ],
+   "who": "Proposed; it waits for Ana's choice of payment service (open).",
+   "files": [],
+   "missing": "The payment service (Ana's decision), the plan prices (an ask for Ana), and what someone who joins mid-month pays for the first month (not discussed).",
+   "deps": [
+    "charge-provider",
+    "join-api"
+   ],
+   "said": [
+    {
+     "q": "Monthly. Charged on the first of the month. I don't want to chase anybody for money.",
+     "who": "Ana, owner of Crumb & Co.",
+     "src": "sources/kickoff-bread-club.txt"
+    }
+   ],
+   "unverified": "Whether each service's checkout can show 'charged on the 1st' and handle a partial first month was not checked."
+  },
+  {
+   "id": "welcome-mail",
+   "col": "join",
+   "lane": "front",
+   "name": "The welcome e-mail with the member's own link",
+   "level": 0,
+   "proposal": true,
+   "prs": [],
+   "what": "Confirms the plan, loaf and day, says when the first loaf is ready, and gives the member their personal link to skip, pause or leave.",
+   "how": "Proposed: sent as soon as the member is saved. It repeats the plan, the loaf, the pickup day, the date of the first pickup and of the next charge, the skip deadline (Wednesday at midnight), and the member's personal link (skip, pause, leave). Every later club e-mail carries the same link. Not named in the kickoff: added so the skip link reaches the member before their first Wednesday.",
+   "tech": [
+    [
+     "E-mail",
+     "proposed: sent through the club's e-mail sender (this step)"
+    ]
+   ],
+   "why": [
+    "Ana wants skip, pause and cancel from a link in the e-mail; the only e-mail named in the kickoff is the reminder, which comes after the skip deadline, so the link must reach the member earlier at least once.",
+    "Added by the map, not by Ana: she may remove it."
+   ],
+   "who": "Proposed by the map, not said in the kickoff; Ana to approve or remove.",
+   "files": [],
+   "missing": "The text; the sender (an open team decision).",
+   "deps": [
+    "mail-service",
+    "manage-link"
+   ],
+   "said": [
+    {
+     "q": "They must be able to skip a week or pause the club, from a link in the e-mail.",
+     "who": "Ana, owner of Crumb & Co.",
+     "src": "sources/kickoff-bread-club.txt"
+    }
+   ],
+   "unverified": "Whether the payment service's own receipt could carry this instead was not checked."
+  },
+  {
+   "id": "join-api",
+   "col": "join",
+   "lane": "api",
+   "name": "Save the member once the payment goes through",
+   "level": 0,
+   "proposal": true,
+   "prs": [],
+   "what": "Creates the member with their plan, loaf and day only when the payment service confirms, and never twice.",
+   "how": "Proposed: the payment service will notify the bakery's server that a subscription started. The server checks that the notice is genuine, stores the notice's id first, then creates the member (name, e-mail, plan, loaf, pickup day, status active, the payment service's customer id) and sends the welcome e-mail. A notice that arrives twice finds its id already stored and does nothing more. In the first test slice, before a payment service is chosen, the route will save straight from the form, on the test address only.",
+   "tech": [
+    [
+     "A route on the bakery's server",
+     "proposed: receives the payment service's signed notice"
+    ],
+    [
+     "Payment service notices (webhooks)",
+     "proposed: tell the server that a subscription started"
+    ]
+   ],
+   "why": [
+    "Save after the payment, not before: nobody on the bake list who never paid.",
+    "Idempotent (doing it twice has the same effect as once): payment services resend notices, and a member must never be created twice.",
+    "Weak point: if a notice never arrives, a paying member is missing from the lists; the payment service's dashboard is the fallback check."
+   ],
+   "who": "Proposed; the notice it reads depends on Ana's choice of payment service (open).",
+   "files": [],
+   "missing": "Everything; the real version waits for the payment service. Not discussed: whether someone who joins after Wednesday midnight gets a loaf that same week (proposed: no, they start the next week).",
+   "deps": [
+    "members-table",
+    "charge-provider"
+   ],
+   "unverified": "The cake-order site's existing Stripe set-up was not read."
+  },
+  {
+   "id": "manage-link",
+   "col": "join",
+   "lane": "api",
+   "name": "A personal link only that member can use",
+   "level": 0,
+   "proposal": true,
+   "prs": [],
+   "what": "Lets a member skip, pause or leave from any club e-mail, with no password.",
+   "how": "Proposed: when a member is saved, the server will create a long random code for them and keep it with the member. Each club e-mail carries an address with that code; opening it shows that member's own page (skip, pause, leave) and nobody else's. No account, no password. The page will show only the first name and the plan, never the card or the e-mail address.",
+   "tech": [
+    [
+     "A random code per member",
+     "proposed: the key inside the personal link"
+    ]
+   ],
+   "why": [
+    "Ana asked for skip, pause and cancel from a link in the e-mail, with no calls and no forms: members do not sign in.",
+    "Weak point: a forwarded e-mail lets whoever opens it act for that member; the page shows as little as possible, and could ask for the e-mail address before a cancel if that ever becomes a problem."
+   ],
+   "who": "Proposed by the map to make Ana's 'link in the e-mail' safe; not said in the kickoff.",
+   "files": [],
+   "missing": "Everything.",
+   "deps": [
+    "members-table"
+   ],
+   "said": [
+    {
+     "q": "Same link. Cancel stops the next month. No calls, no forms.",
+     "who": "Ana, owner of Crumb & Co.",
+     "src": "sources/kickoff-bread-club.txt"
+    }
+   ],
+   "unverified": "Not discussed in the kickoff: added by me."
+  },
+  {
+   "id": "members-table",
+   "col": "join",
+   "lane": "data",
+   "name": "Keep the members",
+   "level": 0,
+   "proposal": true,
+   "prs": [],
+   "what": "One list of the club members, with plan, loaf, pickup day and status, beside the cake orders.",
+   "how": "Proposed: a new table in the Postgres database the cake orders already use. One row per member: name, e-mail, plan (one or two loaves), loaf (sourdough, rye or seeded), pickup day (Friday or Saturday), status (active, paused, leaving, cancelled), date joined, the payment service's customer id, and the code of the personal link. Members who leave are kept and marked, not deleted.",
+   "tech": [
+    [
+     "Postgres (the cake orders' database)",
+     "proposed: a members table beside the cake orders; already backed up, per Leo"
+    ]
+   ],
+   "why": [
+    "Same database: no new service to pay for, and it is already backed up.",
+    "Weak point: club data and cake orders share one database, so a careless change to one can reach the other; separate tables and reviewed migrations keep them apart."
+   ],
+   "who": "Taken in the kickoff of 2026-11-25: Ana left it to Leo ('that part is yours'), and Leo chose the same Postgres.",
+   "files": [],
+   "missing": "Everything. Not discussed: how long the data of members who left is kept.",
+   "deps": [],
+   "said": [
+    {
+     "q": "Where do we keep all this? Same database as the cake orders?",
+     "who": "Leo, developer",
+     "src": "sources/kickoff-bread-club.txt"
+    },
+    {
+     "q": "Whatever you think is right. That part is yours, just don't make me pay for another service if we don't need it.",
+     "who": "Ana, owner of Crumb & Co.",
+     "src": "sources/kickoff-bread-club.txt"
+    },
+    {
+     "q": "Then the same Postgres. It's already backed up.",
+     "who": "Leo, developer",
+     "src": "sources/kickoff-bread-club.txt"
+    }
+   ],
+   "unverified": "The cake orders' database and its backups were not seen; 'already backed up' is Leo's word.",
+   "decision": {
+    "question": "Where do we keep the club's members?",
+    "options": [
+     {
+      "k": "A",
+      "name": "The cake orders' Postgres",
+      "gain": "no new bill; already backed up",
+      "cost": "shares one database with the cake orders"
+     },
+     {
+      "k": "B",
+      "name": "A separate database service",
+      "gain": "club data kept apart",
+      "cost": "one more service to pay for and back up, which Ana asked to avoid"
+     }
+    ],
+    "recommended": "A",
+    "who": "team",
+    "state": "taken",
+    "chosen": "A",
+    "d": "2026-11-25",
+    "by": "Leo (Ana handed it over in the kickoff)"
+   }
+  },
+  {
+   "id": "charge-provider",
+   "col": "join",
+   "lane": "external",
+   "name": "Charge every month",
+   "level": 0,
+   "proposal": true,
+   "prs": [],
+   "what": "Charges each member on the 1st of every month, so nobody has to chase anybody for money.",
+   "how": "Proposed: a monthly subscription per member at the payment service, set to charge on the 1st of the month. The service keeps the card, charges it, retries a failed card, and notifies the server of each result (steps 4 and 9). Which service is Ana's choice, after her accountant compares the fees on recurring payments; Leo writes both options with what each costs.",
+   "tech": [
+    [
+     "Stripe subscriptions or Mercado Pago",
+     "proposed: the monthly charge; the choice is open"
+    ]
+   ],
+   "why": [
+    "Ana: monthly, on the 1st, no chasing.",
+    "Weak point: the fees on recurring payments are not known yet (not checked)."
+   ],
+   "who": "Open: Ana decides after talking to her accountant; Leo brings both options with their costs.",
+   "files": [],
+   "missing": "The choice; the plan prices; the first-month rule for someone who joins mid-month; the rule for a card that keeps failing (proposed at step 9).",
+   "deps": [],
+   "said": [
+    {
+     "q": "Monthly. Charged on the first of the month. I don't want to chase anybody for money.",
+     "who": "Ana, owner of Crumb & Co.",
+     "src": "sources/kickoff-bread-club.txt"
+    },
+    {
+     "q": "For the charging we can use Stripe subscriptions, we already have Stripe for the cake orders. Or Mercado Pago, which you mentioned last week.",
+     "who": "Leo, developer",
+     "src": "sources/kickoff-bread-club.txt"
+    },
+    {
+     "q": "I honestly don't know yet. My accountant said something about the fees on recurring payments. Let me talk to her before we pick one.",
+     "who": "Ana, owner of Crumb & Co.",
+     "src": "sources/kickoff-bread-club.txt"
+    },
+    {
+     "q": "I'll write both options down with what each costs us, and you decide.",
+     "who": "Leo, developer",
+     "src": "sources/kickoff-bread-club.txt"
+    }
+   ],
+   "unverified": "The fees of both services were not checked. Whether each can charge every member on the 1st, and what it does with a partial first month, was not checked.",
+   "decision": {
+    "question": "Which service charges the members every month?",
+    "options": [
+     {
+      "k": "A",
+      "name": "Stripe subscriptions",
+      "gain": "already used for the cake orders: one account, one dashboard, one payout to reconcile; Leo knows it",
+      "cost": "fees on recurring payments not checked; Ana's accountant is looking at them"
+     },
+     {
+      "k": "B",
+      "name": "Mercado Pago subscriptions",
+      "gain": "the option Ana raised the week before; her accountant may find lower fees (not checked)",
+      "cost": "a second payment service beside Stripe: two dashboards and two payouts to reconcile; fees not checked"
+     }
+    ],
+    "recommended": "A",
+    "who": "owner",
+    "state": "open",
+    "undo": "Hard to undo once members have joined: moving live subscriptions to another service usually means asking members to enter their card again (not checked for these two). Recommended A unless the accountant finds Mercado Pago clearly cheaper."
+   }
+  },
+  {
+   "id": "mail-service",
+   "col": "join",
+   "lane": "external",
+   "name": "Send the club's e-mails",
+   "level": 0,
+   "proposal": true,
+   "prs": [],
+   "what": "Sends the welcome e-mail, the weekly reminder and the confirmations of skip, pause and leave.",
+   "how": "Proposed: one e-mail sender for every club e-mail, used by the server. If the cake-order site already sends e-mails, the club uses the same sender; if not, a transactional e-mail service (one made for automatic e-mails) on a free plan. Every club e-mail carries the member's personal link.",
+   "tech": [
+    [
+     "E-mail sender",
+     "proposed: the cake-order site's, if it has one"
+    ]
+   ],
+   "why": [
+    "E-mail first, as Ana chose: free per message.",
+    "Weak point: if a paid plan turns out to be needed, it becomes Ana's decision, since she asked not to pay for another service."
+   ],
+   "who": "Open, for the team: Leo picks once he has looked at the cake-order site.",
+   "files": [],
+   "missing": "The choice; the address the e-mails come from (ideally the bakery's own).",
+   "deps": [],
+   "said": [
+    {
+     "q": "E-mail is free, though. WhatsApp costs per message, doesn't it?",
+     "who": "Ana, owner of Crumb & Co.",
+     "src": "sources/kickoff-bread-club.txt"
+    }
+   ],
+   "unverified": "Whether the cake-order site sends e-mails today was not checked; free-plan limits and prices were not checked.",
+   "decision": {
+    "question": "Which service sends the club's e-mails?",
+    "options": [
+     {
+      "k": "A",
+      "name": "The sender the cake-order site already uses",
+      "gain": "no new service, no new bill",
+      "cost": "only if the site has one (not checked)"
+     },
+     {
+      "k": "B",
+      "name": "A transactional e-mail service on a free plan",
+      "gain": "made for automatic e-mails, good delivery",
+      "cost": "one more account; limits and prices not checked; a paid plan goes back to Ana"
+     }
+    ],
+    "recommended": "A",
+    "who": "team",
+    "state": "open"
+   }
+  },
+  {
+   "id": "skip-week",
+   "col": "skip",
+   "lane": "front",
+   "name": "Skip a week",
+   "level": 0,
+   "proposal": true,
+   "prs": [],
+   "what": "A member says they won't come this week, so Bruno doesn't bake their loaf.",
+   "how": "Proposed: on the member's own page (opened from their personal link), a 'Skip this week' button until Wednesday at midnight; after that the button offers the next week and says why. A skip takes the loaf off the Thursday bake list and the counter list and sends a short confirmation e-mail. Open: how the link reaches the member before Wednesday, since the reminder arrives after the deadline.",
+   "tech": [
+    [
+     "The member's own page",
+     "proposed: opened from the personal link"
+    ]
+   ],
+   "why": [
+    "Ana: a member who did not skip before Thursday loses the loaf, so skipping must be easy.",
+    "Weak point found in the kickoff: the only e-mail named there is the reminder, sent the day before pickup (Thursday or Friday), after the Wednesday deadline. A link in the reminder can only skip the following week."
+   ],
+   "who": "Proposed from the kickoff of 2026-11-25; how the link arrives in time is Ana's open decision.",
+   "files": [],
+   "missing": "Ana's choice of how the skip link reaches members before Wednesday.",
+   "deps": [
+    "skip-api",
+    "manage-link"
+   ],
+   "said": [
+    {
+     "q": "Then they lose it. Unless they skipped the week before Thursday. They must be able to skip a week or pause the club, from a link in the e-mail.",
+     "who": "Ana, owner of Crumb & Co.",
+     "src": "sources/kickoff-bread-club.txt"
+    },
+    {
+     "q": "Skip has to close Wednesday at midnight. After that the dough is already going.",
+     "who": "Bruno, kitchen and counter",
+     "src": "sources/kickoff-bread-club.txt"
+    },
+    {
+     "q": "Then every week, the day before pickup, they get a reminder.",
+     "who": "Ana, owner of Crumb & Co.",
+     "src": "sources/kickoff-bread-club.txt"
+    }
+   ],
+   "unverified": "'Wednesday at midnight' is read as the end of Wednesday (00:00 on Thursday), bakery time; Bruno to confirm.",
+   "decision": {
+    "question": "How does a member get the skip link before Wednesday at midnight, when the reminder comes after it?",
+    "options": [
+     {
+      "k": "A",
+      "name": "The link in every e-mail",
+      "gain": "no extra e-mail: the welcome e-mail and every reminder carry the link and the deadline",
+      "cost": "the reminder arrives after this week's deadline, so it only helps for the following week; members who forget lose that week's loaf"
+     },
+     {
+      "k": "B",
+      "name": "A short e-mail early in the week",
+      "gain": "every Monday (proposed day) one line: your loaf is coming, skip by Wednesday midnight, with the link; fewer loaves lost and fewer wasted for Bruno",
+      "cost": "a second e-mail a week per member (free per Ana; sending limits not checked); some may find it too many"
+     },
+     {
+      "k": "C",
+      "name": "Move the reminder to Wednesday",
+      "gain": "one e-mail a week that arrives before the deadline",
+      "cost": "it is no longer 'the day before pickup', which is what Ana asked for"
+     }
+    ],
+    "recommended": "B",
+    "who": "owner",
+    "state": "open",
+    "undo": "Easy to undo: an e-mail can be added or dropped any week."
+   }
+  },
+  {
+   "id": "pause-club",
+   "col": "skip",
+   "lane": "front",
+   "name": "Pause the club",
+   "level": 0,
+   "proposal": true,
+   "prs": [],
+   "what": "A member stops their loaves for a while (a holiday) without leaving the club.",
+   "how": "Proposed: on the same personal page, 'Pause', with a return date or until they come back. A paused member is off the bake list and the counter list from the next list after Wednesday at midnight, gets no reminders, and sees a 'Resume' button. What a pause, or a skipped week, does to the monthly charge is Ana's open decision.",
+   "tech": [
+    [
+     "The member's own page",
+     "proposed: the same page as skip and leave"
+    ]
+   ],
+   "why": [
+    "Ana asked for pause next to skip, from the same link.",
+    "Weak point: the kickoff did not say whether a paused or skipped member still pays the full month."
+   ],
+   "who": "Proposed from the kickoff of 2026-11-25; the money rule is Ana's open decision.",
+   "files": [],
+   "missing": "Ana's decision on the charge; the longest pause allowed (not discussed).",
+   "deps": [
+    "skip-api",
+    "manage-link"
+   ],
+   "said": [
+    {
+     "q": "They must be able to skip a week or pause the club, from a link in the e-mail.",
+     "who": "Ana, owner of Crumb & Co.",
+     "src": "sources/kickoff-bread-club.txt"
+    }
+   ],
+   "unverified": "Whether each payment service can pause a subscription for a month was not checked.",
+   "decision": {
+    "question": "What does a skipped week or a pause do to the monthly charge?",
+    "options": [
+     {
+      "k": "A",
+      "name": "Nothing: the price stays",
+      "gain": "the charge on the 1st is always the same; simplest to build and to explain",
+      "cost": "a member away for a month still pays for bread they don't get, and may cancel instead"
+     },
+     {
+      "k": "B",
+      "name": "Every skipped week comes off the next charge",
+      "gain": "members pay only for the loaves they take",
+      "cost": "each month's charge must be worked out from the skips; more work with either payment service, and less income per member"
+     },
+     {
+      "k": "C",
+      "name": "Skips are not credited; a whole-month pause is not charged",
+      "gain": "members away for a month pay nothing that month; the charge on the 1st stays simple",
+      "cost": "short skips cost the member; the club page must say so in one line"
+     }
+    ],
+    "recommended": "C",
+    "who": "owner",
+    "state": "open",
+    "undo": "Easy to change before launch; after members join, changing it changes what they were promised."
+   }
+  },
+  {
+   "id": "skip-api",
+   "col": "skip",
+   "lane": "api",
+   "name": "Skips close Wednesday at midnight",
+   "level": 0,
+   "proposal": true,
+   "prs": [],
+   "what": "Records a skip or a pause and refuses a skip for this week once the dough is going.",
+   "how": "Proposed: a route that receives a skip or a pause with the member's personal code. It checks the code, then the clock in the bakery's time zone: before the end of Wednesday the skip counts for this week's pickup; after it, the route refuses and offers next week. It stores the skip or pause and sends the confirmation e-mail. The same deadline applies to Friday and Saturday members.",
+   "tech": [
+    [
+     "A route on the bakery's server",
+     "proposed: checks the code and the deadline"
+    ]
+   ],
+   "why": [
+    "The deadline lives on the server, not on the page: a page left open since Tuesday cannot skip on Thursday.",
+    "Bruno's rule: after Wednesday midnight the dough is already going.",
+    "Weak point: the server must use the bakery's time zone; a server set to another zone would close skips hours early or late."
+   ],
+   "who": "Proposed from the kickoff of 2026-11-25; not approved yet.",
+   "files": [],
+   "missing": "Everything.",
+   "deps": [
+    "skips-table",
+    "manage-link",
+    "mail-service"
+   ],
+   "said": [
+    {
+     "q": "Skip has to close Wednesday at midnight. After that the dough is already going.",
+     "who": "Bruno, kitchen and counter",
+     "src": "sources/kickoff-bread-club.txt"
+    },
+    {
+     "q": "Skip closes Wednesday midnight. Noted.",
+     "who": "Leo, developer",
+     "src": "sources/kickoff-bread-club.txt"
+    }
+   ],
+   "unverified": "That Saturday members share Friday's deadline is my reading: Bruno only spoke of baking for Friday."
+  },
+  {
+   "id": "skips-table",
+   "col": "skip",
+   "lane": "data",
+   "name": "Keep the skips and pauses",
+   "level": 0,
+   "proposal": true,
+   "prs": [],
+   "what": "Remembers which members skipped which week, and who is paused until when.",
+   "how": "Proposed: a table in the same Postgres: one row per skip (member, week) and one per pause (member, from, until or open-ended). The bake list, the counter list and the reminders read it; only the skip route writes to it.",
+   "tech": [
+    [
+     "Postgres (the cake orders' database)",
+     "proposed: skips and pauses beside the members"
+    ]
+   ],
+   "why": [
+    "A row per skip, not a flag on the member: the history shows how often people skip, which helps Ana judge the club later.",
+    "Weak point: none beyond the shared database (see Keep the members)."
+   ],
+   "who": "Proposed; follows Leo's choice of the same Postgres (kickoff, 2026-11-25).",
+   "files": [],
+   "missing": "Everything.",
+   "deps": [
+    "members-table"
+   ]
+  },
+  {
+   "id": "bake-list",
+   "col": "bake",
+   "lane": "back",
+   "name": "The bake list, Thursday at six",
+   "level": 0,
+   "proposal": true,
+   "prs": [],
+   "what": "Tells Bruno exactly how many loaves of each kind to bake for Friday and for Saturday.",
+   "how": "Proposed: a staff page, behind the staff sign-in, ready every Thursday at 18:00. For each pickup day (Friday, Saturday) and each loaf (sourdough, rye, seeded): the active members of that day, minus this week's skips, minus paused members; a two-loaf plan counts two. A Print button puts it on one page. Today there is no list: Bruno would have to count an e-mail inbox, which he refused.",
+   "tech": [
+    [
+     "A staff page on the bakery's existing website",
+     "proposed: shows and prints the counts"
+    ]
+   ],
+   "why": [
+    "Exact counts from real sign-ups, as Ana asked: no forecast.",
+    "Ready at 18:00 on Thursday, after the skip deadline, so it does not change once printed.",
+    "Weak point: a member who joins on Thursday afternoon would change the count after printing; proposed rule: new members start the following week (not discussed)."
+   ],
+   "who": "Proposed from the kickoff of 2026-11-25; not approved yet.",
+   "files": [],
+   "missing": "Everything. Not discussed: whether Saturday's loaves are baked on Thursday night or Friday night (the list covers both days either way).",
+   "deps": [
+    "bake-count",
+    "staff-login"
+   ],
+   "said": [
+    {
+     "q": "Every Thursday night I need to know how many sourdough loaves to bake for Friday. Right now that would be me counting an e-mail inbox. I won't do that.",
+     "who": "Bruno, kitchen and counter",
+     "src": "sources/kickoff-bread-club.txt"
+    },
+    {
+     "q": "So you need a bake list. Per pickup day, per loaf type, how many.",
+     "who": "Leo, developer",
+     "src": "sources/kickoff-bread-club.txt"
+    },
+    {
+     "q": "A bake list I can print. On Thursday at six.",
+     "who": "Bruno, kitchen and counter",
+     "src": "sources/kickoff-bread-club.txt"
+    }
+   ]
+  },
+  {
+   "id": "bake-count",
+   "col": "bake",
+   "lane": "api",
+   "name": "Count the loaves",
+   "level": 0,
+   "proposal": true,
+   "prs": [],
+   "what": "Adds up members, skips and pauses into the counts per day and per loaf, and the names for the counter.",
+   "how": "Proposed: a route behind the staff sign-in that counts, for the coming Friday and Saturday, the active members per loaf, minus that week's skips and the paused members, with two-loaf plans counting two. The same route gives the names for the counter list. The count is exact: no AI forecast (Ana said no in the kickoff).",
+   "tech": [
+    [
+     "A route on the bakery's server",
+     "proposed: one database query per list"
+    ]
+   ],
+   "why": [
+    "One place counts: the bake list and the counter list can never disagree.",
+    "Weak point: the rules for two-loaf plans and late joiners must be settled before it is built."
+   ],
+   "who": "Proposed from the kickoff of 2026-11-25; not approved yet.",
+   "files": [],
+   "missing": "Everything.",
+   "deps": [
+    "members-table",
+    "skips-table",
+    "staff-login"
+   ],
+   "said": [
+    {
+     "q": "Not now. The bake list is exact, people signed up. We don't need to guess.",
+     "who": "Ana, owner of Crumb & Co.",
+     "src": "sources/kickoff-bread-club.txt"
+    }
+   ]
+  },
+  {
+   "id": "staff-login",
+   "col": "bake",
+   "lane": "api",
+   "name": "Only the staff see the lists",
+   "level": 0,
+   "proposal": true,
+   "prs": [],
+   "what": "Keeps the members' names and e-mails, and the lists, behind a staff sign-in.",
+   "how": "Proposed: the bake list, the counter list and the members list open only after a staff sign-in. If the cake-order site already has a sign-in for the staff, the club uses it; if not, a sign-in for the few people of the bakery, one account each, no shared password. Members never sign in: they use their personal link.",
+   "tech": [
+    [
+     "Staff sign-in",
+     "proposed: the cake-order site's, if it has one (not read)"
+    ]
+   ],
+   "why": [
+    "Leo: the members list goes behind a login; it holds customers' names and e-mails.",
+    "One account per person, not a shared password: someone who leaves the bakery can be removed alone.",
+    "Weak point: unknown until the cake-order site's sign-in is read."
+   ],
+   "who": "Proposed from the kickoff of 2026-11-25 (Leo: behind a login); not approved yet.",
+   "files": [],
+   "missing": "Everything; which staff need an account (not discussed).",
+   "deps": [],
+   "said": [
+    {
+     "q": "A members list for the staff, then. Behind a login.",
+     "who": "Leo, developer",
+     "src": "sources/kickoff-bread-club.txt"
+    }
+   ],
+   "unverified": "Whether the cake-order site has a staff sign-in was not checked."
+  },
+  {
+   "id": "reminder-mail",
+   "col": "remind",
+   "lane": "front",
+   "name": "Your loaf will be ready tomorrow",
+   "level": 0,
+   "proposal": true,
+   "prs": [],
+   "what": "The day before pickup, every member who did not skip or pause gets a short e-mail.",
+   "how": "Proposed: on Thursday for Friday members and on Friday for Saturday members, an e-mail: your loaf (with its kind) will be ready tomorrow at the counter; just say your name. It carries the personal link (skip next week, pause, leave). Members who skipped or paused get none. E-mail first; WhatsApp later, once people have joined.",
+   "tech": [
+    [
+     "E-mail",
+     "the reminder, through the club's e-mail sender"
+    ]
+   ],
+   "why": [
+    "E-mail costs nothing per message; WhatsApp business messages cost per message (price not checked).",
+    "Weak point: Bruno says nobody reads e-mail. If members miss reminders, more loaves go uncollected; WhatsApp stays the next option."
+   ],
+   "who": "Taken in the kickoff of 2026-11-25: Ana chose e-mail now and WhatsApp later; Bruno preferred WhatsApp.",
+   "files": [],
+   "missing": "The text; the time of day it goes out (not discussed).",
+   "deps": [
+    "reminder-job"
+   ],
+   "said": [
+    {
+     "q": "Then every week, the day before pickup, they get a reminder. Your loaf will be ready tomorrow, something like that.",
+     "who": "Ana, owner of Crumb & Co.",
+     "src": "sources/kickoff-bread-club.txt"
+    },
+    {
+     "q": "WhatsApp. Nobody reads e-mail. Half of our regulars message us on WhatsApp already.",
+     "who": "Bruno, kitchen and counter",
+     "src": "sources/kickoff-bread-club.txt"
+    },
+    {
+     "q": "It does, through the official business API. A few cents per message. I'd have to check the current price.",
+     "who": "Leo, developer",
+     "src": "sources/kickoff-bread-club.txt"
+    },
+    {
+     "q": "Then start with e-mail and we look at WhatsApp later. Let's not spend on that before we know people join.",
+     "who": "Ana, owner of Crumb & Co.",
+     "src": "sources/kickoff-bread-club.txt"
+    }
+   ],
+   "unverified": "WhatsApp's price per message was not checked (Leo said he would check).",
+   "decision": {
+    "question": "Which channel carries the weekly reminder?",
+    "options": [
+     {
+      "k": "A",
+      "name": "E-mail",
+      "gain": "free per message (Ana); every member gives an e-mail",
+      "cost": "Bruno: nobody reads e-mail"
+     },
+     {
+      "k": "B",
+      "name": "WhatsApp (official business API)",
+      "gain": "half the regulars already message the bakery there (Bruno)",
+      "cost": "a few cents per message (Leo; price not checked) and a phone number per member"
+     }
+    ],
+    "recommended": "A",
+    "who": "owner",
+    "state": "taken",
+    "chosen": "A",
+    "d": "2026-11-25",
+    "by": "Ana",
+    "undo": "Easy to add WhatsApp later; members would then need to give a phone number."
+   }
+  },
+  {
+   "id": "reminder-job",
+   "col": "remind",
+   "lane": "api",
+   "name": "Send the reminders on time",
+   "level": 0,
+   "proposal": true,
+   "prs": [],
+   "what": "Sends each reminder on the right day to the right members, once.",
+   "how": "Proposed: a scheduled task on the server runs on Thursday (for Friday members) and on Friday (for Saturday members). It reads the active members of that day, leaves out skips and pauses, sends one e-mail each through the club's sender, and notes who got it so a second run sends nothing twice.",
+   "tech": [
+    [
+     "A scheduled task on the bakery's server",
+     "proposed: runs on Thursday and on Friday"
+    ]
+   ],
+   "why": [
+    "Same counts as the bake list: whoever gets a reminder has a loaf baked.",
+    "Noting each reminder sent: a task that runs twice would otherwise e-mail everyone twice.",
+    "Weak point: if the server is down at that hour, nobody gets a reminder until the task runs again."
+   ],
+   "who": "Proposed from the kickoff of 2026-11-25; not approved yet.",
+   "files": [],
+   "missing": "Everything; the hour it runs (not discussed).",
+   "deps": [
+    "members-table",
+    "skips-table",
+    "mail-service"
+   ]
+  },
+  {
+   "id": "pickup-counter",
+   "col": "pickup",
+   "lane": "front",
+   "name": "Say your name, take your loaf",
+   "level": 0,
+   "proposal": true,
+   "prs": [],
+   "what": "The member comes to the counter on their day, says their name and takes the loaf.",
+   "how": "Proposed (Bruno's rule): no app and no code. The member says their name at the counter; the staff find it on the printed counter list, tick it and hand over the loaf. A member who does not come loses that week's loaf, unless they skipped before Wednesday at midnight.",
+   "tech": [
+    [
+     "The printed counter list",
+     "the staff tick each name by hand"
+    ]
+   ],
+   "why": [
+    "Bruno: keep it simple, no apps, no codes.",
+    "Weak point: two members with the same name; the list shows the loaf and the plan beside each name to tell them apart."
+   ],
+   "who": "Taken in the kickoff of 2026-11-25 by Bruno (name only) and Ana (a loaf not collected is lost).",
+   "files": [],
+   "missing": "Not discussed: what the staff do with loaves nobody collected.",
+   "deps": [
+    "counter-list"
+   ],
+   "said": [
+    {
+     "q": "They say their name. We tick it on the list. Keep it simple. No apps, no codes.",
+     "who": "Bruno, kitchen and counter",
+     "src": "sources/kickoff-bread-club.txt"
+    },
+    {
+     "q": "Then they lose it. Unless they skipped the week before Thursday.",
+     "who": "Ana, owner of Crumb & Co.",
+     "src": "sources/kickoff-bread-club.txt"
+    }
+   ]
+  },
+  {
+   "id": "counter-list",
+   "col": "pickup",
+   "lane": "back",
+   "name": "The counter list to tick",
+   "level": 0,
+   "proposal": true,
+   "prs": [],
+   "what": "The same list as the bake list, by name, so the staff tick people off at pickup.",
+   "how": "Proposed: printed with the bake list on Thursday at 18:00, one page per pickup day: each member's name, loaf and number of loaves, with a box to tick. Ticks stay on paper; nothing is entered back into the system.",
+   "tech": [
+    [
+     "A staff page on the bakery's existing website",
+     "proposed: prints the names per pickup day"
+    ]
+   ],
+   "why": [
+    "Bruno asked for the same list at the counter.",
+    "Paper, not a screen: nothing to sign into at a busy counter.",
+    "Weak point: no record of who did not come, so no-shows cannot be counted later; easy to add if Ana wants it."
+   ],
+   "who": "Proposed from the kickoff of 2026-11-25; not approved yet.",
+   "files": [],
+   "missing": "Everything.",
+   "deps": [
+    "bake-count",
+    "staff-login"
+   ],
+   "said": [
+    {
+     "q": "And the same list at the counter so we tick people off when they pick up.",
+     "who": "Bruno, kitchen and counter",
+     "src": "sources/kickoff-bread-club.txt"
+    }
+   ]
+  },
+  {
+   "id": "members-list",
+   "col": "pickup",
+   "lane": "back",
+   "name": "Who is in the club",
+   "level": 0,
+   "proposal": true,
+   "prs": [],
+   "what": "Bruno looks up any member at the counter: name, plan, loaf.",
+   "how": "Proposed: a staff page, behind the staff sign-in, with every member: name, plan, loaf, pickup day and status (active, paused, leaving), searchable by name. Read-only: a member changes their own club through their personal link.",
+   "tech": [
+    [
+     "A staff page on the bakery's existing website",
+     "proposed: list and search of the members"
+    ]
+   ],
+   "why": [
+    "Bruno: when somebody asks at the counter, he looks it up.",
+    "Read-only at first: fewer places that can change a member, fewer mistakes.",
+    "Weak point: the staff cannot change a member's loaf or day for them (not discussed)."
+   ],
+   "who": "Proposed from the kickoff of 2026-11-25 (Bruno asked, Leo: behind a login); not approved yet.",
+   "files": [],
+   "missing": "Everything; whether the staff may change a member for them (not discussed).",
+   "deps": [
+    "members-table",
+    "staff-login"
+   ],
+   "said": [
+    {
+     "q": "And I want to see who's in the club. Names, plan, which loaf. When somebody asks me at the counter, I look it up.",
+     "who": "Bruno, kitchen and counter",
+     "src": "sources/kickoff-bread-club.txt"
+    }
+   ]
+  },
+  {
+   "id": "monthly-receipt",
+   "col": "renew",
+   "lane": "front",
+   "name": "The monthly charge and its receipt",
+   "level": 0,
+   "proposal": true,
+   "prs": [],
+   "what": "On the 1st, the member's card is charged and they get a receipt.",
+   "how": "Proposed: the chosen payment service charges the card on the 1st and sends its own receipt e-mail with the plan and the amount. If the card fails, the payment service tells the member and retries; the club does not write a receipt of its own.",
+   "tech": [
+    [
+     "The payment service's receipt e-mail",
+     "proposed: no receipt of our own"
+    ]
+   ],
+   "why": [
+    "The payment service already does this; one less e-mail to write and keep.",
+    "Weak point: the receipt carries the payment service's look, not the bakery's (adjustable, not checked)."
+   ],
+   "who": "Proposed by the map; waits for Ana's choice of payment service.",
+   "files": [],
+   "missing": "Waits for Ana's choice of payment service.",
+   "deps": [
+    "charge-provider"
+   ],
+   "unverified": "Whether Mercado Pago sends a receipt for each subscription charge was not checked."
+  },
+  {
+   "id": "renewal-api",
+   "col": "renew",
+   "lane": "api",
+   "name": "Members follow their payments",
+   "level": 0,
+   "proposal": true,
+   "prs": [],
+   "what": "When the monthly charge succeeds the member stays on the lists; when the card keeps failing they come off, so nobody chases anyone.",
+   "how": "Proposed: the server receives the payment service's notice for each monthly charge. Paid: nothing changes. Failed: the payment service retries; when it gives up, the member is paused automatically, gets an e-mail with a link to update the card, and leaves the bake list from the next Thursday. Paying again resumes them. Not discussed in the kickoff: proposed from Ana's wish not to chase anybody for money.",
+   "tech": [
+    [
+     "Payment service notices (webhooks)",
+     "proposed: paid or failed, per member, per month"
+    ]
+   ],
+   "why": [
+    "No chasing by hand, as Ana asked.",
+    "Weak point: a member whose card fails on the 1st still gets loaves until the payment service stops retrying (how many days was not checked)."
+   ],
+   "who": "Proposed by the map; Ana to confirm the rule for failed cards.",
+   "files": [],
+   "missing": "Everything; Ana's yes on the failed-card rule.",
+   "deps": [
+    "charge-provider",
+    "members-table",
+    "mail-service"
+   ],
+   "said": [
+    {
+     "q": "I don't want to chase anybody for money.",
+     "who": "Ana, owner of Crumb & Co.",
+     "src": "sources/kickoff-bread-club.txt"
+    }
+   ],
+   "unverified": "How long each service keeps retrying a failed card was not checked."
+  },
+  {
+   "id": "cancel-club",
+   "col": "cancel",
+   "lane": "front",
+   "name": "Leave the club",
+   "level": 0,
+   "proposal": true,
+   "prs": [],
+   "what": "A member leaves with one click from the same link; the club stops at the next month.",
+   "how": "Proposed: on the member's own page, 'Leave the club' and one confirmation. No call, no form, no reason asked. The page says the last pickup of the current month and that no charge comes on the next 1st. A short e-mail confirms it.",
+   "tech": [
+    [
+     "The member's own page",
+     "proposed: the same page as skip and pause"
+    ]
+   ],
+   "why": [
+    "Ana: if they want to leave, they leave.",
+    "Weak point: 'stops the next month' is read as: this month's loaves continue and no charge comes on the next 1st (Ana to confirm)."
+   ],
+   "who": "Taken in the kickoff of 2026-11-25 by Ana (same link, no calls, no forms).",
+   "files": [],
+   "missing": "Everything.",
+   "deps": [
+    "cancel-api",
+    "manage-link"
+   ],
+   "said": [
+    {
+     "q": "Same link. Cancel stops the next month. No calls, no forms. If they want to leave, they leave.",
+     "who": "Ana, owner of Crumb & Co.",
+     "src": "sources/kickoff-bread-club.txt"
+    }
+   ]
+  },
+  {
+   "id": "cancel-api",
+   "col": "cancel",
+   "lane": "api",
+   "name": "Cancel at the end of the month",
+   "level": 0,
+   "proposal": true,
+   "prs": [],
+   "what": "Tells the payment service to stop before the next 1st, and keeps the member on the lists until then.",
+   "how": "Proposed: a route that, with the member's personal code, asks the payment service to end the subscription at the end of the paid month, marks the member 'leaving' until that day and 'cancelled' after it. The bake list keeps counting them until their last pickup of the month.",
+   "tech": [
+    [
+     "A route on the bakery's server",
+     "proposed: ends the subscription at the payment service"
+    ]
+   ],
+   "why": [
+    "End at the close of the paid month: the member gets what they paid for and nothing has to be refunded.",
+    "Weak point: depends on the chosen payment service ending a subscription at the end of the period (not checked)."
+   ],
+   "who": "Proposed from the kickoff of 2026-11-25; not approved yet.",
+   "files": [],
+   "missing": "Everything; waits for the payment service.",
+   "deps": [
+    "charge-provider",
+    "members-table",
+    "manage-link"
+   ]
+  },
+  {
+   "id": "merge-check",
+   "col": "foundation",
+   "lane": "tool",
+   "name": "A check before every merge",
+   "level": 0,
+   "proposal": true,
+   "prs": [],
+   "what": "Runs the club's tests before any change goes into the main branch.",
+   "how": "Proposed: the club's tests (the Wednesday deadline, the counts of the bake list, a payment notice that arrives twice) run on every pull request, and a change that fails cannot be merged. If the cake-order site already has such a check, the club's tests join it.",
+   "tech": [
+    [
+     "Automated tests on every pull request",
+     "proposed: in the cake-order site's repository"
+    ]
+   ],
+   "why": [
+    "The two rules that cost money when wrong, the Wednesday deadline and the counts, get a test each.",
+    "Weak point: unknown whether the site has a check today."
+   ],
+   "who": "Proposed by the map; not discussed in the kickoff.",
+   "files": [],
+   "missing": "Everything.",
+   "deps": [],
+   "unverified": "The cake-order site's repository was not read.",
+   "ceiling": 3
+  },
+  {
+   "id": "test-site",
+   "col": "foundation",
+   "lane": "tool",
+   "name": "A test address Ana can try",
+   "level": 0,
+   "proposal": true,
+   "prs": [],
+   "what": "A copy of the site where Ana and Bruno try the club before any member sees it.",
+   "how": "Proposed: a second address of the site with the payment service in test mode (no real money) and its own test data. Each slice goes there first; Ana tries it and says yes before it reaches the real site.",
+   "tech": [
+    [
+     "A test copy of the site",
+     "proposed: payments in test mode, test data only"
+    ]
+   ],
+   "why": [
+    "Ana asked to see before anything is built; she also sees before anything goes live.",
+    "Weak point: a test copy may cost some hosting (price not checked)."
+   ],
+   "who": "Proposed by the map; not discussed in the kickoff.",
+   "files": [],
+   "missing": "Everything.",
+   "deps": [],
+   "unverified": "How the cake-order site is hosted was not checked.",
+   "ceiling": 3
+  },
+  {
+   "id": "publish-way",
+   "col": "foundation",
+   "lane": "tool",
+   "name": "The way to publish",
+   "level": 0,
+   "proposal": true,
+   "prs": [],
+   "what": "How a change approved on the test address reaches the real site.",
+   "how": "Proposed: the club goes out the same way the cake-order site is published today, only after Ana's yes on the test address. The club page stays hidden (no QR code on the board, no Instagram post) until a real member can join, pay and appear on the bake list end to end.",
+   "tech": [
+    [
+     "The cake-order site's publishing",
+     "proposed: the same route to the real site"
+    ]
+   ],
+   "why": [
+    "Hidden until whole: nobody joins a club that cannot charge them or bake for them.",
+    "Weak point: unknown how the site is published today."
+   ],
+   "who": "Proposed by the map; not discussed in the kickoff.",
+   "files": [],
+   "missing": "Everything.",
+   "deps": [
+    "test-site",
+    "merge-check"
+   ],
+   "unverified": "How the cake-order site is published was not checked.",
+   "ceiling": 3
+  }
+ ],
+ "notes": {
+  "find": {
+   "back": "By hand: someone at the bakery puts the printed QR code on the chalkboard and posts about the club on Instagram. Nothing to build.",
+   "api": "No server work: the QR code and the Instagram link only open the club page (step 2).",
+   "data": "Nothing is stored at this step.",
+   "ai": "No AI at this step.",
+   "external": "Instagram is where most people hear about the club (Ana). The club only links from it; nothing is sent to Instagram."
+  },
+  "read": {
+   "back": "Nothing by hand once the page is up; Ana approves its words and prices before it goes live.",
+   "api": "No server work: the page is text and the plans; the form on it is step 3.",
+   "data": "Nothing is stored while someone reads the page.",
+   "ai": "No AI at this step.",
+   "external": "No outside service: the page is proposed on the bakery's existing site, so no new hosting bill."
+  },
+  "choose": {
+   "back": "Nothing by hand: once paid, the choice reaches the bake list and the members list on its own (steps 6 and 8).",
+   "api": "Nothing is sent yet: the choices go with the visitor to payment and are saved by the route of step 4.",
+   "data": "The two plans, three loaves and two days are fixed in the code, not a table, until Ana wants to change them herself. The prices live in the payment service (step 4).",
+   "ai": "No AI at this step.",
+   "external": "No outside service yet: the payment service comes in at step 4."
+  },
+  "join": {
+   "back": "Nothing by hand: a new member shows up on the members list and on the next bake list by themselves (steps 6 and 8).",
+   "ai": "No AI at this step."
+  },
+  "skip": {
+   "back": "Nothing by hand: a skip or a pause comes off the next bake list on its own (step 6). Without it, Bruno would be reading e-mails, which he refused.",
+   "ai": "No AI at this step.",
+   "external": "No outside service for a skip. Whether a pause also pauses the payment service's subscription depends on Ana's decision on the charge (Pause the club)."
+  },
+  "bake": {
+   "front": "The member does nothing and sees nothing: the bread is baked in the kitchen.",
+   "data": "Reads the members (step 4) and the skips and pauses (step 5); writes nothing.",
+   "ai": "No AI, on purpose. Leo offered an AI forecast from skips and the weather; Ana said not now: the bake list is exact because people signed up (kickoff, 2026-11-25).",
+   "external": "No outside service: the list is printed from the browser on the bakery's own printer."
+  },
+  "remind": {
+   "back": "Nothing by hand: the reminders go out on their own.",
+   "data": "The reminder task notes, with each member (step 4), which week's reminder they got, so none goes twice. Nothing else is stored.",
+   "ai": "No AI at this step.",
+   "external": "Sent through the club's e-mail sender (step 4). WhatsApp is left for later (Ana, kickoff)."
+  },
+  "pickup": {
+   "api": "No server work at the counter: the counter list was printed on Thursday (step 6) and the members list reads through the staff sign-in (step 6).",
+   "data": "Nothing is recorded at pickup: ticks stay on paper (proposed). Recording who did not come was not discussed.",
+   "ai": "No AI at this step.",
+   "external": "No outside service at the counter."
+  },
+  "renew": {
+   "back": "Nobody chases payments by hand, as Ana asked: a failed card is handled by the payment service and the server (this step, API).",
+   "data": "The member's status (active, paused) changes in the members table (step 4); nothing new is stored.",
+   "ai": "No AI at this step.",
+   "external": "The charge itself is the payment service of step 4, on the 1st of the month."
+  },
+  "cancel": {
+   "back": "Nothing by hand: no call, no form (Ana). The member leaves the lists after their last pickup of the month.",
+   "data": "The member is marked 'leaving', then 'cancelled', in the members table (step 4); kept, not deleted.",
+   "ai": "No AI at this step.",
+   "external": "The payment service of step 4 stops the subscription before the next 1st."
+  }
+ },
+ "flows": [],
+ "next": [
+  {
+   "n": 1,
+   "kind": "decide",
+   "size": "small",
+   "title": "Approve the steps and screens of this map",
+   "who": "Ana",
+   "why": "Nothing is built before you approve: you asked to see the whole thing first.",
+   "pieces": [],
+   "here": {}
+  },
+  {
+   "n": 2,
+   "kind": "new",
+   "size": "medium",
+   "title": "First slice: you sign up on the test address and Bruno sees you on the members list",
+   "who": "Leo",
+   "why": "It proves the path from the page to the database and to Bruno's screen, and needs none of your open decisions, so it can start the day you approve.",
+   "pieces": [
+    "plan-form",
+    "join-api",
+    "members-table",
+    "staff-login",
+    "members-list",
+    "test-site",
+    "merge-check"
+   ],
+   "here": {
+    "plan-form": "A bare form: plan, loaf, day, name, e-mail.",
+    "join-api": "Saves straight from the form, test address only; payment comes later.",
+    "members-table": "The members table in the cake orders' Postgres.",
+    "staff-login": "Staff sign-in in front of the list.",
+    "members-list": "Bruno searches your name and sees your plan and loaf.",
+    "test-site": "Published to the test address for you to try.",
+    "merge-check": "The first tests run before every merge."
+   }
+  },
+  {
+   "n": 3,
+   "kind": "decide",
+   "size": "small",
+   "title": "Choose the payment service",
+   "who": "Ana, after her accountant; Leo brings both costs",
+   "why": "Paying, the charge on the 1st, failed cards and leaving all wait for it.",
+   "pieces": [
+    "charge-provider"
+   ],
+   "here": {
+    "charge-provider": "Stripe or Mercado Pago."
+   }
+  },
+  {
+   "n": 4,
+   "kind": "decide",
+   "size": "small",
+   "title": "Settle the open club rules: prices, what a skip or pause costs, how the skip link arrives in time",
+   "who": "Ana",
+   "why": "The club page, the skip page and the welcome e-mail cannot be written without them.",
+   "pieces": [
+    "pause-club",
+    "skip-week"
+   ],
+   "here": {
+    "pause-club": "Does a skip or a pause change the monthly charge?",
+    "skip-week": "Which e-mail brings the skip link before Wednesday at midnight?"
+   }
+  },
+  {
+   "n": 5,
+   "kind": "new",
+   "size": "medium",
+   "title": "The Thursday bake list and the counter list",
+   "who": "Leo",
+   "why": "Bruno's most important need, and it only needs the members of the first slice.",
+   "pieces": [
+    "bake-count",
+    "bake-list",
+    "counter-list"
+   ],
+   "here": {
+    "bake-count": "Counts per day and loaf, names per day.",
+    "bake-list": "Bruno prints it on Thursday at six.",
+    "counter-list": "The names to tick, printed with it."
+   }
+  },
+  {
+   "n": 6,
+   "kind": "new",
+   "size": "medium",
+   "title": "Skip and pause from the member's own link, and the weekly reminder",
+   "who": "Leo",
+   "why": "Keeps the bake list exact week after week, once you have settled the skip rules (step 4).",
+   "pieces": [
+    "manage-link",
+    "mail-service",
+    "welcome-mail",
+    "skips-table",
+    "skip-api",
+    "skip-week",
+    "pause-club",
+    "reminder-job",
+    "reminder-mail"
+   ],
+   "here": {
+    "manage-link": "Each member gets their own link.",
+    "mail-service": "The e-mail sender is chosen and set up.",
+    "welcome-mail": "Sends the link on joining.",
+    "skips-table": "Keeps skips and pauses.",
+    "skip-api": "Refuses skips after Wednesday at midnight.",
+    "skip-week": "The Skip button.",
+    "pause-club": "The Pause and Resume buttons.",
+    "reminder-job": "Runs on Thursday and Friday.",
+    "reminder-mail": "Your loaf will be ready tomorrow."
+   }
+  },
+  {
+   "n": 7,
+   "kind": "new",
+   "size": "large",
+   "title": "Pay and join for real, charged on the 1st",
+   "who": "Leo",
+   "why": "Waits for your choice of payment service (step 3); large, so Leo splits it before starting.",
+   "pieces": [
+    "pay-page",
+    "charge-provider",
+    "join-api",
+    "renewal-api",
+    "monthly-receipt"
+   ],
+   "here": {
+    "pay-page": "The payment service's checkout.",
+    "charge-provider": "Monthly subscriptions on the 1st.",
+    "join-api": "Saves the member only after payment.",
+    "renewal-api": "Failed cards pause the member.",
+    "monthly-receipt": "The payment service's receipt."
+   }
+  }
+ ],
+ "asks": [
+  {
+   "id": "approve-map",
+   "kind": "approve",
+   "title": "Approve the steps and screens of this map",
+   "why": "You asked to see the whole thing before anything is built. Every box is a proposal at level 0 until you say yes.",
+   "recommend": "Approve the ten steps, or tell Leo which to change. The open decisions can wait: the first slice does not need them.",
+   "effect": "The boxes you approve become Planned (level 1), and Leo starts the first slice on a test address.",
+   "pieces": []
+  },
+  {
+   "id": "set-prices",
+   "kind": "task",
+   "title": "Give the monthly price of each plan",
+   "why": "Nobody said a price in the kickoff, and the club page, the payment page and the welcome e-mail all show it.",
+   "recommend": "Send two prices (one loaf a week, two loaves a week) and what someone who joins mid-month pays for the first month.",
+   "effect": "Leo sets the plans up in the payment service at those prices.",
+   "pieces": [
+    "club-page",
+    "pay-page"
+   ]
+  },
+  {
+   "id": "small-rules",
+   "kind": "task",
+   "title": "Answer six small questions the kickoff left open",
+   "why": "1) On the two-loaf plan, can the loaves be of two kinds? 2) Does someone who joins after Wednesday midnight start the next week? 3) Can a member change loaf or day later, and how? 4) When a card keeps failing, is the member paused automatically (proposed)? 5) For Bruno: is 'Wednesday at midnight' the end of Wednesday, and is Saturday's bread on the same Thursday list? 6) At what time of day does the reminder go out?",
+   "recommend": "One line each is enough; where you agree with the proposal on the card, say 'as proposed'.",
+   "effect": "The answers go into the cards before Leo builds those boxes.",
+   "pieces": [
+    "plan-form",
+    "join-api",
+    "members-list",
+    "renewal-api",
+    "skip-api",
+    "reminder-job"
+   ]
+  }
+ ],
+ "footer": [
+  "Demo of journey-mapper, an open-source agent skill: https://github.com/haroldsneto07/journey-mapper. Crumb & Co., Bread Club and the catering project are invented for the demo.",
+  "Drawn from the kickoff of 2026-11-25 (kickoff-bread-club.vtt: Ana, owner; Bruno, kitchen and counter; Leo, developer), read on 2026-12-04. No code, design or tickets exist yet, so every box is a proposal at level 0.",
+  "Left out on purpose, so nobody adds them back by accident: home delivery (Ana: pickup only for now, maybe in spring); an AI forecast of the loaves (Ana: not now, the list is exact); WhatsApp reminders (e-mail first, WhatsApp later, once people join).",
+  "Added by the map, not said in the meeting (Ana may remove any): the welcome e-mail, the member's personal link, the rule for a card that keeps failing, the monthly receipt, and the three Foundation tools.",
+  "The bakery's current site (cake orders, Stripe, Postgres) was not read: where a box says 'the existing site', Leo confirms it fits."
+ ]
+}

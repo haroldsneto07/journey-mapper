@@ -1,0 +1,151 @@
+WEBVTT
+
+NOTE Kickoff: Bread Club, 2026-11-25. Ana (owner of Crumb & Co.), Bruno (runs the kitchen and the counter), Leo (developer).
+
+1
+00:00:04.000 --> 00:00:11.500
+<v Ana>Okay, so the idea is simple. People keep asking if they can just get their sourdough every week without ordering every time.
+
+2
+00:00:11.500 --> 00:00:16.000
+<v Ana>So, a Bread Club. You sign up once and your loaf is waiting for you.
+
+3
+00:00:16.200 --> 00:00:22.000
+<v Leo>Before I draw anything, walk me through it as the customer. Where do they hear about it?
+
+4
+00:00:22.000 --> 00:00:29.500
+<v Ana>Instagram, mostly. And the chalkboard at the counter. They scan the QR code on the board and land on a page that explains the club.
+
+5
+00:00:29.500 --> 00:00:37.000
+<v Ana>On that page they pick a plan. One loaf a week or two loaves a week. And they pick which loaf, sourdough, rye or the seeded one.
+
+6
+00:00:37.000 --> 00:00:41.000
+<v Leo>And the pickup day? Do they choose it?
+
+7
+00:00:41.000 --> 00:00:48.500
+<v Ana>Yes, Friday or Saturday. That's it. Two pickup days. Bruno can't bake club bread every day.
+
+8
+00:00:48.500 --> 00:00:57.000
+<v Bruno>Every Thursday night I need to know how many sourdough loaves to bake for Friday. Right now that would be me counting an e-mail inbox. I won't do that.
+
+9
+00:00:57.000 --> 00:01:03.000
+<v Leo>So you need a bake list. Per pickup day, per loaf type, how many.
+
+10
+00:01:03.000 --> 00:01:09.000
+<v Bruno>A bake list I can print. On Thursday at six. And the same list at the counter so we tick people off when they pick up.
+
+11
+00:01:09.500 --> 00:01:15.000
+<v Leo>Got it. Then they pay. Monthly, or per week?
+
+12
+00:01:15.000 --> 00:01:22.000
+<v Ana>Monthly. Charged on the first of the month. I don't want to chase anybody for money.
+
+13
+00:01:22.000 --> 00:01:30.000
+<v Leo>For the charging we can use Stripe subscriptions, we already have Stripe for the cake orders. Or Mercado Pago, which you mentioned last week.
+
+14
+00:01:30.000 --> 00:01:39.000
+<v Ana>I honestly don't know yet. My accountant said something about the fees on recurring payments. Let me talk to her before we pick one.
+
+15
+00:01:39.000 --> 00:01:44.000
+<v Leo>Fine. I'll write both options down with what each costs us, and you decide.
+
+16
+00:01:44.500 --> 00:01:52.000
+<v Ana>Good. Then every week, the day before pickup, they get a reminder. Your loaf will be ready tomorrow, something like that.
+
+17
+00:01:52.000 --> 00:01:58.000
+<v Bruno>WhatsApp. Nobody reads e-mail. Half of our regulars message us on WhatsApp already.
+
+18
+00:01:58.000 --> 00:02:05.000
+<v Ana>E-mail is free, though. WhatsApp costs per message, doesn't it?
+
+19
+00:02:05.000 --> 00:02:11.000
+<v Leo>It does, through the official business API. A few cents per message. I'd have to check the current price.
+
+20
+00:02:11.000 --> 00:02:17.000
+<v Ana>Then start with e-mail and we look at WhatsApp later. Let's not spend on that before we know people join.
+
+21
+00:02:17.500 --> 00:02:23.000
+<v Leo>Okay. Pickup itself, at the counter. Do they show something? A code?
+
+22
+00:02:23.000 --> 00:02:30.000
+<v Bruno>They say their name. We tick it on the list. Keep it simple. No apps, no codes.
+
+23
+00:02:30.000 --> 00:02:36.000
+<v Leo>And if somebody doesn't come? The bread was baked.
+
+24
+00:02:36.000 --> 00:02:44.000
+<v Ana>Then they lose it. Unless they skipped the week before Thursday. They must be able to skip a week or pause the club, from a link in the e-mail.
+
+25
+00:02:44.000 --> 00:02:50.000
+<v Bruno>Skip has to close Wednesday at midnight. After that the dough is already going.
+
+26
+00:02:50.000 --> 00:02:55.000
+<v Leo>Skip closes Wednesday midnight. Noted. And cancelling?
+
+27
+00:02:55.000 --> 00:03:02.000
+<v Ana>Same link. Cancel stops the next month. No calls, no forms. If they want to leave, they leave.
+
+28
+00:03:02.500 --> 00:03:09.000
+<v Leo>What about delivery? A few people asked on Instagram if we deliver.
+
+29
+00:03:09.000 --> 00:03:15.000
+<v Ana>Pickup only for now. Delivery can wait until spring.
+
+30
+00:03:15.500 --> 00:03:24.000
+<v Leo>One more thing. We could use AI to forecast how many loaves to bake, looking at skips and the weather, that kind of thing.
+
+31
+00:03:24.000 --> 00:03:30.000
+<v Ana>Not now. The bake list is exact, people signed up. We don't need to guess.
+
+32
+00:03:30.000 --> 00:03:37.000
+<v Bruno>And I want to see who's in the club. Names, plan, which loaf. When somebody asks me at the counter, I look it up.
+
+33
+00:03:37.000 --> 00:03:44.000
+<v Leo>A members list for the staff, then. Behind a login. Where do we keep all this? Same database as the cake orders?
+
+34
+00:03:44.000 --> 00:03:50.000
+<v Ana>Whatever you think is right. That part is yours, just don't make me pay for another service if we don't need it.
+
+35
+00:03:50.000 --> 00:03:58.000
+<v Leo>Then the same Postgres. It's already backed up. Okay, let me put this on one page with every step and what each needs.
+
+36
+00:03:58.000 --> 00:04:06.000
+<v Ana>Yes, show me the whole thing before you build anything. I want to approve the steps first.
+
+37
+00:04:06.000 --> 00:04:11.000
+<v Leo>You'll get it this week. Thanks, both.

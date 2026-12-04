@@ -1,0 +1,14 @@
+Summary,Issue key,Issue id,Issue Type,Status,Priority,Assignee,Created,Updated,Resolved
+Menu page with allergens,CRUMB-1,10001,Story,Done,Medium,Leo,2026-09-28 09:12,2026-10-01 17:40,2026-10-01 17:40
+Cake page with a custom message,CRUMB-2,10002,Story,Done,Medium,Leo,2026-10-01 10:02,2026-10-08 12:10,2026-10-08 12:10
+Orders API and order tables,CRUMB-3,10003,Story,Done,High,Leo,2026-10-05 08:30,2026-10-15 16:05,2026-10-15 16:05
+Pay with Stripe Checkout,CRUMB-4,10004,Story,Done,High,Leo,2026-10-12 11:00,2026-10-22 15:20,2026-10-22 15:20
+Payment webhook marks order paid once,CRUMB-5,10005,Story,Done,High,Leo,2026-10-20 09:45,2026-10-29 18:00,2026-10-29 18:00
+Order confirmation e-mail,CRUMB-6,10006,Story,Released,Medium,Leo,2026-10-27 14:00,2026-11-06 09:30,2026-11-05 17:00
+AI suggests cake messages,CRUMB-7,10007,Story,Done,Low,Leo,2026-11-06 10:10,2026-11-19 16:45,2026-11-19 16:45
+Pickup time slots at checkout,CRUMB-8,10008,Story,In Review,High,Leo,2026-11-20 09:00,2026-11-28 11:15,
+Admin order board,CRUMB-9,10009,Story,In Progress,High,Bruno,2026-11-24 13:30,2026-12-01 10:00,
+Refunds for cancelled orders,CRUMB-10,10010,Story,Waiting for Bakery,Medium,,2026-11-25 15:00,2026-11-30 12:00,
+SMS reminder the day before pickup,CRUMB-11,10011,Story,Done,Medium,Leo,2026-11-10 09:20,2026-11-21 14:00,2026-11-21 14:00
+Catering orders for companies,CRUMB-12,10012,Epic,Backlog,Low,,2026-11-12 11:11,2026-11-12 11:11,
+Gift wrap option,CRUMB-14,10014,Story,Won't Do,Low,,2026-10-18 10:00,2026-10-25 09:00,2026-10-25 09:00

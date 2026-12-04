@@ -1,0 +1,10 @@
+{
+  "name": "journey-mapper",
+  "version": "1.0.0",
+  "description": "Your whole product on one interactive page: a service blueprint where every screen, API, table, AI call and vendor sits on the customer's journey and fills up only with proof. Built from a repo, a folder, meeting transcripts or Jira/ClickUp/Linear.",
+  "author": {"name": "haroldsneto07", "url": "https://github.com/haroldsneto07"},
+  "homepage": "https://haroldsneto07.github.io/journey-mapper/",
+  "repository": "https://github.com/haroldsneto07/journey-mapper",
+  "license": "MIT",
+  "keywords": ["journey-map", "service-blueprint", "product", "codebase-map", "jira", "clickup", "linear", "meeting-transcript", "agent-skill"]
+}

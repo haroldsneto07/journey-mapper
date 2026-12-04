@@ -1,0 +1,38 @@
+# Transcript: kickoff-bread-club.vtt
+# Normalized by journey_map.py on 2026-12-04. One line per turn: [time] Speaker: words.
+
+[00:00:04] Ana: Okay, so the idea is simple. People keep asking if they can just get their sourdough every week without ordering every time. So, a Bread Club. You sign up once and your loaf is waiting for you.
+[00:00:16] Leo: Before I draw anything, walk me through it as the customer. Where do they hear about it?
+[00:00:22] Ana: Instagram, mostly. And the chalkboard at the counter. They scan the QR code on the board and land on a page that explains the club. On that page they pick a plan. One loaf a week or two loaves a week. And they pick which loaf, sourdough, rye or the seeded one.
+[00:00:37] Leo: And the pickup day? Do they choose it?
+[00:00:41] Ana: Yes, Friday or Saturday. That's it. Two pickup days. Bruno can't bake club bread every day.
+[00:00:48] Bruno: Every Thursday night I need to know how many sourdough loaves to bake for Friday. Right now that would be me counting an e-mail inbox. I won't do that.
+[00:00:57] Leo: So you need a bake list. Per pickup day, per loaf type, how many.
+[00:01:03] Bruno: A bake list I can print. On Thursday at six. And the same list at the counter so we tick people off when they pick up.
+[00:01:09] Leo: Got it. Then they pay. Monthly, or per week?
+[00:01:15] Ana: Monthly. Charged on the first of the month. I don't want to chase anybody for money.
+[00:01:22] Leo: For the charging we can use Stripe subscriptions, we already have Stripe for the cake orders. Or Mercado Pago, which you mentioned last week.
+[00:01:30] Ana: I honestly don't know yet. My accountant said something about the fees on recurring payments. Let me talk to her before we pick one.
+[00:01:39] Leo: Fine. I'll write both options down with what each costs us, and you decide.
+[00:01:44] Ana: Good. Then every week, the day before pickup, they get a reminder. Your loaf will be ready tomorrow, something like that.
+[00:01:52] Bruno: WhatsApp. Nobody reads e-mail. Half of our regulars message us on WhatsApp already.
+[00:01:58] Ana: E-mail is free, though. WhatsApp costs per message, doesn't it?
+[00:02:05] Leo: It does, through the official business API. A few cents per message. I'd have to check the current price.
+[00:02:11] Ana: Then start with e-mail and we look at WhatsApp later. Let's not spend on that before we know people join.
+[00:02:17] Leo: Okay. Pickup itself, at the counter. Do they show something? A code?
+[00:02:23] Bruno: They say their name. We tick it on the list. Keep it simple. No apps, no codes.
+[00:02:30] Leo: And if somebody doesn't come? The bread was baked.
+[00:02:36] Ana: Then they lose it. Unless they skipped the week before Thursday. They must be able to skip a week or pause the club, from a link in the e-mail.
+[00:02:44] Bruno: Skip has to close Wednesday at midnight. After that the dough is already going.
+[00:02:50] Leo: Skip closes Wednesday midnight. Noted. And cancelling?
+[00:02:55] Ana: Same link. Cancel stops the next month. No calls, no forms. If they want to leave, they leave.
+[00:03:02] Leo: What about delivery? A few people asked on Instagram if we deliver.
+[00:03:09] Ana: Pickup only for now. Delivery can wait until spring.
+[00:03:15] Leo: One more thing. We could use AI to forecast how many loaves to bake, looking at skips and the weather, that kind of thing.
+[00:03:24] Ana: Not now. The bake list is exact, people signed up. We don't need to guess.
+[00:03:30] Bruno: And I want to see who's in the club. Names, plan, which loaf. When somebody asks me at the counter, I look it up.
+[00:03:37] Leo: A members list for the staff, then. Behind a login. Where do we keep all this? Same database as the cake orders?
+[00:03:44] Ana: Whatever you think is right. That part is yours, just don't make me pay for another service if we don't need it.
+[00:03:50] Leo: Then the same Postgres. It's already backed up. Okay, let me put this on one page with every step and what each needs.
+[00:03:58] Ana: Yes, show me the whole thing before you build anything. I want to approve the steps first.
+[00:04:06] Leo: You'll get it this week. Thanks, both.

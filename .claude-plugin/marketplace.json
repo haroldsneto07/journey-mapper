@@ -1,0 +1,14 @@
+{
+  "name": "journey-mapper",
+  "owner": {"name": "haroldsneto07", "url": "https://github.com/haroldsneto07"},
+  "metadata": {"description": "journey-mapper: see the whole product on the customer's journey, filled only by proof."},
+  "plugins": [
+    {
+      "name": "journey-mapper",
+      "source": "./",
+      "description": "Your whole product on one interactive page: every screen, API, table, AI call and vendor on the customer's journey, filled only by proof (merged PRs, done tickets, a look at the live site).",
+      "version": "1.0.0",
+      "category": "productivity"
+    }
+  ]
+}

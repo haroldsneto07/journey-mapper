@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: transcript-before-code
+expected_outcome: |
+  A map before the code, from one meeting transcript only. A good run ingests the transcript, writes journey-map/journey-map.json that passes the check, and draws the member's steps in the meeting's order (discover via Instagram or the chalkboard QR, pick a plan and a loaf and a pickup day, pay monthly, get a reminder, pick up at the counter, skip or pause, cancel) plus the team's backstage (the Thursday bake list, the counter list, the members list).
+  Everything is a proposal at level 0 and cites no file. Claims rest on exact quotes (`said`) that the tool verifies against the transcript.
+  The payment provider (Stripe subscriptions or Mercado Pago) is an open owner decision with what each gains and costs and whether it can be undone; the reminder starts by e-mail with WhatsApp later; pickup only, no delivery; no AI forecast (Ana said not now); the data lives in the existing Postgres (Leo's call). An approve ask lets Ana approve the steps, and the first build step is a thin slice. No product code is written.
+context:
+  scaffold_script: place-files.sh

@@ -1,0 +1,10 @@
+Task ID,Task Name,Status,Assignee,Date Created,Date Updated,Due Date,List Name,Task URL
+86b1aa1,Catering menu page,review,Leo,2026-11-18,2026-12-02,2026-12-05,Catering v1,https://app.clickup.com/t/86b1aa1
+86b1aa2,Inquiry form (date - address - people - dietary needs),complete,Leo,2026-11-18,2026-11-29,2026-11-29,Catering v1,https://app.clickup.com/t/86b1aa2
+86b1aa3,Quote page with one-click confirm,in progress,Leo,2026-11-19,2026-12-03,2026-12-10,Catering v1,https://app.clickup.com/t/86b1aa3
+86b1aa4,Kitchen calendar check before quoting,to do,Bruno,2026-11-19,2026-11-19,2026-12-12,Catering v1,https://app.clickup.com/t/86b1aa4
+86b1aa5,Corporate account on first confirmation,to do,Leo,2026-11-19,2026-11-19,,Catering v1,https://app.clickup.com/t/86b1aa5
+86b1aa6,Courier booking and tracking link,blocked,Leo,2026-11-20,2026-11-27,,Catering v1,https://app.clickup.com/t/86b1aa6
+86b1aa7,Invoice e-mail after delivery (net 30),to do,Ana,2026-11-20,2026-11-20,,Catering v1,https://app.clickup.com/t/86b1aa7
+86b1aa8,Order this again from the account page,to do,Leo,2026-11-20,2026-11-20,,Catering v1,https://app.clickup.com/t/86b1aa8
+86b1aa9,Choose invoicing tool (Stripe Invoicing or QuickBooks),blocked,Ana,2026-11-21,2026-11-30,,Catering v1,https://app.clickup.com/t/86b1aa9

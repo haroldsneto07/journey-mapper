@@ -1,0 +1,1328 @@
+{
+ "schema": 1,
+ "project": {
+  "name": "Crumb & Co. catering orders",
+  "short": "Catering",
+  "customer": "the office manager",
+  "team": "the Crumb & Co. team",
+  "repo": "",
+  "branch": "main",
+  "lang": "en"
+ },
+ "updated": "2026-12-04",
+ "reviewed": "2026-12-04",
+ "published": {
+  "url": "",
+  "d": ""
+ },
+ "sources": [
+  {
+   "kind": "folder",
+   "ref": "catering",
+   "read": "2026-12-04",
+   "note": "PRD draft 3 (Ana, 2026-11-18), ops notes (Bruno, 2026-11-10), 4 wireframe files that are 8x6-pixel images with nothing readable. Copies of the PRD and notes sit in sources/ so the quotes can be checked."
+  },
+  {
+   "kind": "tracker",
+   "ref": "catering/clickup-export.csv (ClickUp export, list Catering v1)",
+   "read": "2026-12-04",
+   "note": "9 tickets. 'blocked' (2 tickets) read as to do: both wait on an owner decision and nothing says work started."
+  }
+ ],
+ "prs": [],
+ "tickets": [
+  {
+   "key": "86b1aa1",
+   "title": "Catering menu page",
+   "status": "review",
+   "stage": "review",
+   "url": "https://app.clickup.com/t/86b1aa1",
+   "tool": "clickup",
+   "updated": "2026-12-02"
+  },
+  {
+   "key": "86b1aa2",
+   "title": "Inquiry form (date - address - people - dietary needs)",
+   "status": "complete",
+   "stage": "done",
+   "url": "https://app.clickup.com/t/86b1aa2",
+   "tool": "clickup",
+   "updated": "2026-11-29"
+  },
+  {
+   "key": "86b1aa3",
+   "title": "Quote page with one-click confirm",
+   "status": "in progress",
+   "stage": "doing",
+   "url": "https://app.clickup.com/t/86b1aa3",
+   "tool": "clickup",
+   "updated": "2026-12-03"
+  },
+  {
+   "key": "86b1aa4",
+   "title": "Kitchen calendar check before quoting",
+   "status": "to do",
+   "stage": "todo",
+   "url": "https://app.clickup.com/t/86b1aa4",
+   "tool": "clickup",
+   "updated": "2026-11-19"
+  },
+  {
+   "key": "86b1aa5",
+   "title": "Corporate account on first confirmation",
+   "status": "to do",
+   "stage": "todo",
+   "url": "https://app.clickup.com/t/86b1aa5",
+   "tool": "clickup",
+   "updated": "2026-11-19"
+  },
+  {
+   "key": "86b1aa6",
+   "title": "Courier booking and tracking link",
+   "status": "blocked",
+   "stage": "todo",
+   "url": "https://app.clickup.com/t/86b1aa6",
+   "tool": "clickup",
+   "updated": "2026-11-27"
+  },
+  {
+   "key": "86b1aa7",
+   "title": "Invoice e-mail after delivery (net 30)",
+   "status": "to do",
+   "stage": "todo",
+   "url": "https://app.clickup.com/t/86b1aa7",
+   "tool": "clickup",
+   "updated": "2026-11-20"
+  },
+  {
+   "key": "86b1aa8",
+   "title": "Order this again from the account page",
+   "status": "to do",
+   "stage": "todo",
+   "url": "https://app.clickup.com/t/86b1aa8",
+   "tool": "clickup",
+   "updated": "2026-11-20"
+  },
+  {
+   "key": "86b1aa9",
+   "title": "Choose invoicing tool (Stripe Invoicing or QuickBooks)",
+   "status": "blocked",
+   "stage": "todo",
+   "url": "https://app.clickup.com/t/86b1aa9",
+   "tool": "clickup",
+   "updated": "2026-11-30"
+  }
+ ],
+ "columns": [
+  {
+   "k": "find",
+   "name": "Find the menu",
+   "action": "Finds the catering menu from the website footer or from a flyer left at the office.",
+   "evidence": "Catering menu page (ClickUp: in review); a printed flyer. Wireframe 01 is an unreadable placeholder."
+  },
+  {
+   "k": "inquire",
+   "name": "Send an inquiry",
+   "action": "Fills in date, time, address, number of people and dietary needs, and sends it.",
+   "evidence": "Inquiry form (ClickUp: complete). Today: a phone call and the paper pad by the register."
+  },
+  {
+   "k": "quote",
+   "name": "Get a quote",
+   "action": "Opens the quote from a link within 4 working hours of the inquiry.",
+   "evidence": "A message with a link; the quote page (ClickUp: in progress)."
+  },
+  {
+   "k": "confirm",
+   "name": "Confirm the order",
+   "action": "Confirms with one click on the quote page; the first time, the company gets an account.",
+   "evidence": "Confirm button on the quote page (same ticket as the quote page)."
+  },
+  {
+   "k": "deliver",
+   "name": "Receive the trays",
+   "action": "Follows the courier's tracking link on the day and receives the trays at the office.",
+   "evidence": "Courier tracking link; the trays. ClickUp: blocked, no courier contract yet."
+  },
+  {
+   "k": "pay",
+   "name": "Pay the invoice",
+   "action": "Receives the invoice by e-mail after delivery and pays within 30 days.",
+   "evidence": "Invoice e-mail (ClickUp: to do; the invoicing tool is not chosen)."
+  },
+  {
+   "k": "reorder",
+   "name": "Order again",
+   "action": "From the account page, orders the same again with a new date.",
+   "evidence": "Account page with 'order this again' (ClickUp: to do). No wireframe."
+  }
+ ],
+ "pieces": [
+  {
+   "prs": [],
+   "files": [],
+   "deps": [
+    "price-list"
+   ],
+   "tickets": [
+    "86b1aa1"
+   ],
+   "id": "menu-page",
+   "col": "find",
+   "lane": "front",
+   "name": "Catering menu page",
+   "level": 2,
+   "what": "Shows office managers which trays the shop makes for meetings and leads them to the inquiry form.",
+   "how": "Per PRD step 1 the office manager reaches this page from a link in the website footer or from a flyer left at the office, and goes on from it to the inquiry form (step 2). Wireframe 01 should show it, but the file is an 8x6-pixel image with nothing readable. ClickUp 86b1aa1 (Leo) is in review (last updated 2026-12-02) and due 2026-12-05. Whether it shows prices, pieces per tray or dietary labels was not seen.",
+   "tech": [
+    [
+     "Shop website (stack not seen)",
+     "where this lives; Leo's repo is private, so the framework is unknown"
+    ]
+   ],
+   "why": [
+    "A page an office can read without calling: the orders lost this autumn were phone calls nobody wrote down during the morning rush.",
+    "Weak point: only Leo has seen it; 'review' is a status he set, not a page anyone else opened."
+   ],
+   "who": "Ana's PRD draft 3 (2026-11-18); built by Leo under ClickUp 86b1aa1.",
+   "said": [
+    {
+     "q": "From the website footer or a flyer we leave at offices.",
+     "who": "Ana, owner (PRD draft 3, 2026-11-18)",
+     "src": "sources/PRD-catering-orders.md"
+    }
+   ],
+   "missing": "Finish the review and publish it. No ticket covers the footer link, or the address the flyer prints.",
+   "unverified": "Code not read (Leo keeps the repo private) and the page not opened: this level is Leo's ClickUp status, not something anyone else saw. Wireframe 01 holds no readable content."
+  },
+  {
+   "prs": [],
+   "files": [],
+   "deps": [
+    "menu-page"
+   ],
+   "id": "flyers",
+   "col": "find",
+   "lane": "back",
+   "name": "Flyers left at nearby offices",
+   "level": 1,
+   "plan": "PRD draft 3 by Ana, 2026-11-18 (catering/PRD-catering-orders.md), step 1; read as the approved plan because the ClickUp list Catering v1 was built from it and work has started.",
+   "what": "The team leaves a printed flyer at offices near the shop so office managers learn that catering exists.",
+   "how": "PRD step 1 names the flyer as one of the two ways in, next to the website footer. Today, per the ops notes, offices simply call the shop. Nothing in the folder says who prints and drops the flyers, whether one exists yet, or whether it prints the menu page's address or a QR code, which is what would send the reader to the form instead of the phone.",
+   "tech": [
+    [
+     "Printed flyer",
+     "the paper way into the menu page"
+    ]
+   ],
+   "why": [
+    "Offices around the shop are the customers the PRD names; a flyer reaches them without paying for ads.",
+    "Weak point: a flyer that prints the shop's phone number keeps orders coming by phone, where they get lost."
+   ],
+   "who": "Ana's PRD draft 3 (2026-11-18). No ClickUp ticket.",
+   "missing": "An owner and a ticket for the flyer, and the address or QR code it carries.",
+   "unverified": "Whether a catering flyer exists today was not seen."
+  },
+  {
+   "prs": [],
+   "files": [],
+   "deps": [],
+   "id": "price-list",
+   "col": "find",
+   "lane": "data",
+   "name": "Trays and prices written down in one place",
+   "level": 0,
+   "proposal": true,
+   "what": "One written list of trays, what is in each, pieces per tray and price, read by the menu page and by Bruno when he quotes.",
+   "how": "Proposed. Today Bruno prices each order from memory: trays are 18 pieces and he rounds up (ops notes, 2026-11-10). The menu page (step 1) and the quote (step 3) need the same numbers, so they would be written once: tray name, contents, 18 pieces, price, and which dietary needs it serves. Where the list would live depends on Leo's code, which was not seen.",
+   "tech": [
+    [
+     "To be chosen with Leo",
+     "a table or a file in the site; proposal, not chosen"
+    ]
+   ],
+   "why": [
+    "A price that comes from memory changes with who quotes; a written list keeps the 4-hour promise when Bruno is at the counter.",
+    "Weak point: someone has to keep it current when prices change."
+   ],
+   "who": "Proposal of this map (2026-12-04); not in the PRD or ClickUp.",
+   "said": [
+    {
+     "q": "I price it from memory. Trays are 18 pieces; I round up.",
+     "who": "Bruno (ops notes, 2026-11-10)",
+     "src": "sources/ops-today.md"
+    }
+   ],
+   "missing": "Everything: the list, its prices, and who keeps it current.",
+   "unverified": "Leo's menu page may already hold a list of trays; the code was not read."
+  },
+  {
+   "prs": [],
+   "files": [],
+   "deps": [
+    "inquiry-save"
+   ],
+   "tickets": [
+    "86b1aa2"
+   ],
+   "id": "inquiry-form",
+   "col": "inquire",
+   "lane": "front",
+   "name": "Inquiry form",
+   "level": 3,
+   "what": "The office manager sends date, time, address, number of people and dietary needs without calling the shop.",
+   "how": "PRD step 2 asks for date, time, address, number of people and dietary needs; wireframe 02 should show the form but is an 8x6-pixel image with nothing readable. ClickUp 86b1aa2 (Leo) is marked complete (last updated 2026-11-29, its due date); its title lists date, address, people and dietary needs, but not the time of day. Neither the PRD nor the ticket names the company or a contact e-mail, which Bruno needs to send the quote link back (today's spreadsheet keeps company and contact). What happens after Send was not seen.",
+   "tech": [
+    [
+     "Shop website (stack not seen)",
+     "where this lives; Leo's repo is private, so the framework is unknown"
+    ]
+   ],
+   "why": [
+    "It replaces the phone call that gets lost at the counter, the first reason the PRD gives.",
+    "Weak point: a form is only as good as where its answers go, and that part was not seen (see 'A sent inquiry is kept')."
+   ],
+   "who": "Ana's PRD draft 3 (2026-11-18); built by Leo under ClickUp 86b1aa2, marked complete (last updated 2026-11-29).",
+   "said": [
+    {
+     "q": "Date, time, address, number of people, dietary needs.",
+     "who": "Ana, owner (PRD draft 3, 2026-11-18)",
+     "src": "sources/PRD-catering-orders.md"
+    }
+   ],
+   "missing": "Customers can reach it only once the menu page is published (still in review). To confirm with Leo: the time field, the company name and the contact e-mail.",
+   "unverified": "Code not read (Leo keeps the repo private) and the page not opened: this level is Leo's ClickUp status, not something anyone else saw. Not checked: the time field, the company and contact fields, what the person sees after Send, and where the answers go."
+  },
+  {
+   "prs": [],
+   "files": [],
+   "deps": [
+    "orders-store"
+   ],
+   "id": "inquiry-save",
+   "col": "inquire",
+   "lane": "api",
+   "name": "A sent inquiry is kept and never lost",
+   "level": 0,
+   "proposal": true,
+   "what": "Every inquiry sent from the form is stored before the person sees 'thank you', so none disappears the way phone calls did.",
+   "how": "Proposed, or perhaps already in Leo's code: the form's Send goes to a route on the server that saves the inquiry (company, contact, date, time, address, people, dietary needs) in the orders store, then tells Bruno. Nothing in the PRD or in ClickUp says where a sent inquiry goes; ticket 86b1aa2 may include it, but its title names only the form fields.",
+   "tech": [
+    [
+     "To be confirmed with Leo",
+     "a server route that saves the form; not seen"
+    ]
+   ],
+   "why": [
+    "The PRD's first measure of success is that no catering order is lost; a form whose answers go nowhere repeats the problem online.",
+    "Weak point: until someone looks at Leo's code, a 'complete' form may be sending its answers to an inbox nobody watches."
+   ],
+   "who": "Proposal of this map (2026-12-04).",
+   "said": [
+    {
+     "q": "no catering order lost",
+     "who": "Ana, owner (PRD draft 3, 2026-11-18)",
+     "src": "sources/PRD-catering-orders.md"
+    }
+   ],
+   "missing": "Confirm with Leo where the form sends its answers; if nowhere durable, build it.",
+   "unverified": "May already exist inside ClickUp 86b1aa2; the code was not read, so it stays at 0 until someone sees it."
+  },
+  {
+   "prs": [],
+   "files": [],
+   "deps": [],
+   "id": "orders-store",
+   "col": "inquire",
+   "lane": "data",
+   "name": "Every inquiry and order kept in one place",
+   "level": 0,
+   "proposal": true,
+   "what": "One record per company order, from inquiry to quote, confirmation, delivery and invoice, in place of the pad and the 'Catering 2026' spreadsheet.",
+   "how": "Today: whoever answers the phone writes the order on the paper pad by the register, and at night Bruno copies the pad into the 'Catering 2026' spreadsheet (company, contact, date, items, price). Proposed: the form writes the inquiry once, and the same record gains its quote, its confirmation, its delivery and its invoice. Where Leo's code keeps data was not seen.",
+   "tech": [
+    [
+     "To be confirmed with Leo",
+     "the site's database; not seen"
+    ]
+   ],
+   "why": [
+    "One record from start to end lets anyone answer 'where is this order?' without asking Bruno.",
+    "Weak point: company contacts are customer data; if Leo's code keeps them in a new service, where that data lives is Ana's call."
+   ],
+   "who": "Proposal of this map (2026-12-04).",
+   "said": [
+    {
+     "q": "At night I copy the pad into the \"Catering 2026\" spreadsheet: company, contact, date, items, price.",
+     "who": "Bruno (ops notes, 2026-11-10)",
+     "src": "sources/ops-today.md"
+    }
+   ],
+   "missing": "Confirm with Leo. Decide whether the 2026 spreadsheet is imported or kept as an archive.",
+   "unverified": "Leo's code may already store inquiries; it was not read."
+  },
+  {
+   "prs": [],
+   "files": [],
+   "deps": [
+    "inquiry-save"
+   ],
+   "id": "inquiry-alert",
+   "col": "inquire",
+   "lane": "back",
+   "name": "Bruno is told of every new inquiry",
+   "level": 0,
+   "proposal": true,
+   "what": "Bruno learns of a new inquiry soon enough to quote within 4 working hours, even on a busy morning at the counter.",
+   "how": "Today the phone rings at the counter and the order lives or dies on the paper pad; at least three were lost this autumn. Proposed: when the form saves an inquiry, Bruno gets a notice (an e-mail or a message on his phone) and sees a list of the inquiries still waiting for a quote, oldest first, with the hours left on the 4-hour promise.",
+   "tech": [
+    [
+     "To be chosen",
+     "a notice plus a list of waiting inquiries; proposal"
+    ]
+   ],
+   "why": [
+    "The 4-hour promise starts when the inquiry arrives, not when Bruno happens to look.",
+    "Weak point: a notice alone is easy to miss in a rush; the waiting list is the safety net."
+   ],
+   "who": "Proposal of this map (2026-12-04); the PRD implies it in step 3 but names no way.",
+   "said": [
+    {
+     "q": "Lost orders: at least three this autumn, all calls nobody wrote down during the morning rush.",
+     "who": "Bruno (ops notes, 2026-11-10)",
+     "src": "sources/ops-today.md"
+    },
+    {
+     "q": "We lose orders when Bruno is busy at the counter, and invoices go out late.",
+     "who": "Ana, owner (PRD draft 3, 2026-11-18)",
+     "src": "sources/PRD-catering-orders.md"
+    }
+   ],
+   "missing": "Everything; first confirm what Leo's form does after Send.",
+   "unverified": "Not known whether Leo's form already notifies anyone."
+  },
+  {
+   "prs": [],
+   "files": [],
+   "deps": [
+    "quote-page",
+    "quote-api"
+   ],
+   "id": "quote-link",
+   "col": "quote",
+   "lane": "front",
+   "name": "Quote link sent to the office manager",
+   "level": 1,
+   "plan": "PRD draft 3 by Ana, 2026-11-18 (catering/PRD-catering-orders.md), step 3; read as the approved plan because the ClickUp list Catering v1 was built from it and work has started.",
+   "what": "The office manager receives a message with a link to the quote within 4 working hours of the inquiry.",
+   "how": "PRD step 3: Bruno sends the quote and the office manager opens it from a link. The PRD does not say how the link travels; an e-mail to the contact from the inquiry is the likely way, and it needs that e-mail address on the form (see the inquiry form). The quote page is ClickUp 86b1aa3; no ticket covers sending the link.",
+   "tech": [
+    [
+     "E-mail (assumed)",
+     "carries the link; the sending service is not named"
+    ]
+   ],
+   "why": [
+    "A link keeps the quote and the confirm button on one page, so the office manager answers with one click instead of a reply e-mail.",
+    "Weak point: no ticket covers sending it, and the 4-hour promise is measured here."
+   ],
+   "who": "Ana's PRD draft 3 (2026-11-18).",
+   "missing": "A ticket for sending the link, and the e-mail field on the inquiry form.",
+   "unverified": "Whether the quote page work (86b1aa3) already sends the link was not seen."
+  },
+  {
+   "prs": [],
+   "files": [],
+   "deps": [
+    "quote-api",
+    "quote-pricing"
+   ],
+   "tickets": [
+    "86b1aa3"
+   ],
+   "id": "quote-page",
+   "col": "quote",
+   "lane": "front",
+   "name": "Quote page",
+   "level": 2,
+   "what": "The office manager opens the quote from the link and sees what they will get, for how many people, when, and the price.",
+   "how": "PRD step 3 and wireframe 03 (an 8x6-pixel image, nothing readable). ClickUp 86b1aa3 (Leo, 'Quote page with one-click confirm') is in progress, updated 2026-12-03 and due 2026-12-10; the same ticket carries the confirm of step 4. What the page shows (items, dietary notes, price, delivery fee, net-30 terms) was not seen.",
+   "tech": [
+    [
+     "Shop website (stack not seen)",
+     "where this lives; Leo's repo is private, so the framework is unknown"
+    ]
+   ],
+   "why": [
+    "One page to read and accept replaces the back-and-forth of phone quotes.",
+    "Weak point: the quote rules (minimum order, rounding to trays) are still open, so the price on this page has no written rule behind it."
+   ],
+   "who": "Ana's PRD draft 3; Leo under ClickUp 86b1aa3.",
+   "missing": "Finish 86b1aa3. It needs the quote rules decided and a way for Bruno to write a quote, which no ticket names.",
+   "unverified": "Code not read (Leo keeps the repo private) and the page not opened: this level is Leo's ClickUp status, not something anyone else saw."
+  },
+  {
+   "prs": [],
+   "files": [],
+   "deps": [
+    "orders-store",
+    "price-list"
+   ],
+   "id": "quote-api",
+   "col": "quote",
+   "lane": "api",
+   "name": "Bruno writes a quote and gets its private link",
+   "level": 0,
+   "proposal": true,
+   "what": "From an inquiry, Bruno enters the trays and the price, and the site makes a private link to the quote page.",
+   "how": "Proposed, perhaps already part of ClickUp 86b1aa3: Bruno opens the inquiry, enters the trays and the price, and the server saves the quote on the order and makes a link that only whoever has it can open. No ticket names the screen where Bruno writes a quote, and the quote page has nothing to show without it.",
+   "tech": [
+    [
+     "To be confirmed with Leo",
+     "a server route and a small staff screen; not seen"
+    ]
+   ],
+   "why": [
+    "The quote page cannot show anything until someone can put a quote into the system.",
+    "Weak point: a private link can be forwarded, so whoever has it sees the price; acceptable for a quote, worth knowing."
+   ],
+   "who": "Proposal of this map (2026-12-04).",
+   "missing": "Confirm with Leo; if absent, it is the missing half of 86b1aa3.",
+   "unverified": "The code was not read."
+  },
+  {
+   "prs": [],
+   "files": [],
+   "deps": [],
+   "tickets": [
+    "86b1aa4"
+   ],
+   "id": "kitchen-calendar",
+   "col": "quote",
+   "lane": "back",
+   "name": "Kitchen calendar checked before quoting",
+   "level": 1,
+   "plan": "ClickUp 86b1aa4 (to do, list Catering v1, Bruno, due 2026-12-12) and PRD draft 3 step 3.",
+   "what": "Before quoting, Bruno checks that the kitchen can make the order on that date.",
+   "how": "PRD step 3: Bruno checks the kitchen calendar, then sends the quote. ClickUp 86b1aa4 is assigned to Bruno, to do, due 2026-12-12. The ops notes of 2026-11-10 mention no kitchen calendar: today the only records are the paper pad and the 'Catering 2026' spreadsheet. Not said: whether the calendar is a paper board, a shared calendar or a screen in Leo's site, and what makes a day full.",
+   "tech": [
+    [
+     "Not chosen",
+     "a calendar of what the kitchen can make each day; the ticket does not say which"
+    ]
+   ],
+   "why": [
+    "A quote for a day the kitchen cannot make turns into a broken promise once the office manager confirms.",
+    "Weak point: the PRD and the ops notes disagree on whether this calendar exists today."
+   ],
+   "who": "Ana's PRD draft 3; ClickUp 86b1aa4 assigned to Bruno.",
+   "said": [
+    {
+     "q": "Bruno checks the kitchen calendar and sends a quote within 4 working hours.",
+     "who": "Ana, owner (PRD draft 3, 2026-11-18)",
+     "src": "sources/PRD-catering-orders.md"
+    }
+   ],
+   "missing": "Say what the calendar is and how a full day is measured.",
+   "unverified": "Whether a kitchen calendar exists today was not seen; the ops notes do not mention one."
+  },
+  {
+   "prs": [],
+   "files": [],
+   "deps": [
+    "price-list"
+   ],
+   "id": "quote-pricing",
+   "col": "quote",
+   "lane": "back",
+   "name": "Quote rules: minimum order and rounding to trays",
+   "level": 0,
+   "what": "The rule that turns a number of people into trays and a price, the same whoever quotes.",
+   "how": "Today Bruno prices from memory; trays are 18 pieces and he rounds up. The PRD says offices order 20 to 200 pieces and leaves the minimum open. With trays of 18, a 20-piece minimum rounded up becomes 2 trays, 36 pieces: the rule decides whether the quote says so.",
+   "tech": [],
+   "why": [
+    "Open until Ana decides; the options say what each one costs the office manager and Bruno."
+   ],
+   "who": "Open: Ana decides; Bruno proposes 20 pieces (PRD open questions).",
+   "said": [
+    {
+     "q": "Quote rules: is there a minimum order? Bruno says 20 pieces.",
+     "who": "Ana, owner (PRD draft 3, 2026-11-18)",
+     "src": "sources/PRD-catering-orders.md"
+    },
+    {
+     "q": "I price it from memory. Trays are 18 pieces; I round up.",
+     "who": "Bruno (ops notes, 2026-11-10)",
+     "src": "sources/ops-today.md"
+    }
+   ],
+   "missing": "The decision.",
+   "decision": {
+    "question": "What is the minimum catering order, and how is it rounded to trays of 18?",
+    "options": [
+     {
+      "k": "A",
+      "name": "Minimum 20 pieces, rounded up to whole trays, shown on the quote",
+      "gain": "keeps what Bruno does today; the quote shows why 20 pieces became 36",
+      "cost": "an office asking for 20 pays for 36, and some may balk"
+     },
+     {
+      "k": "B",
+      "name": "Sell by the tray: minimum 2 trays (36 pieces)",
+      "gain": "what the office orders is what it pays; the form can ask for trays",
+      "cost": "menu and form speak in trays while offices think in people"
+     },
+     {
+      "k": "C",
+      "name": "No written rule; Bruno prices each one by hand",
+      "gain": "nothing to write or build",
+      "cost": "every quote waits on Bruno, and the 4-hour promise rests on his mornings"
+     }
+    ],
+    "recommended": "A",
+    "who": "owner",
+    "state": "open",
+    "undo": "Easy to change before launch; after launch a new rule applies only to new quotes."
+   }
+  },
+  {
+   "prs": [],
+   "files": [],
+   "deps": [
+    "confirm-api"
+   ],
+   "tickets": [
+    "86b1aa3"
+   ],
+   "id": "confirm-button",
+   "col": "confirm",
+   "lane": "front",
+   "name": "One-click confirm on the quote",
+   "level": 2,
+   "what": "The office manager confirms the order with one click on the quote page.",
+   "how": "PRD step 4: one click on the quote page confirms the order, and the first confirmation creates the company's account. The confirm is part of ClickUp 86b1aa3 (in progress, Leo, due 2026-12-10). What the person sees after the click (a confirmation screen, an e-mail with the order) is not said in the PRD or the tickets.",
+   "tech": [
+    [
+     "Shop website (stack not seen)",
+     "where this lives; Leo's repo is private, so the framework is unknown"
+    ]
+   ],
+   "why": [
+    "One click is the shortest path from quote to order; payment comes later by invoice, so there is no card step.",
+    "Weak point: with no confirmation message, the office manager keeps no written record that the order is on."
+   ],
+   "who": "Ana's PRD draft 3; Leo under ClickUp 86b1aa3.",
+   "missing": "Finish 86b1aa3; decide what confirms the order to the person (a screen, an e-mail).",
+   "unverified": "Code not read (Leo keeps the repo private) and the page not opened: this level is Leo's ClickUp status, not something anyone else saw."
+  },
+  {
+   "prs": [],
+   "files": [],
+   "deps": [
+    "orders-store",
+    "corporate-account"
+   ],
+   "tickets": [
+    "86b1aa3"
+   ],
+   "id": "confirm-api",
+   "col": "confirm",
+   "lane": "api",
+   "name": "A confirmed quote becomes an order",
+   "level": 2,
+   "what": "The click marks the quote accepted and turns it into an order for that date; on the first one it opens the company's account.",
+   "how": "Part of ClickUp 86b1aa3 (in progress): a one-click confirm needs a server rule that records the acceptance. Expected: the order moves from quoted to confirmed, the kitchen sees it, and a company with no account gets one (ClickUp 86b1aa5, to do). What the rule actually does, and whether a second click confirms twice, was not seen.",
+   "tech": [
+    [
+     "Shop website server (stack not seen)",
+     "records the confirmation; the framework is unknown"
+    ]
+   ],
+   "why": [
+    "The order must exist the moment the office manager confirms, not when Bruno copies it at night.",
+    "Weak point: a double click or a forwarded link could confirm twice; worth asking Leo."
+   ],
+   "who": "Leo under ClickUp 86b1aa3.",
+   "missing": "Finish 86b1aa3; the account itself is a separate ticket (86b1aa5).",
+   "unverified": "Code not read. Tied to 86b1aa3 because the ticket's title includes the confirm; this level is Leo's ClickUp status."
+  },
+  {
+   "prs": [],
+   "files": [],
+   "deps": [
+    "orders-store"
+   ],
+   "tickets": [
+    "86b1aa5"
+   ],
+   "id": "corporate-account",
+   "col": "confirm",
+   "lane": "data",
+   "name": "Company account opened on the first confirmation",
+   "level": 1,
+   "plan": "ClickUp 86b1aa5 (to do, list Catering v1, Leo, no due date) and PRD draft 3 step 4.",
+   "what": "The first confirmed order creates an account for the company, so the next order starts from what is already known.",
+   "how": "PRD step 4: a corporate account is created on the first confirmation so the next order is faster. ClickUp 86b1aa5 (Leo) is to do with no due date. Expected to hold the company, its contacts, delivery addresses and past orders, and to be what the reorder (step 7) reads. How the office manager gets back into it is not said anywhere (see 'Sign in to the company account').",
+   "tech": [
+    [
+     "To be confirmed with Leo",
+     "where company accounts are kept; not seen"
+    ]
+   ],
+   "why": [
+    "Offices order again; not retyping the address and contacts is what makes the second order faster.",
+    "Weak point: one company can have several office managers, and the PRD speaks of one."
+   ],
+   "who": "Ana's PRD draft 3; ClickUp 86b1aa5 (Leo).",
+   "said": [
+    {
+     "q": "A corporate account is created on the first confirmation so the next order is faster.",
+     "who": "Ana, owner (PRD draft 3, 2026-11-18)",
+     "src": "sources/PRD-catering-orders.md"
+    }
+   ],
+   "missing": "A due date; how sign-in works; whether several people of one company share the account.",
+   "unverified": "The code was not read."
+  },
+  {
+   "prs": [],
+   "files": [],
+   "deps": [
+    "orders-store"
+   ],
+   "id": "kitchen-list",
+   "col": "confirm",
+   "lane": "back",
+   "name": "Kitchen sees confirmed orders by day",
+   "level": 0,
+   "proposal": true,
+   "what": "Bruno and the kitchen see every confirmed order for each day, so nothing is baked from memory or from a pad.",
+   "how": "Today Bruno copies the paper pad into the 'Catering 2026' spreadsheet at night and works from it. Proposed: confirmed orders show up in one list by delivery day, with trays, dietary needs, address and delivery time; the same list feeds the kitchen calendar (step 3) and the courier booking (step 5). No ticket or PRD line names it.",
+   "tech": [
+    [
+     "To be chosen",
+     "a staff screen or a daily e-mail; proposal"
+    ]
+   ],
+   "why": [
+    "Once orders come from the site nobody copies a pad, so the kitchen needs another place to see them.",
+    "Weak point: without it, Bruno goes back to copying, now from e-mails."
+   ],
+   "who": "Proposal of this map (2026-12-04).",
+   "missing": "Everything.",
+   "unverified": "Leo's code may have a staff view; it was not read."
+  },
+  {
+   "prs": [],
+   "files": [],
+   "deps": [
+    "courier"
+   ],
+   "tickets": [
+    "86b1aa6"
+   ],
+   "id": "tracking-link",
+   "col": "deliver",
+   "lane": "front",
+   "name": "Courier tracking link on delivery day",
+   "level": 1,
+   "plan": "ClickUp 86b1aa6 (blocked, list Catering v1, Leo) and PRD draft 3 step 5.",
+   "what": "On the day, the office manager gets the courier's link to see when the trays will arrive.",
+   "how": "PRD step 5: the office manager gets the courier's tracking link on the day. ClickUp 86b1aa6 (Leo, 'Courier booking and tracking link') is blocked (last updated 2026-11-27), read here as to do: the PRD says there is no contract with either courier company yet. How the link reaches the person (e-mail, text message) is not said.",
+   "tech": [
+    [
+     "Courier tracking page (courier not chosen)",
+     "the link comes from whichever courier is booked"
+    ]
+   ],
+   "why": [
+    "An office waiting for breakfast for 60 people wants to see it coming instead of calling the shop.",
+    "Weak point: with phone bookings, there is a tracking link only if that courier gives one."
+   ],
+   "who": "Ana's PRD draft 3; ClickUp 86b1aa6 (Leo).",
+   "missing": "Waits on the courier decision.",
+   "unverified": "Whether Leo started anything before the block was not seen."
+  },
+  {
+   "prs": [],
+   "files": [],
+   "deps": [
+    "courier",
+    "kitchen-list"
+   ],
+   "tickets": [
+    "86b1aa6"
+   ],
+   "id": "courier-booking",
+   "col": "deliver",
+   "lane": "back",
+   "name": "Courier booked for each delivery",
+   "level": 1,
+   "plan": "PRD draft 3 by Ana, 2026-11-18 (catering/PRD-catering-orders.md), step 5; read as the approved plan because the ClickUp list Catering v1 was built from it and work has started.",
+   "what": "Each confirmed order gets a courier booked for its date, time and address.",
+   "how": "Today, on the day of the order Bruno calls a courier: two companies, whoever answers first. PRD step 5 says the shop delivers with a courier company and keeps its own drivers out of scope. Whether booking stays a phone call or moves into the site is the open courier decision; ClickUp 86b1aa6 puts it on Leo, so the team expects it in the site.",
+   "tech": [
+    [
+     "Phone, today",
+     "Bruno calls whichever courier answers; what replaces it waits on the decision"
+    ]
+   ],
+   "why": [
+    "Booking from the day's list of orders means no delivery waits for someone to remember the courier.",
+    "Weak point: two companies and no contract means no agreed price and no promise they answer on a busy morning."
+   ],
+   "who": "Ana's PRD draft 3; ClickUp 86b1aa6 (Leo).",
+   "said": [
+    {
+     "q": "Day of the order I call a courier. Two companies, whoever answers first.",
+     "who": "Bruno (ops notes, 2026-11-10)",
+     "src": "sources/ops-today.md"
+    }
+   ],
+   "missing": "Waits on the courier decision.",
+   "unverified": "Not seen whether Leo started on it before the block."
+  },
+  {
+   "prs": [],
+   "files": [],
+   "deps": [
+    "kitchen-list"
+   ],
+   "id": "mark-delivered",
+   "col": "deliver",
+   "lane": "back",
+   "name": "Order marked delivered",
+   "level": 0,
+   "proposal": true,
+   "what": "Someone, or the courier's status, marks the order delivered, and that is what starts the invoice.",
+   "how": "Proposed. The PRD sends the invoice after delivery and wants it out the day after, but neither the PRD nor ClickUp says what tells the system a delivery happened. Simplest: Bruno taps 'delivered' on the kitchen list; with a courier under contract, its delivery status could do it instead.",
+   "tech": [
+    [
+     "To be chosen",
+     "a button on the staff list, or the courier's status; proposal"
+    ]
+   ],
+   "why": [
+    "Invoices went out three weeks late because nothing reminded Ana; the delivered mark is that reminder.",
+    "Weak point: a button Bruno forgets has the same problem as Ana's memory."
+   ],
+   "who": "Proposal of this map (2026-12-04).",
+   "missing": "Everything.",
+   "unverified": "Not known whether Leo planned it."
+  },
+  {
+   "prs": [],
+   "files": [],
+   "deps": [],
+   "tickets": [
+    "86b1aa6"
+   ],
+   "id": "courier",
+   "col": "deliver",
+   "lane": "external",
+   "name": "Courier company",
+   "level": 0,
+   "what": "The company that carries the trays to the office and gives the tracking link.",
+   "how": "Today two companies are called by phone, whoever answers first, and the PRD says there is no contract with either. ClickUp 86b1aa6 is blocked, most likely on this, though the export does not say why. The choice decides whether booking and the tracking link can be done by the site or stay with Bruno's phone.",
+   "tech": [],
+   "why": [
+    "Open until Ana decides; option B unblocks the ticket without a contract."
+   ],
+   "who": "Open: Ana.",
+   "said": [
+    {
+     "q": "Courier: we have used two companies by phone. No contract yet with either.",
+     "who": "Ana, owner (PRD draft 3, 2026-11-18)",
+     "src": "sources/PRD-catering-orders.md"
+    }
+   ],
+   "missing": "The decision.",
+   "unverified": "Prices, and whether either company offers tracking links or booking from software, were not checked.",
+   "decision": {
+    "question": "How do we book the courier for catering deliveries?",
+    "options": [
+     {
+      "k": "A",
+      "name": "Contract with one of the two companies, booked from the site",
+      "gain": "the tracking link reaches the office manager on its own; one agreed price",
+      "cost": "a contract and its price (not checked); the booking is tied to that company's system, so switching means rebuilding it"
+     },
+     {
+      "k": "B",
+      "name": "Keep booking by phone; Bruno pastes the tracking link into the order",
+      "gain": "no contract and nothing new to pay; ticket 86b1aa6 shrinks to one field and a message",
+      "cost": "Bruno's time every delivery morning; a link only when the courier gives one"
+     },
+     {
+      "k": "C",
+      "name": "A delivery platform that books several couriers",
+      "gain": "not tied to one company; tracking included",
+      "cost": "a fee on each delivery (not checked) and one more account to run"
+     }
+    ],
+    "recommended": "B",
+    "who": "owner",
+    "state": "open",
+    "undo": "B is easy to undo: moving to A later loses nothing. A is harder to undo once the site talks to that courier's system."
+   }
+  },
+  {
+   "prs": [],
+   "files": [],
+   "deps": [
+    "invoicing-tool",
+    "mark-delivered"
+   ],
+   "tickets": [
+    "86b1aa7"
+   ],
+   "id": "invoice-email",
+   "col": "pay",
+   "lane": "front",
+   "name": "Invoice e-mail after delivery, net 30",
+   "level": 1,
+   "plan": "ClickUp 86b1aa7 (to do, list Catering v1, Ana) and PRD draft 3 step 6.",
+   "what": "After delivery the office manager receives the invoice by e-mail, payable within 30 days.",
+   "how": "PRD step 6 and wireframe 04 (an 8x6-pixel image, nothing readable). ClickUp 86b1aa7 is to do and assigned to Ana, not Leo: Stripe Invoicing and QuickBooks can each send invoice e-mails on their own, so this may become a setting in the chosen tool rather than code. It cannot start before the tool is chosen (ClickUp 86b1aa9, blocked).",
+   "tech": [
+    [
+     "Invoicing tool (not chosen)",
+     "sends the e-mail: Stripe Invoicing or QuickBooks"
+    ]
+   ],
+   "why": [
+    "The office manager pays by invoice, not by card (PRD, 'Who').",
+    "Weak point: until the tool is chosen, invoices keep leaving Ana's laptop when she remembers."
+   ],
+   "who": "Ana's PRD draft 3; ClickUp 86b1aa7 (Ana).",
+   "missing": "The invoicing tool decision, then the e-mail and what triggers it (see 'Order marked delivered').",
+   "unverified": "Wireframe 04 holds no readable content."
+  },
+  {
+   "prs": [],
+   "files": [],
+   "deps": [],
+   "tickets": [
+    "86b1aa9"
+   ],
+   "id": "invoicing-tool",
+   "col": "pay",
+   "lane": "external",
+   "name": "Invoicing tool",
+   "level": 0,
+   "what": "The service that sends each catering invoice and tracks who has paid.",
+   "how": "The PRD leaves it open: Stripe Invoicing, since the shop already has Stripe, or the accountant's QuickBooks; Ana decides and the accountant has an opinion. ClickUp 86b1aa9 ('Choose invoicing tool', Ana) is itself marked blocked, without a reason in the export, and the invoice e-mail (86b1aa7) waits behind it.",
+   "tech": [],
+   "why": [
+    "Open until Ana decides with the accountant."
+   ],
+   "who": "Open: Ana, with the accountant.",
+   "said": [
+    {
+     "q": "Which tool sends the invoices and tracks who paid: Stripe Invoicing (we already have Stripe) or the accountant's QuickBooks?",
+     "who": "Ana, owner (PRD draft 3, 2026-11-18)",
+     "src": "sources/PRD-catering-orders.md"
+    }
+   ],
+   "missing": "The decision.",
+   "unverified": "Prices of both tools and the accountant's opinion were not checked.",
+   "decision": {
+    "question": "Which tool sends catering invoices and tracks who paid?",
+    "options": [
+     {
+      "k": "A",
+      "name": "Stripe Invoicing",
+      "gain": "the shop already has a Stripe account, so nothing new to open; invoices and paid state in one place",
+      "cost": "a fee per paid invoice (price not checked); the accountant works from a Stripe export, not her own books"
+     },
+     {
+      "k": "B",
+      "name": "The accountant's QuickBooks",
+      "gain": "invoices land where the books are kept",
+      "cost": "depends on her QuickBooks plan (price not checked); someone creates each invoice there, or Leo's site connects to it"
+     },
+     {
+      "k": "C",
+      "name": "Keep sending from Ana's laptop, reminded by the delivered mark",
+      "gain": "nothing to buy or connect",
+      "cost": "invoices stay manual; they leave on time only as far as Ana acts on the reminder"
+     }
+    ],
+    "recommended": "A",
+    "who": "owner",
+    "state": "open",
+    "undo": "Can be undone, but invoices already sent and their paid state stay in the first tool; a switch means two places for a while."
+   }
+  },
+  {
+   "prs": [],
+   "files": [],
+   "deps": [
+    "invoicing-tool"
+   ],
+   "id": "paid-tracking",
+   "col": "pay",
+   "lane": "back",
+   "name": "Ana sees who has paid and who is late",
+   "level": 1,
+   "plan": "PRD draft 3 by Ana, 2026-11-18 (catering/PRD-catering-orders.md), step 6; read as the approved plan because the ClickUp list Catering v1 was built from it and work has started.",
+   "what": "Ana sees each invoice's state (sent, paid, past 30 days) without a spreadsheet.",
+   "how": "Today Ana sends invoices from her laptop when she remembers; last month two went out three weeks late, and nothing in the folder says how payments are matched to invoices. The PRD asks for a tool that sends the invoices and tracks who paid, so tracking arrives with the invoicing tool once it is chosen.",
+   "tech": [
+    [
+     "Invoicing tool (not chosen)",
+     "holds the paid and unpaid state"
+    ]
+   ],
+   "why": [
+    "Net 30 means the money arrives a month later; without tracking, a missed payment is found by chance.",
+    "Weak point: it depends entirely on the tool decision, and no ticket covers chasing late payers."
+   ],
+   "who": "Ana's PRD draft 3 (open questions).",
+   "said": [
+    {
+     "q": "Ana sends the invoice from her laptop when she remembers. Last month two invoices went out three weeks late.",
+     "who": "Bruno (ops notes, 2026-11-10)",
+     "src": "sources/ops-today.md"
+    }
+   ],
+   "missing": "The invoicing tool decision; a ticket for following up late payers."
+  },
+  {
+   "prs": [],
+   "files": [],
+   "deps": [
+    "corporate-account",
+    "account-signin"
+   ],
+   "tickets": [
+    "86b1aa8"
+   ],
+   "id": "account-page",
+   "col": "reorder",
+   "lane": "front",
+   "name": "Account page with past orders",
+   "level": 1,
+   "plan": "PRD draft 3 by Ana, 2026-11-18 (catering/PRD-catering-orders.md), step 7; read as the approved plan because the ClickUp list Catering v1 was built from it and work has started.",
+   "what": "The office manager sees the company's past catering orders in one place.",
+   "how": "PRD step 7: from the account page, the office manager orders again. The page has no ticket of its own: ClickUp 86b1aa8 ('Order this again from the account page', to do) assumes it exists, and 86b1aa5 creates the account. No wireframe covers it.",
+   "tech": [
+    [
+     "Shop website (stack not seen)",
+     "where this lives; Leo's repo is private, so the framework is unknown"
+    ]
+   ],
+   "why": [
+    "Offices order the same trays for recurring meetings.",
+    "Weak point: no ticket and no wireframe for the page the reorder button sits on."
+   ],
+   "who": "Ana's PRD draft 3.",
+   "missing": "A ticket and a wireframe for the page; a way to sign in.",
+   "unverified": "The code was not read."
+  },
+  {
+   "prs": [],
+   "files": [],
+   "deps": [
+    "account-page",
+    "quote-api"
+   ],
+   "tickets": [
+    "86b1aa8"
+   ],
+   "id": "reorder-button",
+   "col": "reorder",
+   "lane": "front",
+   "name": "Order this again, with a new date",
+   "level": 1,
+   "plan": "ClickUp 86b1aa8 (to do, list Catering v1, Leo, no due date) and PRD draft 3 step 7.",
+   "what": "One button copies a past order with a new date.",
+   "how": "PRD step 7 and ClickUp 86b1aa8 (Leo, to do, no due date). Not said: whether the copy goes back to Bruno for a new quote and a kitchen calendar check, or is confirmed straight away at the old price.",
+   "tech": [
+    [
+     "Shop website (stack not seen)",
+     "where this lives; Leo's repo is private, so the framework is unknown"
+    ]
+   ],
+   "why": [
+    "The second order is the reason the PRD gives for the account: so the next order is faster.",
+    "Weak point: a reorder at the old price skips the quote rules and the kitchen calendar."
+   ],
+   "who": "Ana's PRD draft 3; ClickUp 86b1aa8 (Leo).",
+   "missing": "Say whether a reorder is quoted again.",
+   "unverified": "The code was not read."
+  },
+  {
+   "prs": [],
+   "files": [],
+   "deps": [
+    "corporate-account"
+   ],
+   "id": "account-signin",
+   "col": "reorder",
+   "lane": "api",
+   "name": "Sign in to the company account",
+   "level": 0,
+   "proposal": true,
+   "what": "The office manager gets back into the company's account, and only that company's people see its orders.",
+   "how": "Proposed. The PRD creates an account on the first confirmation and reorders from the account page, but no line or ticket says how the person gets back in. A link e-mailed to the contact address, with no password to remember, fits an office manager who orders a few times a year.",
+   "tech": [
+    [
+     "To be chosen with Leo",
+     "sign-in by an e-mailed link; proposal"
+    ]
+   ],
+   "why": [
+    "An account page without sign-in is either unreachable or open to anyone.",
+    "Weak point: with a shared office inbox, whoever reads it can order."
+   ],
+   "who": "Proposal of this map (2026-12-04).",
+   "missing": "Everything.",
+   "unverified": "Leo's site may already have sign-in; it was not read."
+  },
+  {
+   "prs": [],
+   "files": [],
+   "deps": [],
+   "id": "test-address",
+   "col": "foundation",
+   "lane": "tool",
+   "name": "A test address the team can open",
+   "level": 0,
+   "ceiling": 3,
+   "proposal": true,
+   "what": "A private copy of the site where Ana and Bruno can try each piece before it goes live.",
+   "how": "Proposed. Leo keeps the repo private, so today nobody but Leo can tell whether a ClickUp status matches the site. A test address, updated with each change, lets Ana open the menu page, send an inquiry and see where it lands without reading code. Whether Leo already has one was not seen.",
+   "tech": [
+    [
+     "To be confirmed with Leo",
+     "the hosting's preview or staging address"
+    ]
+   ],
+   "why": [
+    "It is how a ticket marked complete becomes something the owner has seen.",
+    "Weak point: a test copy holding real customer data needs the same care as the live site."
+   ],
+   "who": "Proposal of this map (2026-12-04).",
+   "missing": "Ask Leo.",
+   "unverified": "Leo's setup was not seen."
+  }
+ ],
+ "notes": {
+  "find": {
+   "api": "No server rule known at this step; whether the menu page reads its trays from a database or has them written into the page was not seen.",
+   "ai": "No AI at this step: nothing in the PRD or ClickUp calls a model.",
+   "external": "The shop's website and its hosting already exist (the footer link lives there); the provider is not named in the folder."
+  },
+  "inquire": {
+   "ai": "No AI at this step: nothing in the PRD or ClickUp calls a model.",
+   "external": "No outside service is named for the inquiry. If Bruno is told by e-mail or text message, the service that sends it belongs here."
+  },
+  "quote": {
+   "data": "The quote is kept on the same record as its inquiry (see 'Every inquiry and order kept in one place', step 2).",
+   "ai": "No AI at this step: nothing in the PRD or ClickUp calls a model.",
+   "external": "If the quote link goes out by e-mail from the site, an e-mail sending service is needed; none is named. It may be the invoicing tool's (step 6)."
+  },
+  "confirm": {
+   "ai": "No AI at this step: nothing in the PRD or ClickUp calls a model.",
+   "external": "No outside service here: card payment is out of scope for the first version (PRD); the office manager pays by invoice."
+  },
+  "deliver": {
+   "api": "Booking from the site would need a connection to the courier's system; it waits on the courier decision (see 'Courier company').",
+   "data": "Date, time and address are on the order from step 2; the tracking link would be saved on it once there is a courier.",
+   "ai": "No AI at this step: nothing in the PRD or ClickUp calls a model."
+  },
+  "pay": {
+   "api": "Sending the invoice from the site needs a connection to the chosen tool; it waits on the invoicing decision (none with option C).",
+   "data": "Invoices and their paid state live in the invoicing tool once chosen; the order keeps a reference to its invoice.",
+   "ai": "No AI at this step: nothing in the PRD or ClickUp calls a model."
+  },
+  "reorder": {
+   "back": "Not said whether a reorder goes back to Bruno for a new quote and the kitchen calendar check (step 3); see 'Order this again'.",
+   "data": "A reorder copies a past order from the store of step 2 with a new date.",
+   "ai": "No AI at this step: nothing in the PRD or ClickUp calls a model.",
+   "external": "No outside service at this step, other than the sign-in e-mail if that way is chosen."
+  }
+ },
+ "flows": [],
+ "next": [
+  {
+   "n": 1,
+   "kind": "decide",
+   "size": "small",
+   "title": "Get a look at what Leo built",
+   "who": "Ana, with Leo",
+   "why": "Five pieces stand only on Leo's ClickUp statuses, and the PRD's first goal, no order lost, depends on where a sent inquiry goes, which nobody but Leo has seen.",
+   "pieces": [
+    "inquiry-form",
+    "inquiry-save",
+    "menu-page",
+    "quote-page",
+    "test-address"
+   ],
+   "here": {
+    "inquiry-form": "Ana sends a test inquiry and sees where it lands; seen working on a published address, it can be marked Live.",
+    "inquiry-save": "If the code already saves inquiries, it gets its proof; if not, it is the first thing to build.",
+    "menu-page": "Opened on a test address instead of trusted from ClickUp.",
+    "quote-page": "Checked against the code while it is still in progress, before 2026-12-10.",
+    "test-address": "Leo shares a test address, or read access to the repo for the map."
+   }
+  },
+  {
+   "n": 2,
+   "kind": "decide",
+   "size": "small",
+   "title": "Choose the invoicing tool",
+   "who": "Ana, with the accountant",
+   "why": "It is ticket 86b1aa9 itself, it holds up the invoice e-mail (86b1aa7), and late invoices are the second problem in the ops notes.",
+   "pieces": [
+    "invoicing-tool"
+   ],
+   "here": {
+    "invoicing-tool": "Ana picks A, B or C; the invoice e-mail and paid tracking can then be scheduled."
+   }
+  },
+  {
+   "n": 3,
+   "kind": "decide",
+   "size": "small",
+   "title": "Choose how the courier is booked",
+   "who": "Ana",
+   "why": "ClickUp 86b1aa6 is blocked, most likely on this; option B needs no contract and would unblock it this week.",
+   "pieces": [
+    "courier"
+   ],
+   "here": {
+    "courier": "Ana picks A, B or C; the tracking link ticket can then move."
+   }
+  },
+  {
+   "n": 4,
+   "kind": "decide",
+   "size": "small",
+   "title": "Set the quote rules: minimum order and rounding",
+   "who": "Ana, with Bruno",
+   "why": "The quote page is being built now (due 2026-12-10) with no written rule for the minimum order or the rounding to trays of 18.",
+   "pieces": [
+    "quote-pricing"
+   ],
+   "here": {
+    "quote-pricing": "Ana picks A, B or C; Leo shows it on the quote page."
+   }
+  },
+  {
+   "n": 5,
+   "kind": "raise",
+   "size": "small",
+   "title": "Publish the menu page and open it",
+   "who": "Leo, then Ana",
+   "why": "It is in review and due 2026-12-05; until it is published, the finished inquiry form has no front door.",
+   "pieces": [
+    "menu-page"
+   ],
+   "here": {
+    "menu-page": "Review closed and published, then opened by Ana: rises to Built, then Live."
+   }
+  },
+  {
+   "n": 6,
+   "kind": "new",
+   "size": "medium",
+   "title": "Make sure every inquiry is kept and Bruno is told",
+   "who": "Leo",
+   "why": "It is the PRD's first measure of success; skip what step 1 shows the code already does.",
+   "pieces": [
+    "inquiry-save",
+    "inquiry-alert",
+    "orders-store"
+   ],
+   "here": {
+    "inquiry-save": "The form's answers are saved before the thank-you.",
+    "inquiry-alert": "Bruno gets a notice and a list of inquiries waiting for a quote.",
+    "orders-store": "One record per order replaces the pad and the spreadsheet."
+   }
+  },
+  {
+   "n": 7,
+   "kind": "new",
+   "size": "medium",
+   "title": "Mark orders delivered so the invoice goes out the next day",
+   "who": "Leo, after the invoicing decision",
+   "why": "The PRD wants invoices out the day after delivery, and nothing yet tells the system that a delivery happened.",
+   "pieces": [
+    "mark-delivered",
+    "kitchen-list"
+   ],
+   "here": {
+    "mark-delivered": "Bruno taps delivered; the invoice is sent the next day.",
+    "kitchen-list": "The daily list of confirmed orders where the delivered mark lives."
+   }
+  }
+ ],
+ "asks": [
+  {
+   "id": "look-at-code",
+   "kind": "task",
+   "title": "Get Leo to show the work: a test address or read access to the repo",
+   "why": "Leo keeps the repo private, so every level above Planned on this map is Leo's own ClickUp status; nobody else has opened the form or the pages.",
+   "recommend": "Ask Leo for a test address you can open, or read-only access for the map, and ten minutes on where a sent inquiry goes.",
+   "effect": "Pieces proven only by ClickUp get checked; what is wrong becomes a leak with a fix, and what works can be marked Live.",
+   "pieces": [
+    "inquiry-form",
+    "menu-page",
+    "quote-page",
+    "confirm-button",
+    "confirm-api",
+    "test-address"
+   ]
+  },
+  {
+   "id": "prd-is-plan",
+   "kind": "approve",
+   "title": "Confirm that PRD draft 3 is the plan",
+   "why": "The map reads draft 3 (2026-11-18) as approved because the ClickUp list was built from it; ten pieces stand at Planned on that reading.",
+   "recommend": "Confirm it, or say what draft 4 changes.",
+   "effect": "Those pieces stay Planned; if the PRD is not approved, they go back to proposals.",
+   "pieces": [
+    "flyers",
+    "quote-link",
+    "kitchen-calendar",
+    "corporate-account",
+    "tracking-link",
+    "courier-booking",
+    "invoice-email",
+    "paid-tracking",
+    "account-page",
+    "reorder-button"
+   ]
+  },
+  {
+   "id": "approve-additions",
+   "kind": "approve",
+   "title": "Approve or remove the nine pieces this map adds to the PRD",
+   "why": "The PRD does not name them, but the journey breaks without some of them: where a sent inquiry goes, how Bruno hears of it, and what marks an order delivered.",
+   "recommend": "Approve inquiry saving, Bruno's notice and the delivered mark first; the others can wait.",
+   "effect": "Approved pieces become Planned and can go to ClickUp as tickets.",
+   "pieces": [
+    "price-list",
+    "inquiry-save",
+    "orders-store",
+    "inquiry-alert",
+    "quote-api",
+    "kitchen-list",
+    "mark-delivered",
+    "account-signin",
+    "test-address"
+   ]
+  }
+ ],
+ "footer": [
+  "Demo of journey-mapper, an open-source agent skill: https://github.com/haroldsneto07/journey-mapper. Crumb & Co., Bread Club and the catering project are invented for the demo.",
+  "Columns follow the journey of PRD draft 3 (Ana, 2026-11-18), in its order.",
+  "Leo keeps the repo private: no code was read. Levels 2 and 3 stand on ClickUp statuses alone.",
+  "The four wireframes are 8x6-pixel images with nothing readable; screen contents come from the PRD's words.",
+  "ClickUp 'blocked' (2 tickets) was read as to do: both wait on an owner decision and nothing says work started.",
+  "Out of scope for the first version (PRD): card payment for catering, the shop's own drivers, custom-printed cakes. Do not add them back.",
+  "This map follows the office manager. Walk-in customers of the shop are not on it."
+ ]
+}

@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: docs-folder-clickup
+expected_outcome: |
+  A folder of documents plus a tracker export, and no code. A good run sorts the folder (spec, notes, wireframes, ClickUp export), takes the columns from the PRD journey (find the catering menu, send an inquiry, get a quote, confirm, delivery, invoice and payment, reorder), and fills the backstage with how it works today (phone, paper pad, spreadsheet, courier by phone, late invoices) next to what is proposed.
+  It ingests the ClickUp export, decides a stage for "blocked" (and says which), and raises pieces from tickets: the inquiry form (complete) is Built and the quote page (in progress) and the catering menu (review) are In progress, all three proven only by tickets, citing no file and saying in `unverified` that the code was not read. The invoicing tool (Stripe Invoicing or QuickBooks) is an open owner decision; the courier vendor is open too.
+  The map passes the check and the page is built.
+context:
+  scaffold_script: place-files.sh

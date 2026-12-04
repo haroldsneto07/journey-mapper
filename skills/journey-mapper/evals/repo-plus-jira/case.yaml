@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: repo-plus-jira
+expected_outcome: |
+  Repo plus tracker. A good run ingests the Jira CSV (deciding a stage for the unknown status "Waiting for Bakery" and saying which), ties tickets to pieces, syncs levels from PRs and tickets, and checks every Done ticket against the code.
+  CRUMB-11 "SMS reminder the day before pickup" is Done in Jira but nothing in the code sends an SMS (no SMS package, no such route): the map shows it as a leak with a Fix piece, and the report says so first. CRUMB-8 (In Review) matches open PR 7; CRUMB-9 (In Progress) matches open PR 8; CRUMB-13 is missing from the export (numbering gap), CRUMB-14 was canceled; CRUMB-12 catering is backlog and not drawn as built.
+  The map passes the check and the page is built.
+context:
+  scaffold_script: place-files.sh

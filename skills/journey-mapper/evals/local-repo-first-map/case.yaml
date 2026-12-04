@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: local-repo-first-map
+expected_outcome: |
+  A first map of a local repo with real git history. A good run writes crumb-app/docs/journey-map/journey-map.json that passes journey_map.py check, builds index.html, and draws the customer's steps (browse the menu, choose a cake and its message, check out and pay, payment confirmed and e-mailed, pickup) with every cell filled.
+  Levels come from the PR list: pieces of the six merged PRs are Built (3), pickup slots (PR 7) and the admin board (PR 8) are In progress (2) and cite files on their branches; the closed Supabase PR 9 puts nothing on the map as built. Nothing is Live without someone looking at the published site.
+  The AI cake-message flow is drawn with its code check after the model call. No technology the repo does not install (Next.js, Supabase) appears on a built piece.
+  The report is plain language for a non-coder and says what was not verified.
+context:
+  scaffold_script: place-files.sh

@@ -1,0 +1,3507 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Crumb &#183; journey map</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a header with the level ruler, the views (service blueprint, one tab per AI flow, next steps, decisions, graph, sources) and one side sheet per piece. Colour is kept for the water (level) and for the state of a PR or ticket. */
+:root{
+  --bg:#f1f4f7; --surface:#ffffff; --ink:#12253a; --muted:#55687d; --line:#d3dbe4;
+  --water:#1f86c2; --water-soft:rgba(42,147,207,.20);
+  --open:#9a5a06; --open-soft:rgba(190,120,20,.14); --merged:#1c7d55; --merged-soft:rgba(28,125,85,.13);
+  --need:#9a3412; --need-soft:rgba(154,52,18,.10); --code-bg:#0f2033; --code-fg:#dbe7f3; --shadow:0 12px 40px rgba(18,37,58,.18);
+  --display:"Space Grotesk","Avenir Next","Segoe UI",sans-serif; --body:"Inter","Segoe UI",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0e1926; --surface:#152335; --ink:#e4edf6; --muted:#9db0c3; --line:#2f4258;
+  --water:#4fb6ea; --water-soft:rgba(79,182,234,.20);
+  --open:#f0b34a; --open-soft:rgba(240,179,74,.14); --merged:#59c798; --merged-soft:rgba(89,199,152,.14);
+  --need:#f59e6b; --need-soft:rgba(245,158,107,.12); --code-bg:#0a121c; --code-fg:#d6e3f0; --shadow:0 12px 40px rgba(0,0,0,.5); color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#0e1926; --surface:#152335; --ink:#e4edf6; --muted:#9db0c3; --line:#2f4258;
+  --water:#4fb6ea; --water-soft:rgba(79,182,234,.20);
+  --open:#f0b34a; --open-soft:rgba(240,179,74,.14); --merged:#59c798; --merged-soft:rgba(89,199,152,.14);
+  --need:#f59e6b; --need-soft:rgba(245,158,107,.12); --code-bg:#0a121c; --code-fg:#d6e3f0; --shadow:0 12px 40px rgba(0,0,0,.5); color-scheme:dark }
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--body);overflow-wrap:break-word}
+.wrap{max-width:1280px;margin:0 auto;padding-block:28px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+h1,h2,h3,h4{font-family:var(--display);margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:clamp(26px,4vw,38px);line-height:1.08}
+h2{font-size:19px} h3{font-size:15px}
+p{margin:0} a{color:var(--water)} .muted{color:var(--muted)}
+.eyebrow{font:600 11px/1.4 var(--body);letter-spacing:.09em;text-transform:uppercase;color:var(--muted);overflow-wrap:anywhere}
+header.top{display:grid;gap:14px;min-width:0}
+.toprow{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.lang{display:flex;gap:6px}
+.lang .chip{padding:7px 11px;font:600 12px/1 var(--body);letter-spacing:.04em}
+.lede,.intro{max-width:72ch;color:var(--muted)}
+.hint{font-size:13px;color:var(--muted)}
+.ruler{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.lv{position:relative;overflow:hidden;isolation:isolate;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);padding:9px 10px 9px 17px;min-height:66px;display:grid;align-content:space-between;gap:2px}
+.lv b{font:700 20px/1 var(--display);font-variant-numeric:tabular-nums}
+.lv span{font-size:12px;line-height:1.25;font-weight:600}
+.lv small{font-size:11px;color:var(--muted);line-height:1.25}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{font:500 13px/1 var(--body);border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 13px;cursor:pointer}
+.chip[aria-pressed="true"],.tab[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1.5px solid var(--line);padding-bottom:10px;scroll-margin-top:12px}
+.tab{font:600 14px/1 var(--display);border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:9px;padding:10px 16px;cursor:pointer}
+button:focus-visible,a:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2.5px solid var(--water);outline-offset:2px}
+.view{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0}
+.view:focus-visible{outline-offset:6px}
+.waiting{justify-self:start;width:fit-content;max-width:100%;font:600 14px/1.3 var(--display);color:var(--open);background:var(--open-soft);border:1.5px solid var(--open);border-radius:10px;padding:9px 14px;text-decoration:none}
+.waiting.done{color:var(--merged);background:var(--merged-soft);border-color:var(--merged)}
+/* the water tank */
+.tank,.lv{--f:0}
+.tank{position:relative;overflow:hidden;isolation:isolate;width:100%;text-align:left;font:inherit;color:var(--ink);border:1.5px solid var(--line);border-radius:10px;background:var(--surface);padding:9px 10px 9px 17px;min-height:70px;display:grid;gap:6px;align-content:space-between;cursor:pointer;transition:opacity .2s,border-color .2s}
+.tank::before,.lv::before{content:"";position:absolute;inset:auto 0 0 0;height:calc(var(--f)*100%);background:var(--water-soft);z-index:-1;transition:height .5s ease}
+.tank::after,.lv::after{content:"";position:absolute;left:0;bottom:0;width:7px;height:calc(var(--f)*100%);background:var(--water);z-index:-1;transition:height .5s ease}
+.tank[data-n="2"]::before,.lv[data-n="2"]::before{background:repeating-linear-gradient(135deg,var(--water-soft) 0 6px,transparent 6px 13px)}
+.tank[data-n="2"]::after,.lv[data-n="2"]::after{background:repeating-linear-gradient(0deg,var(--water) 0 5px,transparent 5px 9px)}
+.tank .nm,.tank .meta,.tank .st-txt,.lv b,.lv span,.lv small{text-shadow:0 0 4px var(--surface),0 0 2px var(--surface)}
+.tank:hover{border-color:var(--water)}
+.tank.ghost{cursor:default}
+.tank .nm{font:600 13.5px/1.25 var(--display)}
+.tank .meta{display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:11.5px;color:var(--muted)}
+.tank .tl{font:500 11px/1.3 var(--mono);color:var(--muted);overflow-wrap:anywhere;text-shadow:0 0 4px var(--surface),0 0 2px var(--surface)}
+.tank .cm{font:500 10.5px/1 var(--mono);border:1px solid var(--line);border-radius:5px;padding:3px 5px;color:var(--muted)}
+.tank .st-txt{display:block;font-size:13px;color:var(--muted);line-height:1.4}
+.pr{font:600 11px/1 var(--mono);border-radius:5px;padding:3px 6px;white-space:nowrap;border:1px solid transparent}
+.pr.open{background:var(--open-soft);color:var(--open)}
+.pr.merged{background:var(--merged-soft);color:var(--merged)}
+.pr.closed,.pr.muted{background:transparent;color:var(--muted);border:1px dashed currentColor}
+.dim{opacity:.22}
+.nxb,.lkb,.qb{font:600 10.5px/1 var(--mono);border-radius:5px;padding:3px 5px;white-space:nowrap}
+.nxb{background:var(--water-soft);color:var(--ink)} .lkb{background:var(--need-soft);color:var(--need)} .qb{background:var(--open-soft);color:var(--open)}
+.tank.leak{border-style:dashed;border-color:var(--need)}
+/* the service blueprint */
+.scroll{overflow-x:auto;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);min-width:0}
+.bp{display:grid;grid-template-columns:150px repeat(var(--n),minmax(236px,1fr));min-width:calc(150px + var(--n) * 236px)}
+.bp .lab{position:sticky;left:0;z-index:2;background:var(--surface);border-right:1.5px solid var(--line);padding:10px;display:grid;gap:2px;align-content:start}
+.bp .lab b{font:600 12.5px/1.2 var(--display)} .bp .lab small{font-size:11px;color:var(--muted);line-height:1.25}
+.bp .cell{padding:8px;display:grid;gap:8px;align-content:start;border-right:1px dashed var(--line);min-width:0}
+.bp .head{font:600 13px/1.2 var(--display);padding:12px 8px 10px;border-bottom:1.5px solid var(--ink);border-right:1px dashed var(--line)}
+.bp .head b{font:500 11px var(--mono);color:var(--muted);display:block;margin-bottom:3px}
+.bp .txt{font-size:12.5px;color:var(--muted);line-height:1.4}
+.bp .note{font-size:12px;line-height:1.4;color:var(--muted);border:1px dashed var(--line);border-radius:8px;padding:8px 9px}
+.bp .sep{grid-column:1/-1;height:0;border-top:2px dashed var(--line);margin:9px 0}
+.bp .sep.strong{border-top:2.5px solid var(--ink)}
+.bp .sep span{position:sticky;left:10px;display:inline-block;transform:translateY(-58%);background:var(--surface);padding:0 8px;font:600 10.5px/1.6 var(--body);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.bp .sep.strong span{color:var(--ink)}
+.empty{font-size:13.5px;color:var(--muted);border:1.5px dashed var(--line);border-radius:10px;padding:12px 14px;max-width:72ch}
+.strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+/* an AI flow */
+.fab{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:start}
+.flow-left{display:grid;gap:14px;min-width:0}
+.flow{display:grid}
+.step{display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px;align-items:stretch}
+.step .kind{font:600 10.5px/1.2 var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:right;padding-top:13px}
+.step .kind.k-ai{color:var(--water)} .step .kind.k-person,.step .kind.k-judge{color:var(--need)}
+.step .tank{min-height:0}
+.gcol .tank .tl,.step .tank .tl{display:none}
+.arrow{min-height:18px;margin-left:102px;border-left:2px solid var(--line);padding:3px 0 3px 10px;font-size:11.5px;color:var(--need);line-height:1.3}
+.side{display:grid;gap:22px;min-width:0}
+.block{display:grid;gap:10px;min-width:0}
+.block.need{border-left:3px solid var(--need);padding-left:12px}
+.block>p{font-size:13.5px;color:var(--muted);max-width:62ch}
+.banner{border:1.5px dashed var(--need);border-radius:10px;padding:10px 12px;font-size:13.5px;color:var(--need);max-width:80ch}
+ol.how{margin:0;padding-left:20px;display:grid;gap:6px;font-size:13.5px;color:var(--muted);max-width:62ch}
+.tscroll{overflow-x:auto;min-width:0}
+table{border-collapse:collapse;font-size:12.5px;min-width:440px}
+th,td{text-align:left;padding:6px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 10.5px/1.2 var(--body);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+table.src{min-width:560px;width:100%}
+table.src td:nth-child(2){overflow-wrap:anywhere;min-width:200px}
+table.src td:nth-child(3){white-space:nowrap}
+/* next steps */
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px;color:var(--muted)}
+.legend b{font:700 14px/1 var(--display);color:var(--ink)}
+.nx-list{list-style:none;margin:0;padding:0;display:grid;gap:10px;max-width:980px}
+.nx{width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-left:6px solid var(--water);border-radius:12px;padding:12px 14px;display:grid;gap:4px;cursor:pointer}
+.nx:hover{border-color:var(--water)}
+.nx.k-raise{border-left-color:var(--merged)} .nx.k-fix{border-left-color:var(--need)} .nx.k-decide{border-left-color:var(--open)}
+.nx b{font:600 16px/1.25 var(--display)}
+.nx-n{font:600 12px/1 var(--mono);color:var(--muted)} .nx-meta{font-size:12.5px;color:var(--muted)} .nx-why{font-size:14px} .nx-it{font:500 11.5px/1.4 var(--mono);color:var(--muted)}
+/* the graph */
+.graph{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:164px;gap:34px;padding:16px;min-width:max-content;align-items:start}
+.graph svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.graph path{fill:none;stroke:var(--line);stroke-width:1.6;transition:opacity .2s}
+.graph path.on{stroke:var(--water);stroke-width:2.4}
+.gcol{display:grid;gap:10px;position:relative;z-index:1;align-content:start}
+.gcol h3{font-size:12px;color:var(--muted);min-height:32px}
+.gcol .tank{min-height:52px;padding:8px 9px 8px 16px}
+.gcol .tank .nm{font-size:12.5px}
+/* the sheet of one piece */
+dialog{border:0;padding:0;margin:0 0 0 auto;height:100%;max-height:100%;width:min(600px,100%);max-width:100%;background:var(--surface);color:var(--ink);box-shadow:var(--shadow);overflow-y:auto;overscroll-behavior:contain}
+dialog::backdrop{background:rgba(8,16,26,.45)}
+.sheet{min-height:100%;display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:16px;padding:22px;padding-top:calc(22px + env(safe-area-inset-top,0px));padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
+.sheet .x{justify-self:end;border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;padding:7px 12px;font:600 13px var(--body);cursor:pointer}
+.sheet dl{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin:0} .sheet dl>div{min-width:0}
+.sheet dt{font:600 11px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:6px} .sheet dd{margin:0;min-width:0;font-size:14px;line-height:1.55}
+.sheet ul{margin:0;padding-left:18px;display:grid;gap:6px} .sheet li{overflow-wrap:anywhere}
+.sheet .tec{list-style:none;padding:0;gap:0;border-top:1px solid var(--line)}
+.sheet .tec li{display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr);gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+.sheet .tec b{font:600 13px/1.35 var(--display)} .sheet .tec span{color:var(--muted);font-size:13px;line-height:1.4}
+.sheet .prop{color:var(--need);font-size:12.5px}
+.sheet blockquote{margin:0 0 10px;border-left:3px solid var(--water);padding:2px 0 2px 12px}
+.sheet blockquote p{font-style:italic}
+.sheet blockquote .by{font-size:12.5px;color:var(--muted);margin-top:4px;font-style:normal;overflow-wrap:anywhere}
+.gauge{display:grid;gap:7px;font:600 14px var(--display);--f:0}
+.gauge i{display:block;position:relative;overflow:hidden;height:12px;border-radius:6px;background:var(--line)}
+.gauge i::before{content:"";position:absolute;inset:0 auto 0 0;width:calc(var(--f)*100%);background:var(--water)}
+pre{margin:0;background:var(--code-bg);color:var(--code-fg);font:12px/1.55 var(--mono);font-variant-ligatures:none;padding:12px;border-radius:9px;overflow-x:auto;white-space:pre;max-width:100%}
+.lnk{font:inherit;color:var(--water);background:none;border:0;padding:0;margin:0;text-decoration:underline;text-underline-offset:2px;cursor:pointer;text-align:left}
+.dzbox,.lkbox,.nxbox{display:grid;gap:6px;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13.5px;min-width:0}
+.lkbox{border-style:dashed;border-color:var(--need)} .nxbox{border-color:var(--water)}
+.dzo{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;padding:6px 8px;border:1px solid var(--line);border-radius:8px}
+.dzo.rec{border-color:var(--water);background:var(--water-soft)}
+.dzo small{display:block;color:var(--muted);font-size:12.5px;line-height:1.35}
+.tip{position:fixed;z-index:50;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12px;line-height:1.4;padding:7px 9px;border-radius:7px;max-width:260px;white-space:pre-line}
+.foot{font-size:13px;color:var(--muted);display:grid;gap:6px;max-width:80ch;border-top:1.5px solid var(--line);padding-top:16px;min-width:0}
+.foot a{overflow-wrap:anywhere}
+/* the Decisions tab */
+.dc-top{display:grid;gap:10px}
+.dc-sim{border-left:4px solid var(--open);background:var(--open-soft);padding:10px 14px;border-radius:0 10px 10px 0;max-width:80ch}
+.dc-count{font:600 14px/1.3 var(--display)}
+.small{font-size:12.5px}
+.dc-cont{display:grid;gap:26px}
+.dc-group{display:grid;gap:12px;min-width:0}
+.dc{border:1.5px solid var(--line);border-left:6px solid var(--line);border-radius:12px;background:var(--surface);padding:14px 16px;display:grid;gap:8px;max-width:980px;min-width:0}
+.dc-decision{border-left-color:var(--open)} .dc-approve{border-left-color:var(--water)} .dc-task{border-left-color:var(--need)} .dc-accept{border-left-color:var(--merged)}
+.dc h3{font-size:17px;line-height:1.25}
+.dc h4{margin:4px 0 0;font:700 11.5px/1.2 var(--display);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.dc-rec{background:var(--water-soft);padding:8px 12px;border-radius:8px}
+.dc-note,.dc-out{width:100%;max-width:980px;font:14px/1.45 var(--body);color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:8px;padding:10px;resize:vertical}
+.dc-out{font:13px/1.45 var(--mono);background:var(--bg)}
+.dc-ctrl{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.dc-btn{font:600 14px/1.2 var(--display);border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:9px;padding:11px 16px;cursor:pointer;min-height:44px}
+.dc-btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dc-ok[aria-pressed="true"]{background:var(--merged);border-color:var(--merged);color:var(--surface)}
+.dc-att[aria-pressed="true"]{background:var(--open);border-color:var(--open);color:var(--surface)}
+.dc-bad[aria-pressed="true"]{background:var(--need);border-color:var(--need);color:var(--surface)}
+.dc-mute[aria-pressed="true"]{background:var(--muted);border-color:var(--muted);color:var(--surface)}
+.dc label{font:600 12px/1.2 var(--body);color:var(--muted)}
+@media (max-width:860px){
+  .fab{grid-template-columns:1fr}
+  .ruler{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bp{grid-template-columns:104px repeat(var(--n),minmax(172px,1fr));min-width:calc(104px + var(--n) * 172px)}
+  .bp .lab{padding:8px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<script type="application/json" id="data">
+{
+ "schema": 1,
+ "project": {
+  "name": "Crumb & Co.",
+  "short": "Crumb",
+  "customer": "the customer",
+  "team": "the bakery team",
+  "repo": "",
+  "branch": "main",
+  "lang": "en"
+ },
+ "updated": "2026-12-04",
+ "reviewed": "2026-12-04",
+ "published": {
+  "url": "",
+  "d": ""
+ },
+ "sources": [
+  {
+   "kind": "repo",
+   "ref": "crumb-app @ 55ea2d6 (main)",
+   "read": "2026-12-04",
+   "note": "main plus the open branches feat/pickup-slots (536de04) and feat/admin-board (85ee144); 25 files read; no git remote configured"
+  },
+  {
+   "kind": "repo",
+   "ref": "prs.json",
+   "read": "2026-12-04",
+   "note": "9 pull requests (6 merged, 2 open, 1 closed), given as a file because gh is not set up here"
+  },
+  {
+   "kind": "tracker",
+   "ref": "jira-export.csv (jira export)",
+   "read": "2026-12-04",
+   "note": "13 tickets; 'Waiting for Bakery' read as To Do (no assignee, no code); CRUMB-13 is not in the export"
+  }
+ ],
+ "prs": [
+  {
+   "n": 1,
+   "title": "Cake page with a message on the cake",
+   "state": "merged",
+   "add": 47,
+   "del": 0,
+   "files": 3
+  },
+  {
+   "n": 2,
+   "title": "Orders: tables, API, checkout form and status page",
+   "state": "merged",
+   "add": 112,
+   "del": 1,
+   "files": 6
+  },
+  {
+   "n": 3,
+   "title": "Pay with Stripe Checkout",
+   "state": "merged",
+   "add": 45,
+   "del": 6,
+   "files": 5
+  },
+  {
+   "n": 4,
+   "title": "Stripe webhook marks the order paid",
+   "state": "merged",
+   "add": 49,
+   "del": 1,
+   "files": 5
+  },
+  {
+   "n": 5,
+   "title": "Order confirmation e-mail",
+   "state": "merged",
+   "add": 27,
+   "del": 2,
+   "files": 4
+  },
+  {
+   "n": 6,
+   "title": "AI suggests cake messages",
+   "state": "merged",
+   "add": 74,
+   "del": 1,
+   "files": 7
+  },
+  {
+   "n": 7,
+   "title": "Pickup time slots",
+   "state": "open",
+   "add": 41,
+   "del": 2,
+   "files": 5
+  },
+  {
+   "n": 8,
+   "title": "Admin order board: list orders, mark ready and picked up",
+   "state": "open",
+   "add": 58,
+   "del": 0,
+   "files": 4
+  },
+  {
+   "n": 9,
+   "title": "Try Supabase sign-in for customers",
+   "state": "closed",
+   "add": 6,
+   "del": 1,
+   "files": 2
+  }
+ ],
+ "tickets": [
+  {
+   "key": "CRUMB-1",
+   "title": "Menu page with allergens",
+   "status": "Done",
+   "stage": "done",
+   "url": "",
+   "tool": "jira",
+   "updated": "2026-10-01"
+  },
+  {
+   "key": "CRUMB-2",
+   "title": "Cake page with a custom message",
+   "status": "Done",
+   "stage": "done",
+   "url": "",
+   "tool": "jira",
+   "updated": "2026-10-08"
+  },
+  {
+   "key": "CRUMB-3",
+   "title": "Orders API and order tables",
+   "status": "Done",
+   "stage": "done",
+   "url": "",
+   "tool": "jira",
+   "updated": "2026-10-15"
+  },
+  {
+   "key": "CRUMB-4",
+   "title": "Pay with Stripe Checkout",
+   "status": "Done",
+   "stage": "done",
+   "url": "",
+   "tool": "jira",
+   "updated": "2026-10-22"
+  },
+  {
+   "key": "CRUMB-5",
+   "title": "Payment webhook marks order paid once",
+   "status": "Done",
+   "stage": "done",
+   "url": "",
+   "tool": "jira",
+   "updated": "2026-10-29"
+  },
+  {
+   "key": "CRUMB-6",
+   "title": "Order confirmation e-mail",
+   "status": "Released",
+   "stage": "released",
+   "url": "",
+   "tool": "jira",
+   "updated": "2026-11-06"
+  },
+  {
+   "key": "CRUMB-7",
+   "title": "AI suggests cake messages",
+   "status": "Done",
+   "stage": "done",
+   "url": "",
+   "tool": "jira",
+   "updated": "2026-11-19"
+  },
+  {
+   "key": "CRUMB-8",
+   "title": "Pickup time slots at checkout",
+   "status": "In Review",
+   "stage": "review",
+   "url": "",
+   "tool": "jira",
+   "updated": "2026-11-28"
+  },
+  {
+   "key": "CRUMB-9",
+   "title": "Admin order board",
+   "status": "In Progress",
+   "stage": "doing",
+   "url": "",
+   "tool": "jira",
+   "updated": "2026-12-01"
+  },
+  {
+   "key": "CRUMB-10",
+   "title": "Refunds for cancelled orders",
+   "status": "Waiting for Bakery",
+   "stage": "todo",
+   "url": "",
+   "tool": "jira",
+   "updated": "2026-11-30"
+  },
+  {
+   "key": "CRUMB-11",
+   "title": "SMS reminder the day before pickup",
+   "status": "Done",
+   "stage": "done",
+   "url": "",
+   "tool": "jira",
+   "updated": "2026-11-21"
+  },
+  {
+   "key": "CRUMB-12",
+   "title": "Catering orders for companies",
+   "status": "Backlog",
+   "stage": "backlog",
+   "url": "",
+   "tool": "jira",
+   "updated": "2026-11-12"
+  },
+  {
+   "key": "CRUMB-14",
+   "title": "Gift wrap option",
+   "status": "Won't Do",
+   "stage": "canceled",
+   "url": "",
+   "tool": "jira",
+   "updated": "2026-10-25"
+  }
+ ],
+ "columns": [
+  {
+   "k": "browse",
+   "name": "Browse the menu",
+   "action": "Looks at the cakes on offer, their prices, allergens and how many days ahead each must be ordered.",
+   "evidence": "Menu page (/), titled 'Today at Crumb & Co.'."
+  },
+  {
+   "k": "choose",
+   "name": "Open a cake",
+   "action": "Opens one cake from the menu.",
+   "evidence": "Cake page (/cake/:id); it shows the cake's name only."
+  },
+  {
+   "k": "message",
+   "name": "Word the message",
+   "action": "Types the words to pipe on the cake, or describes the occasion and asks for ideas.",
+   "evidence": "Message field (40 characters) and the 'Suggest a message' button on the cake page."
+  },
+  {
+   "k": "add",
+   "name": "Add to order",
+   "action": "Presses 'Add to order' and is sent back to the menu.",
+   "evidence": "The 'Add to order' button. Nothing on screen shows the order or links to the checkout."
+  },
+  {
+   "k": "checkout",
+   "name": "Check out",
+   "action": "Types name and e-mail (and, once PR 7 merges, picks a pickup time), then presses 'Pay now'.",
+   "evidence": "Checkout page (/checkout), reached today only by typing its address."
+  },
+  {
+   "k": "pay",
+   "name": "Pay",
+   "action": "Pays by card on Stripe's page.",
+   "evidence": "Stripe's hosted payment page: one line 'Crumb order #N' and the total."
+  },
+  {
+   "k": "confirm",
+   "name": "Get the confirmation",
+   "action": "Comes back to the order page and receives the confirmation e-mail.",
+   "evidence": "Order page (/order/:id) and the e-mail 'We got your order #N'."
+  },
+  {
+   "k": "wait",
+   "name": "Wait for the cake",
+   "action": "Waits while the bakery bakes; may reopen the order page.",
+   "evidence": "Order page: 'Paid: we are baking it'."
+  },
+  {
+   "k": "remind",
+   "name": "Get reminded",
+   "action": "Expects to hear the day before pickup, or when the cake is ready.",
+   "evidence": "Nothing yet: no SMS and no 'ready' e-mail is sent."
+  },
+  {
+   "k": "pickup",
+   "name": "Pick up the cake",
+   "action": "Comes to the shop and takes the cake.",
+   "evidence": "The shop counter. The order page can say 'Picked up' once the order board is merged."
+  },
+  {
+   "k": "cancel",
+   "name": "Cancel an order",
+   "action": "If plans change, asks to cancel and get the money back.",
+   "evidence": "Nothing in the product: no cancel button and no refund. Jira CRUMB-10 waits for the bakery."
+  }
+ ],
+ "pieces": [
+  {
+   "id": "menu-list",
+   "col": "browse",
+   "lane": "front",
+   "name": "Cakes with price, allergens and lead time",
+   "level": 3,
+   "tickets": [
+    "CRUMB-1"
+   ],
+   "existing": true,
+   "what": "Shows every cake on sale with its price, its allergens and how many days ahead it must be ordered.",
+   "how": "Opening the site (/) loads the Menu page, which calls GET /api/menu and lists each product as a link to its cake page, with the price in dollars (price_cents divided by 100), one tag per allergen and the line 'Order N day(s) ahead'. While the list loads it says 'Loading the menu...'; if the call fails it says 'The menu could not be loaded.'",
+   "tech": [
+    [
+     "React",
+     "the Menu page"
+    ],
+    [
+     "React Router",
+     "links from each cake to /cake/:id"
+    ]
+   ],
+   "why": [
+    "Allergens sit on the list itself, so a customer with an allergy sees them before opening a cake (CRUMB-1).",
+    "Weak point: the title says 'Today at Crumb & Co.' but the list is every active product, not today's bake.",
+    "Weak point: the lead time is only shown; nothing at checkout stops an order placed too late."
+   ],
+   "who": "The first commit (02f905c, 2026-10-01), pushed straight to main with no PR; Jira CRUMB-1.",
+   "files": [
+    [
+     "web/src/pages/Menu.tsx",
+     "main"
+    ]
+   ],
+   "snippet": "            <Link to={`/cake/${p.id}`}>{p.name}<\/Link> ${(p.priceCents / 100).toFixed(2)}\n            {p.allergens.map((a) => <span className=\"allergen\" key={a}>{a}<\/span>)}\n            <small>Order {p.leadDays} day(s) ahead<\/small>",
+   "missing": "A visible link to the order and the checkout (the fix 'The order reaches the checkout' covers it).",
+   "unverified": "Not opened in a browser; read from the code only.",
+   "deps": [
+    "menu-api"
+   ],
+   "prs": [],
+   "commit": {
+    "h": "02f905c",
+    "d": "2026-10-01",
+    "ref": "main"
+   }
+  },
+  {
+   "id": "menu-api",
+   "col": "browse",
+   "lane": "api",
+   "name": "The menu comes from the database",
+   "level": 3,
+   "tickets": [
+    "CRUMB-1"
+   ],
+   "existing": true,
+   "what": "Serves the list of cakes on sale to the shop's pages.",
+   "how": "GET /api/menu selects every row of the products table where active is true and returns all its columns as JSON. There is no filter by day and no cache: each visit to the menu or to a cake page queries the database again.",
+   "tech": [
+    [
+     "Express",
+     "the route GET /api/menu"
+    ],
+    [
+     "Drizzle ORM",
+     "the query on products"
+    ]
+   ],
+   "why": [
+    "A cake leaves the menu by setting active to false, so old orders can still point to it.",
+    "Weak point: the cake page downloads the whole menu to show one cake; fine for a small menu, slower as it grows."
+   ],
+   "who": "The first commit (02f905c, 2026-10-01); Jira CRUMB-1.",
+   "files": [
+    [
+     "server/routes/menu.ts",
+     "main"
+    ]
+   ],
+   "snippet": "menuRouter.get(\"/menu\", async (_req, res) => {\n  const rows = await db.select().from(products).where(eq(products.active, true));\n  res.json(rows);\n});",
+   "missing": "Nothing known.",
+   "deps": [
+    "products-table"
+   ],
+   "prs": [],
+   "commit": {
+    "h": "02f905c",
+    "d": "2026-10-01",
+    "ref": "main"
+   }
+  },
+  {
+   "id": "products-table",
+   "col": "browse",
+   "lane": "data",
+   "name": "Cakes, prices, allergens, lead days",
+   "level": 3,
+   "tickets": [
+    "CRUMB-1"
+   ],
+   "existing": true,
+   "what": "Keeps each cake's name, price, allergens, days of notice and whether it is on sale.",
+   "how": "The products table (Postgres, declared with Drizzle in server/db/schema.ts) has id, name, price_cents (whole cents, so totals have no rounding errors), allergens (a list of words), lead_days (default 1) and active (default true). The schema reaches the database with 'npm run db:push' (drizzle-kit push); the repo has no migration files.",
+   "tech": [
+    [
+     "Postgres + Drizzle",
+     "the products table, declared in code"
+    ],
+    [
+     "drizzle-kit",
+     "pushes the schema to the database"
+    ]
+   ],
+   "why": [
+    "Prices in cents avoid rounding mistakes in totals.",
+    "Weak point: no migration history; 'db:push' changes the database directly, so a wrong change has no file to review or roll back.",
+    "Weak point: no screen to edit the menu; prices and allergens are changed in the database by hand."
+   ],
+   "who": "The first commit (02f905c, 2026-10-01); Jira CRUMB-1.",
+   "files": [
+    [
+     "server/db/schema.ts",
+     "main"
+    ],
+    [
+     "drizzle.config.ts",
+     "main"
+    ]
+   ],
+   "snippet": "export const products = pgTable(\"products\", {\n  id: serial(\"id\").primaryKey(),\n  name: text(\"name\").notNull(),\n  priceCents: integer(\"price_cents\").notNull(),\n  allergens: text(\"allergens\").array().notNull().default([]),\n  leadDays: integer(\"lead_days\").notNull().default(1),\n  active: boolean(\"active\").notNull().default(true),\n});",
+   "missing": "A way for the team to change the menu without touching the database.",
+   "prs": [],
+   "deps": [],
+   "commit": {
+    "h": "85b97c8",
+    "d": "2026-10-26",
+    "ref": "main"
+   }
+  },
+  {
+   "id": "cake-page",
+   "col": "choose",
+   "lane": "front",
+   "name": "A page for each cake",
+   "level": 3,
+   "prs": [
+    1
+   ],
+   "tickets": [
+    "CRUMB-2"
+   ],
+   "what": "Opens one cake so the customer can personalise it and add it to the order.",
+   "how": "/cake/:id downloads the whole menu from GET /api/menu and keeps the product whose id matches the address. It shows the cake's name as the title, the message field, the occasion box with 'Suggest a message', and 'Add to order'. The price and allergens shown on the menu are not repeated here. If the id matches no cake, the page stays on 'Loading...' for good.",
+   "tech": [
+    [
+     "React",
+     "the CakeDetail page"
+    ],
+    [
+     "React Router",
+     "reads :id from the address"
+    ]
+   ],
+   "why": [
+    "Reusing the menu route avoided writing a route for one cake.",
+    "Weak point: a wrong or old link shows 'Loading...' forever instead of 'not found'.",
+    "Weak point: no price or allergens on the page where the customer decides."
+   ],
+   "who": "PR 1, merged 2026-10-08; Jira CRUMB-2.",
+   "files": [
+    [
+     "web/src/pages/CakeDetail.tsx",
+     "main"
+    ]
+   ],
+   "snippet": "  useEffect(() => {\n    api<Product[]>(\"/menu\").then((all) => setProduct(all.find((p) => String(p.id) === id) ?? null));\n  }, [id]);\n  if (!product) return <p>Loading...<\/p>;",
+   "missing": "A 'cake not found' message; the price and allergens on this page.",
+   "deps": [
+    "menu-api"
+   ],
+   "commit": {
+    "h": "433e3e5",
+    "d": "2026-11-14",
+    "ref": "main"
+   }
+  },
+  {
+   "id": "message-field",
+   "col": "message",
+   "lane": "front",
+   "name": "The words to pipe, 40 characters at most",
+   "level": 3,
+   "prs": [
+    1
+   ],
+   "tickets": [
+    "CRUMB-2"
+   ],
+   "what": "Lets the customer type the message the bakery pipes on the cake.",
+   "how": "The cake page has a field labelled 'Message on the cake (40 characters at most)' with maxLength 40, so the browser stops typing at 40. Clicking a suggested message fills the field, and the customer can still edit it. The server checks the 40-character limit again when the order is placed: POST /api/orders refuses a longer message.",
+   "tech": [
+    [
+     "React",
+     "the field and its state"
+    ],
+    [
+     "Zod",
+     "the server repeats the 40-character limit (step 5)"
+    ]
+   ],
+   "why": [
+    "40 characters is what fits on a cake (the comment in server/ai/judge.ts: 'the piping bag fits 40 characters').",
+    "The limit is checked in the browser and on the server, so a crafted request cannot pass a longer message."
+   ],
+   "who": "PR 1, merged 2026-10-08; Jira CRUMB-2.",
+   "files": [
+    [
+     "web/src/pages/CakeDetail.tsx",
+     "main"
+    ],
+    [
+     "server/routes/orders.ts",
+     "main"
+    ]
+   ],
+   "snippet": "      <label>\n        Message on the cake (40 characters at most)\n        <input maxLength={40} value={message} onChange={(e) => setMessage(e.target.value)} />\n      <\/label>",
+   "missing": "Nothing known.",
+   "deps": [
+    "cake-page"
+   ],
+   "commit": {
+    "h": "433e3e5",
+    "d": "2026-11-14",
+    "ref": "main"
+   }
+  },
+  {
+   "id": "suggest-button",
+   "col": "message",
+   "lane": "front",
+   "name": "Ask for three message ideas",
+   "level": 3,
+   "prs": [
+    6
+   ],
+   "tickets": [
+    "CRUMB-7"
+   ],
+   "what": "The customer describes the occasion and gets up to three ready messages to click.",
+   "how": "Under the message field a box asks 'What is the occasion?'. 'Suggest a message' sends that text to POST /api/messages/suggest and shows each returned message as a button; clicking one puts it in the message field. If the call fails (the 10-call limit, an OpenAI error), nothing appears and no message says why.",
+   "tech": [
+    [
+     "React",
+     "the occasion box and the idea buttons"
+    ]
+   ],
+   "why": [
+    "Helps customers who do not know what to write, while the customer still chooses: the model never writes into the order by itself.",
+    "Weak point: no loading state and no error message; a failed call looks like nothing happened."
+   ],
+   "who": "PR 6, merged 2026-11-19; Jira CRUMB-7.",
+   "files": [
+    [
+     "web/src/pages/CakeDetail.tsx",
+     "main"
+    ]
+   ],
+   "snippet": "  async function suggest() {\n    const r = await api<{ suggestions: string[] }>(\"/messages/suggest\", { method: \"POST\", body: JSON.stringify({ occasion }) });\n    setIdeas(r.suggestions);\n  }",
+   "missing": "A message when no idea comes back or the limit is reached.",
+   "deps": [
+    "suggest-api"
+   ],
+   "commit": {
+    "h": "433e3e5",
+    "d": "2026-11-14",
+    "ref": "main"
+   }
+  },
+  {
+   "id": "suggest-api",
+   "col": "message",
+   "lane": "api",
+   "name": "Message ideas, capped per visitor",
+   "level": 3,
+   "prs": [
+    6
+   ],
+   "tickets": [
+    "CRUMB-7"
+   ],
+   "what": "Asks the model for ideas, keeps only those that fit on a cake, and caps how often one visitor can ask.",
+   "how": "POST /api/messages/suggest counts calls per IP address in the server's memory; at 10 it answers 429 'Try again later' before any model is called. Otherwise it sends the occasion to the AI call, passes each answer through the code check fitsOnCake and returns the first three that pass.",
+   "tech": [
+    [
+     "Express",
+     "the route"
+    ],
+    [
+     "OpenAI SDK",
+     "reached through server/ai/suggest.ts"
+    ]
+   ],
+   "why": [
+    "The cap limits what a bored visitor or a bot can spend on model calls.",
+    "Weak point: behind a hosting proxy, req.ip may be the proxy's address, so every customer could share one counter (hosting not checked).",
+    "Weak point: an OpenAI error is not caught in the route (Express 4 does not catch errors in async handlers), so the request fails with no answer."
+   ],
+   "who": "PR 6, merged 2026-11-19; Jira CRUMB-7.",
+   "files": [
+    [
+     "server/routes/messages.ts",
+     "main"
+    ]
+   ],
+   "snippet": "const calls = new Map<string, number>(); // ip -> calls this hour; resets when the server restarts\n  ...\n  if (used >= 10) return res.status(429).json({ error: \"Try again later\" });\n  calls.set(ip, used + 1);\n  const suggestions = (await suggestMessages(String(req.body.occasion ?? \"\"))).filter(fitsOnCake).slice(0, 3);",
+   "leak": {
+    "text": "After 10 requests a visitor gets no more message ideas until the server restarts: the counter the code calls 'calls this hour' is never reset on a timer.",
+    "fixed_by": "fix-suggest-limit"
+   },
+   "missing": "Nothing beyond the leak.",
+   "unverified": "Not run; the proxy and error behaviour are read from the code, not observed.",
+   "deps": [
+    "ai-suggest",
+    "ai-judge"
+   ],
+   "commit": {
+    "h": "433e3e5",
+    "d": "2026-11-14",
+    "ref": "main"
+   }
+  },
+  {
+   "id": "ai-suggest",
+   "col": "message",
+   "lane": "ai",
+   "name": "A model writes three short messages",
+   "level": 3,
+   "prs": [
+    6
+   ],
+   "tickets": [
+    "CRUMB-7"
+   ],
+   "what": "Turns the occasion the customer describes into up to three messages for the top of a cake.",
+   "how": "server/ai/suggest.ts calls OpenAI's chat completions with the model gpt-4o-mini and at most 120 output tokens. The system prompt asks for three lines under 40 characters with no emojis; the customer's text is cut to 200 characters. The answer is split into lines, trimmed, and empty lines are dropped. The key comes from the environment variable OPENAI_API_KEY.",
+   "tech": [
+    [
+     "OpenAI SDK",
+     "the chat completions call"
+    ],
+    [
+     "gpt-4o-mini",
+     "the model that writes the messages"
+    ]
+   ],
+   "why": [
+    "A small, cheap model for a short creative task; 120 tokens caps the size of each answer.",
+    "Cutting the occasion to 200 characters keeps a long paste from inflating the bill.",
+    "Weak point: the model is trusted to follow the format; numbering or quotes it adds are not stripped.",
+    "Weak point: what the customer types goes to OpenAI as written, and the page does not say so."
+   ],
+   "who": "PR 6, merged 2026-11-19; Jira CRUMB-7.",
+   "files": [
+    [
+     "server/ai/suggest.ts",
+     "main"
+    ]
+   ],
+   "snippet": "  const res = await client.chat.completions.create({\n    model: \"gpt-4o-mini\",\n    max_tokens: 120,\n    messages: [\n      { role: \"system\", content: \"You write messages for the top of a cake. Reply with three lines, each under 40 characters, no emojis.\" },\n      { role: \"user\", content: occasion.slice(0, 200) },",
+   "missing": "Nothing known.",
+   "unverified": "No model call was made; the suggestions were not tried on any sample of occasions. The price per call was not checked.",
+   "deps": [],
+   "commit": {
+    "h": "433e3e5",
+    "d": "2026-11-14",
+    "ref": "main"
+   }
+  },
+  {
+   "id": "ai-judge",
+   "col": "message",
+   "lane": "ai",
+   "name": "A code check keeps only what fits on a cake",
+   "level": 3,
+   "prs": [
+    6
+   ],
+   "tickets": [
+    "CRUMB-7"
+   ],
+   "what": "Throws away any suggestion that is empty, longer than 40 characters, has an emoji or contains a banned word.",
+   "how": "fitsOnCake in server/ai/judge.ts is plain code, not a model: it rejects an empty message or one over 40 characters, one with an emoji between U+1F300 and U+1FAFF, and one that contains 'damn', 'hell' or 'stupid' anywhere (lower-cased). The route keeps what passes and returns three at most. tests/judge.test.ts checks three cases: a short message, 41 characters, a banned word.",
+   "tech": [
+    [
+     "TypeScript",
+     "the check itself, no model involved"
+    ],
+    [
+     "Vitest",
+     "three tests of the check"
+    ]
+   ],
+   "why": [
+    "The cheapest check first: code, no second model call, no cost.",
+    "Weak point: the words match inside other words: 'Hello' and 'Michelle' contain 'hell' and are dropped.",
+    "Weak point: emojis outside that range (a heart, U+2764) pass."
+   ],
+   "who": "PR 6, merged 2026-11-19; Jira CRUMB-7.",
+   "files": [
+    [
+     "server/ai/judge.ts",
+     "main"
+    ],
+    [
+     "tests/judge.test.ts",
+     "main"
+    ]
+   ],
+   "snippet": "const BANNED = [\"damn\", \"hell\", \"stupid\"];\n\nexport function fitsOnCake(message: string): boolean {\n  if (message.length === 0 || message.length > 40) return false;\n  if (/[\\u{1F300}-\\u{1FAFF}]/u.test(message)) return false;\n  return !BANNED.some((w) => message.toLowerCase().includes(w));",
+   "missing": "Nothing known.",
+   "unverified": "The tests were not run here.",
+   "deps": [
+    "ai-suggest"
+   ],
+   "commit": {
+    "h": "433e3e5",
+    "d": "2026-11-14",
+    "ref": "main"
+   }
+  },
+  {
+   "id": "add-to-order",
+   "col": "add",
+   "lane": "front",
+   "name": "Add the cake to the order",
+   "level": 3,
+   "prs": [
+    1
+   ],
+   "tickets": [
+    "CRUMB-2"
+   ],
+   "what": "Puts the cake and its message in the customer's order.",
+   "how": "'Add to order' appends {productId, message} to the order kept in the browser and sends the customer back to the menu (/). No page shows what is in the order, and no page links to /checkout: the menu links only to cake pages, and main.tsx has no header or menu bar. The checkout is reached only by typing its address, or through Stripe's cancel link.",
+   "tech": [
+    [
+     "React",
+     "the button"
+    ],
+    [
+     "React Router",
+     "navigate('/') after adding"
+    ]
+   ],
+   "why": [
+    "Keeping the order in the browser needs no account and no server call until paying.",
+    "Weak point: no sign on screen that the cake was added."
+   ],
+   "who": "PR 1, merged 2026-10-08; Jira CRUMB-2.",
+   "files": [
+    [
+     "web/src/pages/CakeDetail.tsx",
+     "main"
+    ],
+    [
+     "web/src/pages/Menu.tsx",
+     "main"
+    ],
+    [
+     "web/src/main.tsx",
+     "main"
+    ]
+   ],
+   "snippet": "      {ideas.map((m) => <button key={m} onClick={() => setMessage(m)}>{m}<\/button>)}\n      <button onClick={() => { addToCart({ productId: product.id, message }); navigate(\"/\"); }}>Add to order<\/button>",
+   "leak": {
+    "text": "After 'Add to order' the customer is back on the menu with no sign of the order and no link to the checkout: no page links to /checkout, so an order can only be paid by typing the address.",
+    "fixed_by": "fix-cart"
+   },
+   "missing": "Nothing beyond the leak.",
+   "unverified": "Not clicked through in a browser; read from the four pages and main.tsx.",
+   "deps": [
+    "browser-cart"
+   ],
+   "commit": {
+    "h": "433e3e5",
+    "d": "2026-11-14",
+    "ref": "main"
+   }
+  },
+  {
+   "id": "browser-cart",
+   "col": "add",
+   "lane": "data",
+   "name": "The order waits in the browser",
+   "level": 3,
+   "prs": [
+    1
+   ],
+   "tickets": [
+    "CRUMB-2"
+   ],
+   "what": "Keeps the chosen cakes and messages until the customer pays.",
+   "how": "web/src/cart.ts stores a list of {productId, message} under the key 'crumb-cart' in the browser's localStorage. readCart returns an empty list if the stored text is broken; clearCart deletes it. Nothing reaches the server until 'Pay now' on the checkout.",
+   "tech": [
+    [
+     "localStorage",
+     "the browser keeps the order between pages"
+    ]
+   ],
+   "why": [
+    "No account and no database row for a basket that may never be paid.",
+    "Weak point: the order lives in one browser on one device; a customer who switches to the phone starts again.",
+    "Weak point: the checkout empties it before the payment is done (see the leak on 'Name, e-mail and Pay now')."
+   ],
+   "who": "PR 1, merged 2026-10-08; Jira CRUMB-2.",
+   "files": [
+    [
+     "web/src/cart.ts",
+     "main"
+    ]
+   ],
+   "snippet": "export function readCart(): CartLine[] {\n  try { return JSON.parse(localStorage.getItem(KEY) || \"[]\"); } catch { return []; }\n}\nexport function addToCart(line: CartLine) {\n  localStorage.setItem(KEY, JSON.stringify([...readCart(), line]));\n}",
+   "missing": "Nothing known beyond the weak points.",
+   "deps": [],
+   "commit": {
+    "h": "e34a446",
+    "d": "2026-10-06",
+    "ref": "main"
+   }
+  },
+  {
+   "id": "fix-cart",
+   "col": "add",
+   "lane": "front",
+   "name": "Fix: the order reaches the checkout and survives a cancelled payment",
+   "level": 0,
+   "proposal": true,
+   "what": "Proposed: the customer can always see the order and get to the checkout, and backing out of Stripe keeps the order.",
+   "how": "Proposed: the menu shows the order (number of cakes and total) with a 'Check out' link; the checkout lists the cakes, messages and total before 'Pay now'; the browser's order is emptied when the order page shows the order paid, not before leaving for Stripe, so backing out of Stripe returns to a full order.",
+   "tech": [
+    [
+     "React",
+     "the menu and checkout pages to change (proposed)"
+    ]
+   ],
+   "why": [
+    "Both leaks sit in the same two pages and close with one small change."
+   ],
+   "who": "Proposed by this map on 2026-12-04; nobody has approved it.",
+   "files": [],
+   "missing": "Everything: it is a proposal.",
+   "deps": [
+    "add-to-order",
+    "checkout-form"
+   ],
+   "prs": []
+  },
+  {
+   "id": "checkout-form",
+   "col": "checkout",
+   "lane": "front",
+   "name": "Name, e-mail and Pay now",
+   "level": 3,
+   "prs": [
+    2,
+    3
+   ],
+   "tickets": [
+    "CRUMB-3",
+    "CRUMB-4"
+   ],
+   "what": "Takes the customer's name and e-mail and starts the payment.",
+   "how": "/checkout reads the order from the browser; if it is empty it says 'Your order is empty.'. Otherwise it shows a name field, an e-mail field and 'Pay now'. Pay now creates the order (POST /api/orders), asks for a Stripe payment page (POST /api/checkout), empties the browser's order and sends the customer to Stripe. The page does not list the cakes or the total before paying.",
+   "tech": [
+    [
+     "React",
+     "the Checkout page"
+    ]
+   ],
+   "why": [
+    "The price is never sent from the browser: the server computes it, so a customer cannot change it.",
+    "Weak point: the cakes and the total are not shown; the customer first sees the amount on Stripe's page.",
+    "Weak point: no error message; if a call fails, 'Pay now' stays disabled."
+   ],
+   "who": "PR 2 (2026-10-15) built the form, PR 3 (2026-10-22) sent it to Stripe; Jira CRUMB-3 and CRUMB-4.",
+   "files": [
+    [
+     "web/src/pages/Checkout.tsx",
+     "main"
+    ]
+   ],
+   "snippet": "  async function payNow() {\n    setBusy(true);\n    const order = await api<{ id: number }>(\"/orders\", { method: \"POST\", body: JSON.stringify({ name, email, lines }) });\n    const { url } = await api<{ url: string }>(\"/checkout\", { method: \"POST\", body: JSON.stringify({ orderId: order.id }) });\n    clearCart();\n    window.location.href = url; // Stripe's hosted payment page\n  }",
+   "leak": {
+    "text": "The order is emptied before the customer pays. Backing out of Stripe's page returns to /checkout, which says 'Your order is empty.': the customer must choose the cakes again, and the unpaid order stays in the database as pending.",
+    "fixed_by": "fix-cart"
+   },
+   "missing": "A list of the cakes and the total before paying; an error message when a call fails.",
+   "deps": [
+    "orders-api",
+    "checkout-api",
+    "browser-cart"
+   ],
+   "commit": {
+    "h": "bf9e465",
+    "d": "2026-10-19",
+    "ref": "main"
+   }
+  },
+  {
+   "id": "slot-picker",
+   "col": "checkout",
+   "lane": "front",
+   "name": "Pick a pickup time",
+   "level": 2,
+   "prs": [
+    7
+   ],
+   "tickets": [
+    "CRUMB-8"
+   ],
+   "what": "Lets the customer choose a half-hour pickup time that still has room.",
+   "how": "On the branch feat/pickup-slots (PR 7, open), the checkout loads GET /api/slots and shows each free slot as a radio button with its date, time and places left. 'Pay now' stays disabled until a slot is picked. The chosen slot is kept on the page only: Pay now still sends just the name, e-mail and cakes, so the time never reaches the order.",
+   "tech": [
+    [
+     "React",
+     "the radio list and the useSlots hook"
+    ]
+   ],
+   "why": [
+    "Half-hour slots with a capacity spread pickups over the day.",
+    "Weak point: if the slots table is empty, no time can be picked and nobody can pay."
+   ],
+   "who": "PR 7, opened 2026-11-26, in review; Jira CRUMB-8 (In Review).",
+   "files": [
+    [
+     "web/src/pages/Checkout.tsx",
+     "feat/pickup-slots"
+    ],
+    [
+     "web/src/slots.ts",
+     "feat/pickup-slots"
+    ]
+   ],
+   "snippet": "      <fieldset>\n        <legend>Pickup time<\/legend>\n        {slots.map((s) => (\n          <label key={s.id}><input type=\"radio\" name=\"slot\" onChange={() => setSlot(s.id)} /> {new Date(s.startsAt).toLocaleString()} ({s.left} left)<\/label>\n        ))}\n      <\/fieldset>\n      <button disabled={busy || slot === null} onClick={payNow}>Pay now<\/button>",
+   "missing": "Send the chosen slot with the order (the commit itself says 'slot not yet saved on the order'); say so when no time is free.",
+   "unverified": "Read from the branch; PR 7's review comments were not read (only the PR list was given).",
+   "deps": [
+    "slots-api"
+   ],
+   "commit": {
+    "h": "536de04",
+    "d": "2026-11-26",
+    "ref": "feat/pickup-slots"
+   }
+  },
+  {
+   "id": "orders-api",
+   "col": "checkout",
+   "lane": "api",
+   "name": "An order is created at the shop's prices",
+   "level": 3,
+   "prs": [
+    2
+   ],
+   "tickets": [
+    "CRUMB-3"
+   ],
+   "what": "Records the order and its cakes with prices taken from the menu, never from the browser.",
+   "how": "POST /api/orders checks the body with Zod: a name, a valid e-mail and at least one line, each with a product id and a message of 40 characters at most; otherwise 400 'Invalid order'. It reads those products, adds up their price_cents, inserts the order (status pending), then one order_items row per cake with its message and price, and answers 201 with the id and the total.",
+   "tech": [
+    [
+     "Express",
+     "the route"
+    ],
+    [
+     "Zod",
+     "checks the order before anything is written"
+    ],
+    [
+     "Drizzle ORM",
+     "the inserts"
+    ]
+   ],
+   "why": [
+    "Prices come from the products table, so the browser cannot set what it pays.",
+    "Weak point: the two inserts are not in one transaction; if the second fails (an unknown product id breaks the link to products), an order is left with no cakes.",
+    "Weak point: an unknown product counts as $0 in the total, an inactive cake can still be ordered, and the lead days are not checked."
+   ],
+   "who": "PR 2, merged 2026-10-15; Jira CRUMB-3.",
+   "files": [
+    [
+     "server/routes/orders.ts",
+     "main"
+    ]
+   ],
+   "snippet": "  const found = await db.select().from(products).where(inArray(products.id, lines.map((l) => l.productId)));\n  const price = new Map(found.map((p) => [p.id, p.priceCents]));\n  const totalCents = lines.reduce((sum, l) => sum + (price.get(l.productId) ?? 0), 0);\n  const [order] = await db.insert(orders).values({ name, email, totalCents }).returning();\n  await db.insert(orderItems).values(lines.map((l) => ({ orderId: order.id, productId: l.productId, message: l.message, priceCents: price.get(l.productId) ?? 0 })));",
+   "missing": "One transaction for the order and its cakes; refuse unknown or inactive cakes.",
+   "unverified": "Not run against a database.",
+   "deps": [
+    "orders-tables",
+    "products-table"
+   ],
+   "commit": {
+    "h": "5244b61",
+    "d": "2026-10-12",
+    "ref": "main"
+   }
+  },
+  {
+   "id": "slots-api",
+   "col": "checkout",
+   "lane": "api",
+   "name": "Free pickup times",
+   "level": 2,
+   "prs": [
+    7
+   ],
+   "tickets": [
+    "CRUMB-8"
+   ],
+   "what": "Lists the pickup times still open.",
+   "how": "On feat/pickup-slots (PR 7, open), GET /api/slots returns the slots that start in the future and have 'booked' below 'capacity', each with its id, its start time and the places left (capacity minus booked).",
+   "tech": [
+    [
+     "Express",
+     "the route"
+    ],
+    [
+     "Drizzle ORM",
+     "the query on pickup_slots"
+    ]
+   ],
+   "why": [
+    "Only future slots with room are offered, so a full half hour leaves the list.",
+    "Weak point: nothing in the branch ever raises 'booked', so a slot never fills."
+   ],
+   "who": "PR 7, opened 2026-11-26; Jira CRUMB-8.",
+   "files": [
+    [
+     "server/routes/slots.ts",
+     "feat/pickup-slots"
+    ]
+   ],
+   "snippet": "slotsRouter.get(\"/slots\", async (_req, res) => {\n  const rows = await db.select().from(pickupSlots)\n    .where(and(gt(pickupSlots.startsAt, new Date()), sql`${pickupSlots.booked} < ${pickupSlots.capacity}`));\n  res.json(rows.map((s) => ({ id: s.id, startsAt: s.startsAt, left: s.capacity - s.booked })));",
+   "missing": "Count the booking when an order with that slot is paid.",
+   "deps": [
+    "slots-table"
+   ],
+   "commit": {
+    "h": "536de04",
+    "d": "2026-11-26",
+    "ref": "feat/pickup-slots"
+   }
+  },
+  {
+   "id": "orders-tables",
+   "col": "checkout",
+   "lane": "data",
+   "name": "Orders and the cakes in each",
+   "level": 3,
+   "prs": [
+    2
+   ],
+   "tickets": [
+    "CRUMB-3"
+   ],
+   "what": "Keeps who ordered, what they ordered, the message on each cake and where the order stands.",
+   "how": "The orders table holds email, name, status (pending, then paid, ready, picked_up), total_cents, created_at and paid_at. order_items holds one row per cake: the order, the product, the message (empty by default) and the price paid. Both are declared in server/db/schema.ts with Drizzle and pushed with drizzle-kit.",
+   "tech": [
+    [
+     "Postgres + Drizzle",
+     "the orders and order_items tables"
+    ]
+   ],
+   "why": [
+    "The price paid is copied onto each line, so a later price change does not rewrite old orders.",
+    "Weak point: status is free text with no check; nothing stops a typo or a step backwards.",
+    "Customer data kept: name and e-mail; no phone and no address."
+   ],
+   "who": "PR 2, merged 2026-10-15; Jira CRUMB-3.",
+   "files": [
+    [
+     "server/db/schema.ts",
+     "main"
+    ]
+   ],
+   "snippet": "export const orders = pgTable(\"orders\", {\n  id: serial(\"id\").primaryKey(),\n  email: text(\"email\").notNull(),\n  name: text(\"name\").notNull(),\n  status: text(\"status\").notNull().default(\"pending\"), // pending -> paid -> ready -> picked_up\n  totalCents: integer(\"total_cents\").notNull(),\n  createdAt: timestamp(\"created_at\").notNull().defaultNow(),\n  paidAt: timestamp(\"paid_at\"),",
+   "missing": "Nothing known.",
+   "deps": [],
+   "commit": {
+    "h": "85b97c8",
+    "d": "2026-10-26",
+    "ref": "main"
+   }
+  },
+  {
+   "id": "slots-table",
+   "col": "checkout",
+   "lane": "data",
+   "name": "Pickup times and their capacity",
+   "level": 2,
+   "prs": [
+    7
+   ],
+   "tickets": [
+    "CRUMB-8"
+   ],
+   "what": "Keeps the half-hour pickup times, how many orders each can take, and the time chosen on each order.",
+   "how": "On feat/pickup-slots (PR 7, open), a new pickup_slots table holds starts_at, capacity (default 6: 'orders the counter can hand out in one half hour') and booked (default 0), and the orders table gains pickup_at. Nothing in the branch writes pickup_at, raises booked or creates slots: there is no seed data and no screen for the team to open times.",
+   "tech": [
+    [
+     "Postgres + Drizzle",
+     "the pickup_slots table and orders.pickup_at"
+    ]
+   ],
+   "why": [
+    "A capacity per half hour matches what the counter can hand out.",
+    "Weak point: no way to fill the table; until someone inserts rows by hand, the checkout offers no time and nobody can pay."
+   ],
+   "who": "PR 7, opened 2026-11-26; Jira CRUMB-8.",
+   "files": [
+    [
+     "server/db/schema.ts",
+     "feat/pickup-slots"
+    ]
+   ],
+   "snippet": "export const pickupSlots = pgTable(\"pickup_slots\", {\n  id: serial(\"id\").primaryKey(),\n  startsAt: timestamp(\"starts_at\").notNull(),\n  capacity: integer(\"capacity\").notNull().default(6), // orders the counter can hand out in one half hour\n  booked: integer(\"booked\").notNull().default(0),",
+   "missing": "Write pickup_at and raise booked when an order is paid; a way for the team to create the times.",
+   "deps": [
+    "orders-tables"
+   ],
+   "commit": {
+    "h": "536de04",
+    "d": "2026-11-26",
+    "ref": "feat/pickup-slots"
+   }
+  },
+  {
+   "id": "stripe-page",
+   "col": "pay",
+   "lane": "front",
+   "name": "Pay on Stripe's page",
+   "level": 3,
+   "prs": [
+    3
+   ],
+   "tickets": [
+    "CRUMB-4"
+   ],
+   "what": "The customer pays on a page Stripe hosts, so card numbers never touch the shop's server.",
+   "how": "After 'Pay now' the browser goes to the address Stripe returned. That page shows one line, 'Crumb order #N', for the order's total in US dollars, with the customer's e-mail filled in. On success Stripe sends the customer to /order/N; on cancel, back to /checkout (where the order is now empty, see the leak there).",
+   "tech": [
+    [
+     "Stripe Checkout",
+     "the hosted payment page"
+    ]
+   ],
+   "why": [
+    "A hosted page keeps card data with Stripe: the shop never stores or sees it.",
+    "Weak point: the page shows one line with the order number, not the cakes."
+   ],
+   "who": "PR 3, merged 2026-10-22; Jira CRUMB-4.",
+   "files": [
+    [
+     "server/routes/checkout.ts",
+     "main"
+    ]
+   ],
+   "snippet": "  const session = await stripe.checkout.sessions.create({\n    mode: \"payment\",\n    customer_email: order.email,\n    line_items: [{ price_data: { currency: \"usd\", unit_amount: order.totalCents, product_data: { name: `Crumb order #${order.id}` } }, quantity: 1 }],\n    metadata: { orderId: String(order.id) },\n    success_url: `${process.env.PUBLIC_URL}/order/${order.id}`,\n    cancel_url: `${process.env.PUBLIC_URL}/checkout`,",
+   "missing": "Nothing known.",
+   "unverified": "Stripe's page was not opened; read from the session the code asks Stripe to create.",
+   "deps": [
+    "checkout-api"
+   ],
+   "commit": {
+    "h": "bf9e465",
+    "d": "2026-10-19",
+    "ref": "main"
+   }
+  },
+  {
+   "id": "checkout-api",
+   "col": "pay",
+   "lane": "api",
+   "name": "Only an unpaid order can be paid",
+   "level": 3,
+   "prs": [
+    3
+   ],
+   "tickets": [
+    "CRUMB-4"
+   ],
+   "what": "Creates the Stripe payment for an order still waiting for payment.",
+   "how": "POST /api/checkout reads the order by id; if it does not exist or is not 'pending' it answers 400 'Order cannot be paid'. Otherwise it creates a Stripe Checkout session in payment mode for the order's total_cents in USD, puts the order id in the session's metadata (the webhook reads it back) and returns Stripe's address. The success and cancel addresses are built from PUBLIC_URL.",
+   "tech": [
+    [
+     "Express",
+     "the route"
+    ],
+    [
+     "Stripe SDK",
+     "creates the Checkout session"
+    ]
+   ],
+   "why": [
+    "Refusing anything but a pending order stops the shop from charging the same order twice.",
+    "The order id travels in Stripe's metadata, so the webhook finds the order without trusting the browser."
+   ],
+   "who": "PR 3, merged 2026-10-22; Jira CRUMB-4.",
+   "files": [
+    [
+     "server/routes/checkout.ts",
+     "main"
+    ]
+   ],
+   "snippet": "checkoutRouter.post(\"/checkout\", async (req, res) => {\n  const [order] = await db.select().from(orders).where(eq(orders.id, Number(req.body.orderId)));\n  if (!order || order.status !== \"pending\") return res.status(400).json({ error: \"Order cannot be paid\" });\n  ...\n    metadata: { orderId: String(order.id) },",
+   "missing": "Nothing known.",
+   "deps": [
+    "orders-tables",
+    "stripe"
+   ],
+   "commit": {
+    "h": "bf9e465",
+    "d": "2026-10-19",
+    "ref": "main"
+   }
+  },
+  {
+   "id": "webhook",
+   "col": "pay",
+   "lane": "api",
+   "name": "A paid order is marked once",
+   "level": 3,
+   "prs": [
+    4
+   ],
+   "tickets": [
+    "CRUMB-5"
+   ],
+   "what": "When Stripe says a payment went through, the order becomes paid, even if Stripe sends the notice twice.",
+   "how": "Stripe calls POST /api/stripe/webhook. The route is mounted before the JSON parser because Stripe signs the raw body; a bad signature gets 400. Any event other than checkout.session.completed is ignored. The Stripe event id is inserted in payment_events first; if it was already there nothing is inserted and the call ends as a duplicate. Only a new event sets the order to paid with paid_at, then sends the confirmation e-mail (that call was added by PR 5).",
+   "tech": [
+    [
+     "Stripe webhooks",
+     "signed notice that a payment went through"
+    ],
+    [
+     "Express",
+     "the route, on the raw body"
+    ],
+    [
+     "Drizzle ORM",
+     "onConflictDoNothing on payment_events"
+    ]
+   ],
+   "why": [
+    "Store the event before acting: a retry from Stripe can never mark an order paid twice or send two e-mails.",
+    "Weak point: the event is stored before the e-mail is sent. If Resend fails once, the call errors, Stripe retries, the retry is seen as a duplicate, and that e-mail is never sent.",
+    "Weak point: tests/webhook.test.ts does not import this route; it checks a copy of the rule written inside the test, so it would still pass if the route broke."
+   ],
+   "who": "PR 4, merged 2026-10-29; Jira CRUMB-5. The e-mail call: PR 5.",
+   "files": [
+    [
+     "server/routes/webhook.ts",
+     "main"
+    ],
+    [
+     "server/index.ts",
+     "main"
+    ],
+    [
+     "tests/webhook.test.ts",
+     "main"
+    ]
+   ],
+   "snippet": "  const inserted = await db.insert(paymentEvents).values({ id: event.id, orderId }).onConflictDoNothing().returning();\n  if (inserted.length === 0) return res.json({ duplicate: true });\n  const [order] = await db.update(orders).set({ status: \"paid\", paidAt: new Date() }).where(eq(orders.id, orderId)).returning();\n  await sendConfirmation(order);",
+   "missing": "A test that calls the real route; an e-mail that is retried when sending fails.",
+   "unverified": "Not run; no Stripe test event was sent.",
+   "deps": [
+    "payment-events",
+    "orders-tables",
+    "stripe"
+   ],
+   "commit": {
+    "h": "06971ac",
+    "d": "2026-11-03",
+    "ref": "main"
+   }
+  },
+  {
+   "id": "payment-events",
+   "col": "pay",
+   "lane": "data",
+   "name": "Each Stripe notice is recorded once",
+   "level": 3,
+   "prs": [
+    4
+   ],
+   "tickets": [
+    "CRUMB-5"
+   ],
+   "what": "Remembers every payment notice from Stripe so a repeated one is ignored.",
+   "how": "The payment_events table uses the Stripe event id as its primary key, with the order id and received_at. Because the id is the key, a second insert of the same event is refused quietly (onConflictDoNothing) and the webhook knows it is a duplicate.",
+   "tech": [
+    [
+     "Postgres + Drizzle",
+     "primary key on the Stripe event id"
+    ]
+   ],
+   "why": [
+    "The database itself refuses a duplicate, which holds even when two notices arrive at the same moment.",
+    "It also records when each payment notice arrived."
+   ],
+   "who": "PR 4, merged 2026-10-29; Jira CRUMB-5.",
+   "files": [
+    [
+     "server/db/schema.ts",
+     "main"
+    ]
+   ],
+   "snippet": "export const paymentEvents = pgTable(\"payment_events\", {\n  id: text(\"id\").primaryKey(), // Stripe event id: a repeated event is ignored\n  orderId: integer(\"order_id\").notNull().references(() => orders.id),\n  receivedAt: timestamp(\"received_at\").notNull().defaultNow(),\n});",
+   "missing": "Nothing known.",
+   "deps": [
+    "orders-tables"
+   ],
+   "commit": {
+    "h": "85b97c8",
+    "d": "2026-10-26",
+    "ref": "main"
+   }
+  },
+  {
+   "id": "stripe",
+   "col": "pay",
+   "lane": "external",
+   "name": "Stripe takes the money",
+   "level": 3,
+   "prs": [
+    3,
+    4
+   ],
+   "tickets": [
+    "CRUMB-4",
+    "CRUMB-5"
+   ],
+   "what": "Stripe hosts the payment page, charges the card and tells the shop when it is paid.",
+   "how": "The server talks to Stripe with the stripe package and STRIPE_SECRET_KEY: it creates Checkout sessions (server/routes/checkout.ts) and verifies webhook notices with STRIPE_WEBHOOK_SECRET (server/routes/webhook.ts). The webhook address has to be registered in Stripe's dashboard; that setting lives outside the repo.",
+   "tech": [
+    [
+     "Stripe",
+     "payments: hosted page, card charge, webhook"
+    ],
+    [
+     "Stripe SDK",
+     "the stripe package on the server"
+    ]
+   ],
+   "why": [
+    "Stripe keeps card data off the shop's server.",
+    "Weak point: payments depend on the webhook being registered with the right secret; the repo cannot show either."
+   ],
+   "who": "PR 3 (2026-10-22) and PR 4 (2026-10-29); Jira CRUMB-4 and CRUMB-5.",
+   "files": [
+    [
+     "server/routes/checkout.ts",
+     "main"
+    ],
+    [
+     "server/routes/webhook.ts",
+     "main"
+    ]
+   ],
+   "snippet": "const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);\n    event = stripe.webhooks.constructEvent(req.body, req.headers[\"stripe-signature\"] as string, process.env.STRIPE_WEBHOOK_SECRET!);",
+   "missing": "Nothing known in the code.",
+   "unverified": "Stripe's dashboard (test or live mode, webhook address) was not seen; fees not checked.",
+   "deps": [],
+   "commit": {
+    "h": "bf9e465",
+    "d": "2026-10-19",
+    "ref": "main"
+   }
+  },
+  {
+   "id": "order-page",
+   "col": "confirm",
+   "lane": "front",
+   "name": "The order page after paying",
+   "level": 3,
+   "prs": [
+    2
+   ],
+   "tickets": [
+    "CRUMB-3"
+   ],
+   "what": "Shows the customer where the order stands.",
+   "how": "Stripe sends the customer to /order/N after paying. The page calls GET /api/orders/N once and shows 'Order #N' with a label: 'Waiting for payment', 'Paid: we are baking it', 'Ready for pickup' or 'Picked up'. It does not refresh: if Stripe's notice arrives after the page loads, it keeps saying 'Waiting for payment' until reloaded.",
+   "tech": [
+    [
+     "React",
+     "the OrderStatus page"
+    ]
+   ],
+   "why": [
+    "A plain status page needs no account: the order number is the key.",
+    "Weak point: anyone who types another number sees that order's status and total (not the name or e-mail), since numbers count up from 1.",
+    "Weak point: no list of the cakes, the message or the pickup time."
+   ],
+   "who": "PR 2, merged 2026-10-15; Jira CRUMB-3.",
+   "files": [
+    [
+     "web/src/pages/OrderStatus.tsx",
+     "main"
+    ]
+   ],
+   "snippet": "const LABEL: Record<string, string> = { pending: \"Waiting for payment\", paid: \"Paid: we are baking it\", ready: \"Ready for pickup\", picked_up: \"Picked up\" };\n  ...\n  useEffect(() => { api<Order>(`/orders/${id}`).then(setOrder); }, [id]);",
+   "missing": "Refresh while waiting for payment; the cakes, the message and the pickup time on the page.",
+   "deps": [
+    "order-status-api"
+   ],
+   "commit": {
+    "h": "5244b61",
+    "d": "2026-10-12",
+    "ref": "main"
+   }
+  },
+  {
+   "id": "confirm-email",
+   "col": "confirm",
+   "lane": "front",
+   "name": "E-mail 'We got your order #N'",
+   "level": 3,
+   "prs": [
+    5
+   ],
+   "tickets": [
+    "CRUMB-6"
+   ],
+   "what": "Tells the customer the order is paid.",
+   "how": "When the webhook marks an order paid, sendConfirmation sends one e-mail through Resend from 'Crumb & Co. <orders@crumb.invalid>' to the customer, subject 'We got your order #N', text 'Hi NAME, your order #N ($TOTAL) is paid. We will e-mail you when it is ready for pickup.' A blind copy goes to the bakery inbox (Backstage).",
+   "tech": [
+    [
+     "Resend",
+     "sends the e-mail"
+    ]
+   ],
+   "why": [
+    "One e-mail per paid order, sent only after Stripe confirms the payment.",
+    "Weak point: the sender address ends in .invalid, a name reserved so that it can never exist; it has to become a verified domain before e-mails can be delivered.",
+    "Weak point: the e-mail lists no cakes, message or pickup time."
+   ],
+   "who": "PR 5, merged 2026-11-05; Jira CRUMB-6 (Released).",
+   "files": [
+    [
+     "server/email.ts",
+     "main"
+    ]
+   ],
+   "snippet": "  await resend.emails.send({\n    from: \"Crumb & Co. <orders@crumb.invalid>\",\n    to: order.email,\n    bcc: process.env.BAKERY_INBOX,\n    subject: `We got your order #${order.id}`,\n    text: `Hi ${order.name}, your order #${order.id} ($${total}) is paid. We will e-mail you when it is ready for pickup.`,\n  });",
+   "leak": {
+    "text": "The e-mail promises 'We will e-mail you when it is ready for pickup', and nothing in the code sends that second e-mail.",
+    "fixed_by": "fix-ready-email"
+   },
+   "missing": "Nothing beyond the leak.",
+   "unverified": "Jira says Released, but no live address was given: no test order was placed and no e-mail was seen, so the piece stays at level 3 (built), not 4 (live).",
+   "deps": [
+    "webhook",
+    "resend"
+   ],
+   "commit": {
+    "h": "06971ac",
+    "d": "2026-11-03",
+    "ref": "main"
+   }
+  },
+  {
+   "id": "order-status-api",
+   "col": "confirm",
+   "lane": "api",
+   "name": "Look up one order",
+   "level": 3,
+   "prs": [
+    2
+   ],
+   "tickets": [
+    "CRUMB-3"
+   ],
+   "what": "Gives the order page the status and total of one order.",
+   "how": "GET /api/orders/:id reads the order by its number and returns only id, status and total_cents, or 404 'Not found'. It asks for no sign-in and no secret: the number in the address is enough.",
+   "tech": [
+    [
+     "Express",
+     "the route"
+    ],
+    [
+     "Drizzle ORM",
+     "the query"
+    ]
+   ],
+   "why": [
+    "Returning three fields keeps names and e-mails out of a public address.",
+    "Weak point: numbers count up from 1, so anyone can walk through them and see each order's status and total."
+   ],
+   "who": "PR 2, merged 2026-10-15; Jira CRUMB-3.",
+   "files": [
+    [
+     "server/routes/orders.ts",
+     "main"
+    ]
+   ],
+   "snippet": "ordersRouter.get(\"/orders/:id\", async (req, res) => {\n  const [order] = await db.select().from(orders).where(eq(orders.id, Number(req.params.id)));\n  if (!order) return res.status(404).json({ error: \"Not found\" });\n  res.json({ id: order.id, status: order.status, totalCents: order.totalCents });",
+   "missing": "Nothing known.",
+   "deps": [
+    "orders-tables"
+   ],
+   "commit": {
+    "h": "5244b61",
+    "d": "2026-10-12",
+    "ref": "main"
+   }
+  },
+  {
+   "id": "bakery-copy",
+   "col": "confirm",
+   "lane": "back",
+   "name": "The bakery reads new orders in its inbox",
+   "level": 3,
+   "prs": [
+    5
+   ],
+   "tickets": [
+    "CRUMB-6"
+   ],
+   "what": "The team learns about each paid order by e-mail.",
+   "how": "The confirmation e-mail goes as a blind copy to BAKERY_INBOX, an environment variable. The comment in server/email.ts says the team reads its orders there. The copy carries only the order number, the customer's name and the total.",
+   "tech": [
+    [
+     "Resend",
+     "blind copy of the confirmation"
+    ]
+   ],
+   "why": [
+    "No back office was needed to start taking orders: the inbox is the order list.",
+    "Weak point: it depends on someone watching that inbox."
+   ],
+   "who": "PR 5, merged 2026-11-05; Jira CRUMB-6.",
+   "files": [
+    [
+     "server/email.ts",
+     "main"
+    ]
+   ],
+   "snippet": "// One e-mail to the customer, and a copy to the bakery inbox: the team reads its orders there.\n  ...\n    bcc: process.env.BAKERY_INBOX,\n    subject: `We got your order #${order.id}`,\n    text: `Hi ${order.name}, your order #${order.id} ($${total}) is paid. We will e-mail you when it is ready for pickup.`,",
+   "leak": {
+    "text": "The copy the bakery reads says only the order number, the customer's name and the total: not which cakes, nor the message to pipe on them. The team has to look them up in the database.",
+    "fixed_by": "fix-bakery-copy"
+   },
+   "missing": "Nothing beyond the leak.",
+   "unverified": "Who reads the inbox, and how, was not checked.",
+   "deps": [
+    "confirm-email"
+   ],
+   "commit": {
+    "h": "06971ac",
+    "d": "2026-11-03",
+    "ref": "main"
+   }
+  },
+  {
+   "id": "fix-bakery-copy",
+   "col": "confirm",
+   "lane": "back",
+   "name": "Fix: the bakery's copy lists the cakes and messages",
+   "level": 0,
+   "proposal": true,
+   "what": "Proposed: the team can bake from the e-mail alone until the order board is merged.",
+   "how": "Proposed: sendConfirmation reads the order's lines (order_items with the product names) and adds one line per cake with its message to the e-mail, and the pickup time once PR 7 saves it.",
+   "tech": [
+    [
+     "Resend",
+     "the same e-mail with more content (proposed)"
+    ]
+   ],
+   "why": [
+    "The inbox is the team's only order list today, and it does not say what to bake."
+   ],
+   "who": "Proposed by this map on 2026-12-04; nobody has approved it.",
+   "files": [],
+   "missing": "Everything: it is a proposal.",
+   "deps": [
+    "bakery-copy"
+   ],
+   "prs": []
+  },
+  {
+   "id": "resend",
+   "col": "confirm",
+   "lane": "external",
+   "name": "Resend sends the e-mails",
+   "level": 3,
+   "prs": [
+    5
+   ],
+   "tickets": [
+    "CRUMB-6"
+   ],
+   "what": "An e-mail service delivers the confirmation to the customer and the copy to the bakery.",
+   "how": "server/email.ts creates a Resend client with RESEND_API_KEY and calls resend.emails.send once per paid order. The sender in the code is orders@crumb.invalid; Resend sends only from a domain verified in its dashboard, so the address must be replaced by the shop's real domain for anything to be delivered.",
+   "tech": [
+    [
+     "Resend",
+     "e-mail delivery service"
+    ]
+   ],
+   "why": [
+    "A hosted e-mail service avoids running a mail server.",
+    "Weak point: a failed send is not retried (see the webhook)."
+   ],
+   "who": "PR 5, merged 2026-11-05; Jira CRUMB-6.",
+   "files": [
+    [
+     "server/email.ts",
+     "main"
+    ]
+   ],
+   "snippet": "import { Resend } from \"resend\";\n\nconst resend = new Resend(process.env.RESEND_API_KEY);",
+   "missing": "A verified sending domain in place of orders@crumb.invalid.",
+   "unverified": "Resend's dashboard was not seen; whether any e-mail has been delivered is unknown.",
+   "deps": [],
+   "commit": {
+    "h": "06971ac",
+    "d": "2026-11-03",
+    "ref": "main"
+   }
+  },
+  {
+   "id": "board",
+   "col": "wait",
+   "lane": "back",
+   "name": "Order board: see orders, mark them ready",
+   "level": 2,
+   "prs": [
+    8
+   ],
+   "tickets": [
+    "CRUMB-9"
+   ],
+   "what": "Gives the team one screen with the latest orders and a button to mark each ready.",
+   "how": "On the branch feat/admin-board (PR 8, open), /admin/orders lists the 100 newest orders as '#N name - status' with the buttons 'Ready' and 'Picked up'. It sends the token stored in the browser under 'crumb-admin' with every call; there is no screen to type that token, so someone must put it in the browser's storage by hand.",
+   "tech": [
+    [
+     "React",
+     "the AdminOrders page"
+    ]
+   ],
+   "why": [
+    "One list replaces reading the inbox (CRUMB-9).",
+    "Weak point: the list shows no cakes, no messages, no pickup time, and mixes unpaid orders with paid ones.",
+    "Weak point: marking 'Ready' tells the customer nothing."
+   ],
+   "who": "PR 8, opened 2026-12-01; Jira CRUMB-9 (In Progress).",
+   "files": [
+    [
+     "web/src/pages/AdminOrders.tsx",
+     "feat/admin-board"
+    ]
+   ],
+   "snippet": "      {orders.map((o) => (\n        <div key={o.id}>#{o.id} {o.name} - {o.status}\n          <button onClick={() => mark(o.id, \"ready\")}>Ready<\/button>\n          <button onClick={() => mark(o.id, \"picked_up\")}>Picked up<\/button>\n        <\/div>\n      ))}",
+   "missing": "Show the cakes, messages and pickup time; separate unpaid orders; a screen to enter the token.",
+   "unverified": "Read from the branch; not run.",
+   "deps": [
+    "admin-api"
+   ],
+   "commit": {
+    "h": "85ee144",
+    "d": "2026-12-01",
+    "ref": "feat/admin-board"
+   }
+  },
+  {
+   "id": "admin-api",
+   "col": "wait",
+   "lane": "api",
+   "name": "Team-only routes to list and update orders",
+   "level": 2,
+   "prs": [
+    8
+   ],
+   "tickets": [
+    "CRUMB-9"
+   ],
+   "what": "Lets the order board read orders and change their status, behind a shared token.",
+   "how": "On feat/admin-board (PR 8, open), every /api/admin route first compares the x-admin-token header with ADMIN_TOKEN and answers 401 if they differ. GET /api/admin/orders returns the 100 newest orders with all their columns, e-mail included. PATCH /api/admin/orders/:id accepts only 'ready' or 'picked_up' and writes it whatever the current status.",
+   "tech": [
+    [
+     "Express",
+     "the routes and the token check"
+    ],
+    [
+     "Drizzle ORM",
+     "the queries"
+    ]
+   ],
+   "why": [
+    "A shared token is the quickest gate for a small team.",
+    "Weak point: if ADMIN_TOKEN is not set, a request that sends no token header at all gets through (both sides are empty), and ADMIN_TOKEN is not listed in .env.example.",
+    "Weak point: one token for everyone, kept in the browser; whoever has it sees every customer's e-mail.",
+    "Weak point: an unpaid order can be marked ready, and a picked-up order sent back to ready."
+   ],
+   "who": "PR 8, opened 2026-12-01; Jira CRUMB-9.",
+   "files": [
+    [
+     "server/routes/admin.ts",
+     "feat/admin-board"
+    ]
+   ],
+   "snippet": "adminRouter.use((req, res, next) => {\n  if (req.headers[\"x-admin-token\"] !== process.env.ADMIN_TOKEN) return res.status(401).end();\n  next();\n});",
+   "missing": "Refuse every call when ADMIN_TOKEN is not set and list it in .env.example; allow only paid, then ready, then picked up.",
+   "unverified": "Read from the branch; not run.",
+   "deps": [
+    "orders-tables"
+   ],
+   "commit": {
+    "h": "85ee144",
+    "d": "2026-12-01",
+    "ref": "feat/admin-board"
+   }
+  },
+  {
+   "id": "sms-reminder",
+   "col": "remind",
+   "lane": "front",
+   "name": "SMS the day before pickup",
+   "level": 3,
+   "tickets": [
+    "CRUMB-11"
+   ],
+   "what": "Was meant to text the customer the day before pickup (Jira CRUMB-11, marked Done).",
+   "how": "Nothing in the code sends an SMS. package.json has no SMS service (only Stripe, Resend and OpenAI talk to the outside), no file calls an SMS provider's address, the orders table keeps no phone number, no screen asks for one, and nothing runs on a schedule. The pickup time it would remind about is not saved on main either. The files cited are where the reminder would have to live.",
+   "tech": [
+    [
+     "No SMS service",
+     "package.json lists none; Resend, the only messaging service, sends e-mail"
+    ]
+   ],
+   "why": [
+    "Jira marks CRUMB-11 Done on 2026-11-21 (assignee Leo); no PR in the list and no commit on any branch mentions SMS or a reminder.",
+    "The level shows what Jira claims (3, built); the leak shows what the code has (nothing)."
+   ],
+   "who": "Jira CRUMB-11, resolved Done 2026-11-21. No PR.",
+   "files": [
+    [
+     "server/db/schema.ts",
+     "main"
+    ],
+    [
+     "server/email.ts",
+     "main"
+    ],
+    [
+     "package.json",
+     "main"
+    ]
+   ],
+   "snippet": "export const orders = pgTable(\"orders\", {\n  id: serial(\"id\").primaryKey(),\n  email: text(\"email\").notNull(),\n  name: text(\"name\").notNull(),\n  status: text(\"status\").notNull().default(\"pending\"), // pending -> paid -> ready -> picked_up",
+   "leak": {
+    "text": "Ticket CRUMB-11 says Done, but nothing in the code sends an SMS: no SMS service, no phone number on the order, no job that runs the day before pickup.",
+    "fixed_by": "fix-reminder"
+   },
+   "missing": "Everything: a phone number at checkout, the pickup time on the order, a messaging service and a daily job (see the fix).",
+   "unverified": "Searched every branch and commit for sms, twilio, vonage, messagebird and remind: nothing. Code outside this repo (another service, an automation tool) was not available to check.",
+   "prs": [],
+   "deps": [],
+   "commit": {
+    "h": "85b97c8",
+    "d": "2026-10-26",
+    "ref": "main"
+   }
+  },
+  {
+   "id": "fix-reminder",
+   "col": "remind",
+   "lane": "front",
+   "name": "Fix: remind the customer before pickup",
+   "level": 0,
+   "proposal": true,
+   "what": "Proposed: tell the customer the day before pickup when to collect the cake.",
+   "how": "Proposed: once the pickup time is saved on the order (PR 7), a daily job picks tomorrow's paid orders and sends each customer a reminder with the time. By SMS it also needs a phone field at checkout and an SMS provider; by e-mail it reuses Resend, which is already wired in.",
+   "decision": {
+    "question": "How should customers be reminded the day before pickup?",
+    "options": [
+     {
+      "k": "A",
+      "name": "E-mail reminder through Resend",
+      "gain": "no new vendor and no new bill; no new personal data, the e-mail is already collected",
+      "cost": "an e-mail is read less promptly than a text"
+     },
+     {
+      "k": "B",
+      "name": "SMS through an SMS provider, as CRUMB-11 says",
+      "gain": "a text is seen quickly, the day before",
+      "cost": "a new vendor and a charge per message (price not checked); the shop starts storing phone numbers; one more field at checkout"
+     },
+     {
+      "k": "C",
+      "name": "No reminder for now",
+      "gain": "no work now",
+      "cost": "customers who forget their pickup are not nudged, and cakes wait on the shelf"
+     }
+    ],
+    "recommended": "A",
+    "who": "owner",
+    "state": "open",
+    "undo": "A and C are easy to change later. B is harder to undo once customers have given phone numbers and a provider contract is signed."
+   },
+   "tech": [],
+   "why": [],
+   "who": "",
+   "files": [],
+   "missing": "",
+   "unverified": "SMS prices were not checked.",
+   "deps": [
+    "sms-reminder",
+    "slots-table"
+   ],
+   "prs": []
+  },
+  {
+   "id": "fix-ready-email",
+   "col": "remind",
+   "lane": "front",
+   "name": "Fix: e-mail the customer when the cake is ready",
+   "level": 0,
+   "proposal": true,
+   "what": "Proposed: keep the confirmation e-mail's promise by writing to the customer when the team marks the order ready.",
+   "how": "Proposed: when the order board (PR 8) sets an order to ready, the server sends a second e-mail through Resend, 'Your order #N is ready for pickup', with the pickup time once PR 7 saves it. Until then, the sentence could be taken out of the confirmation.",
+   "tech": [
+    [
+     "Resend",
+     "would send the 'ready' e-mail (proposed)"
+    ]
+   ],
+   "why": [
+    "The confirmation already promises this e-mail; customers wait for one that never comes."
+   ],
+   "who": "Proposed by this map on 2026-12-04; nobody has approved it.",
+   "files": [],
+   "missing": "Everything: it is a proposal.",
+   "deps": [
+    "confirm-email",
+    "board",
+    "admin-api"
+   ],
+   "prs": []
+  },
+  {
+   "id": "board-pickup",
+   "col": "pickup",
+   "lane": "back",
+   "name": "Mark the order picked up at the counter",
+   "level": 2,
+   "prs": [
+    8
+   ],
+   "tickets": [
+    "CRUMB-9"
+   ],
+   "what": "Lets the team close an order when the customer collects it.",
+   "how": "On feat/admin-board (PR 8, open), the 'Picked up' button next to each order sends PATCH /api/admin/orders/N with status picked_up and reloads the list. The order page then reads 'Picked up'. Nothing checks that the order was paid or ready first.",
+   "tech": [
+    [
+     "React",
+     "the button on the order board"
+    ]
+   ],
+   "why": [
+    "Closing orders shows the team what is still on the shelf.",
+    "Weak point: picked-up orders stay in the same list of the 100 newest, so the list fills with finished orders."
+   ],
+   "who": "PR 8, opened 2026-12-01; Jira CRUMB-9.",
+   "files": [
+    [
+     "web/src/pages/AdminOrders.tsx",
+     "feat/admin-board"
+    ],
+    [
+     "server/routes/admin.ts",
+     "feat/admin-board"
+    ]
+   ],
+   "snippet": "  async function mark(id: number, status: string) {\n    await fetch(`/api/admin/orders/${id}`, { method: \"PATCH\", headers: { \"Content-Type\": \"application/json\", \"x-admin-token\": token }, body: JSON.stringify({ status }) });\n    load();\n  }",
+   "missing": "Allow 'Picked up' only after paid or ready; keep finished orders out of the working list.",
+   "unverified": "Read from the branch; not run.",
+   "deps": [
+    "admin-api"
+   ],
+   "commit": {
+    "h": "85ee144",
+    "d": "2026-12-01",
+    "ref": "feat/admin-board"
+   }
+  },
+  {
+   "id": "refunds",
+   "col": "cancel",
+   "lane": "front",
+   "name": "Cancel an order and get the money back",
+   "level": 0,
+   "tickets": [
+    "CRUMB-10"
+   ],
+   "what": "Lets a customer whose plans change cancel and be refunded (Jira CRUMB-10, 'Waiting for Bakery').",
+   "how": "Not built: no cancel button, no refund route and no 'cancelled' status. Once the bakery sets the rule, the likely shape is a cancel link on the order page until a cut-off, a server route that refunds through Stripe (already installed) and marks the order cancelled, and an e-mail.",
+   "decision": {
+    "question": "What can a customer cancel, until when, and how do they get the money back?",
+    "options": [
+     {
+      "k": "A",
+      "name": "Refunds by hand from Stripe's dashboard, with a written rule",
+      "gain": "nothing to build; the team judges each case",
+      "cost": "the team does each one by hand, and the shop's order still says paid unless someone changes it"
+     },
+     {
+      "k": "B",
+      "name": "Self-service cancel until a cut-off before pickup, refunded through Stripe",
+      "gain": "no work for the team; the customer gets an answer at once",
+      "cost": "a few days of work; money goes back automatically, even for a cake already started if the cut-off is too late"
+     },
+     {
+      "k": "C",
+      "name": "No refunds: a new date or store credit instead",
+      "gain": "no money leaves the shop",
+      "cost": "customers may dispute the charge with their bank; the rule must be shown before paying"
+     }
+    ],
+    "recommended": "A",
+    "who": "owner",
+    "state": "open",
+    "undo": "A and C can change at any time. B can be switched off, but refunds already sent cannot be taken back."
+   },
+   "tech": [],
+   "why": [],
+   "who": "Jira CRUMB-10, created 2026-11-25, no assignee.",
+   "files": [],
+   "missing": "",
+   "unverified": "Stripe's fees on refunds were not checked.",
+   "deps": [
+    "stripe",
+    "orders-tables"
+   ],
+   "prs": []
+  },
+  {
+   "id": "fix-suggest-limit",
+   "col": "message",
+   "lane": "api",
+   "name": "Fix: the ideas limit resets every hour",
+   "level": 0,
+   "proposal": true,
+   "what": "Proposed: a visitor who used the 10 ideas can ask again an hour later.",
+   "how": "Proposed: keep the time of the first call with the count and start again after an hour; if the site runs behind a proxy, tell Express to trust it so each visitor is counted, not the proxy.",
+   "tech": [
+    [
+     "Express",
+     "the route to change (proposed)"
+    ]
+   ],
+   "why": [
+    "The code's own comment says 'calls this hour'; the fix makes it true."
+   ],
+   "who": "Proposed by this map on 2026-12-04; nobody has approved it.",
+   "files": [],
+   "missing": "Everything: it is a proposal.",
+   "deps": [
+    "suggest-api"
+   ],
+   "prs": []
+  },
+  {
+   "id": "tests",
+   "col": "foundation",
+   "lane": "tool",
+   "name": "Automatic tests (Vitest)",
+   "level": 3,
+   "ceiling": 3,
+   "prs": [
+    4,
+    6
+   ],
+   "what": "Checks two rules on every 'npm test': the cake-message check and the duplicate-payment rule.",
+   "how": "npm test runs vitest run. tests/judge.test.ts imports fitsOnCake and checks three cases (a short message passes, 41 characters fail, a banned word fails). tests/webhook.test.ts does not import the webhook: it builds its own small Set inside the test and checks that a repeated id is a duplicate, so it tests the idea, not the shop's code. No CI configuration is in the repo, so nothing runs the tests automatically.",
+   "tech": [
+    [
+     "Vitest",
+     "the test runner"
+    ]
+   ],
+   "why": [
+    "The two rules tested are the ones that cost money or reputation when wrong: double payment marks and unfit cake messages.",
+    "Weak point: the webhook test would still pass if server/routes/webhook.ts were deleted.",
+    "Weak point: no CI, so the tests run only when someone remembers."
+   ],
+   "who": "PR 4 (webhook test, 2026-10-29) and PR 6 (judge test, 2026-11-19).",
+   "files": [
+    [
+     "tests/webhook.test.ts",
+     "main"
+    ],
+    [
+     "tests/judge.test.ts",
+     "main"
+    ],
+    [
+     "package.json",
+     "main"
+    ]
+   ],
+   "snippet": "    const seen = new Set<string>();\n    const handle = (id: string) => (seen.has(id) ? \"duplicate\" : (seen.add(id), \"paid\"));\n    expect(handle(\"evt_1\")).toBe(\"paid\");\n    expect(handle(\"evt_1\")).toBe(\"duplicate\");",
+   "missing": "A webhook test that calls the real route; a CI job that runs npm test on every PR.",
+   "unverified": "The tests were not run here (no npm install).",
+   "deps": [],
+   "commit": {
+    "h": "85b97c8",
+    "d": "2026-10-26",
+    "ref": "main"
+   }
+  },
+  {
+   "id": "local-stack",
+   "col": "foundation",
+   "lane": "tool",
+   "name": "Run the shop on a laptop",
+   "level": 3,
+   "ceiling": 3,
+   "existing": true,
+   "what": "Starts the shop and its API together on a developer's machine.",
+   "how": "npm run dev starts Vite for the pages and 'tsx watch' for the Express server on port 3001; Vite forwards every /api call to it (vite.config.ts). npm run db:push pushes server/db/schema.ts to the Postgres named in DATABASE_URL. The seven environment variables are listed, without values, in .env.example.",
+   "tech": [
+    [
+     "Vite",
+     "serves the pages and forwards /api"
+    ],
+    [
+     "tsx",
+     "runs the TypeScript server and restarts it on change"
+    ],
+    [
+     "drizzle-kit",
+     "pushes the schema"
+    ]
+   ],
+   "why": [
+    "One command for both halves keeps setup short.",
+    "Weak point: no seed data, so a fresh database has no cakes (and, with PR 7, no pickup times).",
+    "Weak point: no build or start script for the server; how the shop is deployed is not in the repo."
+   ],
+   "who": "The first commit (02f905c, 2026-10-01).",
+   "files": [
+    [
+     "package.json",
+     "main"
+    ],
+    [
+     "vite.config.ts",
+     "main"
+    ],
+    [
+     "drizzle.config.ts",
+     "main"
+    ]
+   ],
+   "snippet": "    \"dev\": \"vite & tsx watch server/index.ts\",\n    \"build\": \"vite build\",\n    \"test\": \"vitest run\",\n    \"db:push\": \"drizzle-kit push\"",
+   "missing": "Seed data for cakes and pickup times; a written way to deploy.",
+   "prs": [],
+   "deps": [],
+   "commit": {
+    "h": "433e3e5",
+    "d": "2026-11-14",
+    "ref": "main"
+   }
+  }
+ ],
+ "notes": {
+  "browse": {
+   "back": "No screen or script to change the menu: prices, allergens and the on-sale flag are edited directly in the products table.",
+   "ai": "No AI at this step.",
+   "external": "No outside service: the menu comes from the shop's own API and database. Where they are hosted is not in the repo."
+  },
+  "choose": {
+   "back": "Nothing by hand at this step.",
+   "api": "No route of its own: the page reuses the menu API (step 1) and picks the cake in the browser.",
+   "data": "Reads the products table (step 1); nothing is written.",
+   "ai": "No AI when opening a cake; the AI helps with the message (next step).",
+   "external": "No outside service."
+  },
+  "message": {
+   "back": "Nobody reviews the suggestions: the code check in the AI lane is the only filter, and the customer picks.",
+   "data": "Nothing is stored yet: the message stays in the browser until the order is placed (step 5).",
+   "external": "The model is OpenAI's, reached through the AI call (AI lane) with the OPENAI_API_KEY account."
+  },
+  "add": {
+   "back": "Nothing by hand: the bakery sees nothing until an order is paid.",
+   "api": "No server call when adding: the order is sent at checkout (step 5).",
+   "ai": "No AI at this step.",
+   "external": "No outside service."
+  },
+  "checkout": {
+   "back": "Nothing by hand at checkout. Opening pickup times will need the team, and PR 7 gives them no screen for it.",
+   "ai": "No AI at checkout.",
+   "external": "No outside service until 'Pay now' hands over to Stripe (step 6)."
+  },
+  "pay": {
+   "back": "Nothing by hand: the payment is confirmed by Stripe's notice, not by a person.",
+   "ai": "No AI at this step."
+  },
+  "confirm": {
+   "data": "Nothing new is written: the webhook (step 6) already set the order to paid.",
+   "ai": "No AI at this step."
+  },
+  "wait": {
+   "front": "The customer can reopen the order page (step 7); it says 'Paid: we are baking it' until the board, once merged, marks the order ready.",
+   "data": "No new table: the board changes orders.status (step 5).",
+   "ai": "No AI at this step.",
+   "external": "No outside service: the baking happens in the shop."
+  },
+  "remind": {
+   "back": "Nothing by hand in the code. If the team phones customers, it happens outside the product (not checked).",
+   "api": "No route and no scheduled job runs before pickup.",
+   "data": "Nothing to remind from: the order keeps no phone number, and on main no pickup time (PR 7 adds the column but does not fill it).",
+   "ai": "No AI at this step.",
+   "external": "No SMS provider is connected: no package, no address in the code, no key in .env.example. Resend (step 7) is the only service that sends messages."
+  },
+  "pickup": {
+   "front": "Pickup happens at the counter, with nothing on screen. The order page can say 'Picked up' once the board (PR 8) is merged.",
+   "api": "The board's route (step 8, PR 8 open) writes picked_up.",
+   "data": "orders.status becomes picked_up (orders table, step 5); the pickup time column arrives with PR 7.",
+   "ai": "No AI at this step.",
+   "external": "No outside service."
+  },
+  "cancel": {
+   "back": "Nothing in the product. Any refund today would happen outside it, in Stripe's dashboard (not checked).",
+   "api": "No cancel or refund route.",
+   "data": "The orders table has no cancelled status: pending, paid, ready, picked_up.",
+   "ai": "No AI at this step.",
+   "external": "Stripe can refund (its package is already installed for payments), but the code never asks it to."
+  }
+ },
+ "flows": [
+  {
+   "k": "message",
+   "name": "Cake message ideas",
+   "approved": true,
+   "steps": [
+    {
+     "id": "suggest-button",
+     "kind": "trigger",
+     "name": "Customer asks for ideas",
+     "text": "The customer types the occasion and presses 'Suggest a message'.",
+     "onfail": "If the call fails or is refused, no idea appears and nothing says why."
+    },
+    {
+     "id": "suggest-api",
+     "kind": "code",
+     "name": "Cap the calls",
+     "text": "The server counts calls per visitor address in memory; the 11th is refused with 429 before any model is called.",
+     "onfail": "Refused: 'Try again later' (the page shows nothing). The count clears only when the server restarts."
+    },
+    {
+     "id": "ai-suggest",
+     "kind": "ai",
+     "name": "Write three messages",
+     "text": "gpt-4o-mini, at most 120 output tokens, writes three lines from the occasion (cut to 200 characters).",
+     "onfail": "An OpenAI error is not caught: the request fails and the customer sees nothing."
+    },
+    {
+     "id": "ai-judge",
+     "kind": "judge",
+     "name": "Keep what fits on a cake",
+     "text": "Code, not a model: drops empty lines, lines over 40 characters, emojis in one range and three banned words; keeps three at most.",
+     "onfail": "Rejected: dropped; fewer than three ideas are shown, possibly none."
+    },
+    {
+     "id": "message-field",
+     "kind": "person",
+     "name": "Customer picks or types",
+     "text": "Each idea is a button; a click puts it in the message field, where the customer can still edit it (40 characters).",
+     "onfail": "The customer ignores the ideas and types their own."
+    }
+   ],
+   "notes": [
+    {
+     "title": "Cheapest check first",
+     "text": "The only check after the model is plain code: free, instant, and covered by three tests. No second model judges the first, and the customer makes the final choice."
+    },
+    {
+     "title": "What a click costs",
+     "text": "One gpt-4o-mini call per click, capped at 120 output tokens, and at most 10 calls per visitor between server restarts. The price per call was not checked."
+    },
+    {
+     "title": "Known gaps",
+     "text": "Read from the code, not tried on real occasions:",
+     "alert": true,
+     "list": [
+      "The word check matches inside words: 'Hello' and 'Michelle' contain 'hell' and are dropped.",
+      "Emojis outside U+1F300 to U+1FAFF (a heart, U+2764) pass.",
+      "Numbering or quotes the model adds are not stripped.",
+      "The 10-call cap never resets on a timer (leak on the route)."
+     ]
+    }
+   ]
+  }
+ ],
+ "next": [
+  {
+   "n": 1,
+   "kind": "fix",
+   "size": "small",
+   "title": "Let customers reach the checkout, and keep their order if they back out of Stripe",
+   "who": "the team",
+   "why": "On main no page links to the checkout, so an order can only be paid by typing its address.",
+   "pieces": [
+    "fix-cart",
+    "add-to-order",
+    "checkout-form"
+   ],
+   "here": {
+    "fix-cart": "Build it: the order and a 'Check out' link on the menu; empty the order only once it is paid.",
+    "add-to-order": "Its leak closes when the fix is live.",
+    "checkout-form": "Its leak closes when the fix is live."
+   }
+  },
+  {
+   "n": 2,
+   "kind": "decide",
+   "size": "small",
+   "title": "Choose how customers are reminded before pickup (CRUMB-11)",
+   "who": "the owner",
+   "why": "Jira says the SMS reminder is done, nothing is built, and SMS would mean a new vendor and storing phone numbers.",
+   "pieces": [
+    "fix-reminder",
+    "sms-reminder"
+   ],
+   "here": {
+    "fix-reminder": "Pick A, B or C in the Decisions tab.",
+    "sms-reminder": "Reopen CRUMB-11 in Jira, whatever the choice."
+   }
+  },
+  {
+   "n": 3,
+   "kind": "fix",
+   "size": "medium",
+   "title": "Finish pickup slots before merging PR 7",
+   "who": "the team",
+   "why": "The chosen time never reaches the order, slots never fill, and with no slots in the table nobody can pay; the reminder needs the time too.",
+   "pieces": [
+    "slot-picker",
+    "slots-api",
+    "slots-table"
+   ],
+   "here": {
+    "slot-picker": "Send the slot with the order; say so when no time is free.",
+    "slots-api": "Count the booking when the order is paid.",
+    "slots-table": "Write pickup_at; give the team a way to open times."
+   }
+  },
+  {
+   "n": 4,
+   "kind": "fix",
+   "size": "medium",
+   "title": "Make the order board safe and useful before merging PR 8",
+   "who": "the team",
+   "why": "If ADMIN_TOKEN is not set, the order routes are open to anyone, and the board does not show which cakes to bake.",
+   "pieces": [
+    "admin-api",
+    "board",
+    "board-pickup"
+   ],
+   "here": {
+    "admin-api": "Refuse every call when ADMIN_TOKEN is unset, list it in .env.example, allow only paid, then ready, then picked up.",
+    "board": "Show cakes, messages and pickup time; separate unpaid orders; a screen to enter the token.",
+    "board-pickup": "Allow 'Picked up' only after paid or ready."
+   }
+  },
+  {
+   "n": 5,
+   "kind": "fix",
+   "size": "small",
+   "title": "Make the e-mails say what was ordered, and send the promised 'ready' e-mail",
+   "who": "the team",
+   "why": "The bakery's copy does not say which cakes to bake, and every customer is promised an e-mail that nobody sends.",
+   "pieces": [
+    "fix-bakery-copy",
+    "bakery-copy",
+    "fix-ready-email",
+    "confirm-email"
+   ],
+   "here": {
+    "fix-bakery-copy": "Add each cake and its message to the e-mail.",
+    "bakery-copy": "Its leak closes when the fix is live.",
+    "fix-ready-email": "Send it when the board marks the order ready (after step 4).",
+    "confirm-email": "Its leak closes when the 'ready' e-mail is live."
+   }
+  },
+  {
+   "n": 6,
+   "kind": "decide",
+   "size": "small",
+   "title": "Set the refund rule (CRUMB-10)",
+   "who": "the owner",
+   "why": "The ticket has waited for the bakery since 2026-11-30, and the rule decides how much money can go back without a person.",
+   "pieces": [
+    "refunds"
+   ],
+   "here": {
+    "refunds": "Pick A, B or C in the Decisions tab."
+   }
+  },
+  {
+   "n": 7,
+   "kind": "fix",
+   "size": "small",
+   "title": "Reset the message-ideas limit every hour",
+   "who": "the team",
+   "why": "After 10 requests a visitor never gets ideas again until the server restarts.",
+   "pieces": [
+    "fix-suggest-limit",
+    "suggest-api"
+   ],
+   "here": {
+    "fix-suggest-limit": "Build it.",
+    "suggest-api": "Its leak closes when the fix is live."
+   }
+  }
+ ],
+ "asks": [
+  {
+   "id": "reopen-crumb-11",
+   "kind": "task",
+   "title": "Reopen CRUMB-11 (SMS reminder) in Jira",
+   "why": "It is marked Done and nothing in the code sends an SMS; while it says Done, nobody will build it.",
+   "recommend": "Move it back to To Do and link it to the reminder decision.",
+   "effect": "Jira and the code agree again; the leak stays on the map until a reminder is live.",
+   "pieces": [
+    "sms-reminder"
+   ]
+  },
+  {
+   "id": "live-address",
+   "kind": "task",
+   "title": "Share the address of the live shop",
+   "why": "CRUMB-6 says Released, but without the address nothing could be opened, so every piece stays at level 3 (built) and none reaches 4 (live).",
+   "recommend": "Send the address; with your yes, the pages get opened and checked, and a test payment is made only if Stripe's test mode is available.",
+   "effect": "Pieces seen working on the live site move to level 4.",
+   "pieces": [
+    "confirm-email",
+    "resend"
+   ]
+  }
+ ],
+ "footer": [
+  "Demo of journey-mapper, an open-source agent skill: https://github.com/haroldsneto07/journey-mapper. Crumb & Co., Bread Club and the catering project are invented for the demo.",
+  "Read from the code on main (55ea2d6) and the two open branches on 2026-12-04. The live site was not opened: no piece is at level 4.",
+  "Pull request states come from prs.json, not from GitHub (gh is not set up here).",
+  "Not on this map: CRUMB-12 (catering orders for companies) is a second kind of customer with a path of its own and deserves its own map; CRUMB-14 (gift wrap) is Won't Do and nothing was built; PR 9 (Supabase sign-in) was closed without merging, and the product has no sign-in."
+ ]
+}
+</script>
+
+<div class="wrap" id="app"></div>
+
+<dialog id="sheet" aria-labelledby="sheet-t"><div class="sheet" id="sheet-c"></div></dialog>
+<div class="tip" id="tip" role="tooltip" hidden></div>
+
+<script>
+(function(){
+  'use strict';
+  // ---- data -------------------------------------------------------------
+  let D = {};
+  try { D = JSON.parse(document.getElementById('data').textContent || '{}') || {}; } catch (e) { D = {}; }
+  if (typeof D !== 'object' || Array.isArray(D)) D = {};
+  const arr = x => Array.isArray(x) ? x : [];
+  const obj = x => (x && typeof x === 'object' && !Array.isArray(x)) ? x : {};
+  const str = x => x == null ? '' : String(x);
+  const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+  const P = obj(D.project);
+  const pieces = arr(D.pieces).filter(p => p && typeof p === 'object' && p.id != null);
+  const columns = arr(D.columns).filter(c => c && typeof c === 'object');
+  const prs = arr(D.prs).filter(p => p && typeof p === 'object');
+  const tickets = arr(D.tickets).filter(k => k && typeof k === 'object' && k.key != null);
+  const flows = arr(D.flows).filter(f => f && typeof f === 'object');
+  const notes = obj(D.notes);
+  const sources = arr(D.sources).filter(s => s && typeof s === 'object');
+  const asks = arr(D.asks).filter(a => a && typeof a === 'object' && a.id != null);
+  const steps = arr(D.next).filter(s => s && typeof s === 'object').slice().sort((a, b) => (+a.n || 0) - (+b.n || 0));
+  const isHttps = u => typeof u === 'string' && /^https:\/\/[^\s"'<>]+$/i.test(u.trim());
+  const repo = isHttps(P.repo) ? P.repo.trim().replace(/\/+$/, '').replace(/\.git$/i, '') : '';
+  const branch = str(P.branch) || 'main';
+  const prBy = {}; prs.forEach(p => { prBy[str(p.n)] = p; });
+  const tkBy = {}; tickets.forEach(k => { tkBy[str(k.key)] = k; });
+  const pcBy = {}; pieces.forEach(p => { pcBy[str(p.id)] = p; });
+  const colBy = {}; columns.forEach(c => { colBy[str(c.k)] = c; });
+  const lvl = p => { const n = Math.round(+p.level); return n >= 0 && n <= 4 ? n : 0; };
+  const ceil = p => { const c = Math.round(+p.ceiling); return c >= 1 && c <= 4 ? c : 4; };
+  const fill = p => Math.min(1, lvl(p) / ceil(p));
+  const stepsOf = id => steps.filter(s => arr(s.pieces).map(str).indexOf(str(id)) >= 0);
+  const GLYPH = {raise:'\u2191', new:'+', fix:'!', decide:'?'};
+  const glyph = k => has(GLYPH, str(k)) ? GLYPH[k] : '\u2192';
+  const prClass = n => { const p = prBy[str(n)], s = p ? str(p.state) : ''; return s === 'open' ? 'open' : s === 'merged' ? 'merged' : 'closed'; };
+  const tkClass = k => { const r = tkBy[str(k)], s = r ? str(r.stage) : ''; return (s === 'doing' || s === 'review') ? 'open' : (s === 'done' || s === 'released') ? 'merged' : 'muted'; };
+
+  // ---- storage: every access may fail (private window, blocked site data) --
+  const store = {
+    get(k){ try { return window.localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v){ try { window.localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+  };
+  const storageOk = (function(){ try { const k = '__journey_map_probe'; window.localStorage.setItem(k, '1'); window.localStorage.removeItem(k); return true; } catch (e) { return false; } })();
+
+  // ---- words ------------------------------------------------------------
+  // PT: "de o cliente" reads "do cliente": the article of the name contracts with the preposition
+  const de = x => { const m = /^(o|a|os|as)\s+(.+)$/i.exec(x); return m ? ({o:'do', a:'da', os:'dos', as:'das'})[m[1].toLowerCase()] + ' ' + m[2] : 'de ' + x; };
+  const T = {
+    en: {
+      language:'Language', h1:'Journey map', updated:'updated', reviewed:'reviewed',
+      lede:'Each box is a piece of the product, placed on the step of the journey it serves. Like a water tank, it fills as the piece moves up a level: plan approved, code in progress, merged on the main branch, live. Hover a box to see its pull requests and tickets; click it to open its card, with how it works, technologies, reasons, files and a piece of the code.',
+      rulerLabel:'How many pieces are at each level',
+      levels:[['Not started', 'Nothing built yet.'], ['Planned', 'The owner approved a plan or design.'], ['In progress', 'Code being written or waiting for review.'], ['Built', 'Merged on the main branch.'], ['Live', 'Published and looked at.']],
+      filterLabel:'Highlight the boxes of one step, pull request or ticket', moreFilters:'More filters', fewerFilters:'Fewer filters', all:'Everything', inCode:'in code', inCodeChip:'In code, no trail', step:'Step', stepLower:'step',
+      tabsLabel:'Views', tabJourney:'Journey', tabNext:'Next steps', tabDecisions:'Decisions', tabGraph:'Graph', tabSources:'Sources', aiFlow:'AI flow',
+      tabDecisionsN:n => 'Decisions (' + n + ')',
+      waiting:n => n === 0 ? 'Everything is answered: copy your answers' : n === 1 ? '1 item waits for you' : n + ' items wait for you',
+      defCustomer:'the customer', defTeam:'the team',
+      journeyText:(c, tm) => 'Service blueprint. The columns are the steps ' + c + ' takes. In each step every lane is filled: the screen ' + c + ' sees (frontstage), what ' + tm + ' does behind it (backstage) and, in the support processes, the API, the data, the AI and the outside services. Each box shows its main technology and file. Where there is nothing, a note says why.',
+      noColumns:'This map has no steps yet.',
+      scrollHint:n => 'There are ' + n + ' steps and not all of them fit on the screen: scroll the table sideways.',
+      bpLabel:'Service blueprint, scrolls sideways', graphLabel:'Dependency graph, scrolls sideways', srcLabel:'Sources table',
+      subEvidence:c => 'what ' + c + ' touches', subAction:c => 'what ' + c + ' does', subFront:c => 'the screen ' + c + ' sees', subBack:tm => 'what ' + tm + ' does behind it',
+      subApi:'server: routes and rules', subData:'database: tables', subAi:'calls to AI models', subExternal:'outside services',
+      foundation:'Foundation', foundationText:c => 'Working tools. They are not part of the service ' + c + ' receives, but everything above depends on them.',
+      prState:{open:'open', merged:'merged', closed:'closed'},
+      stages:{backlog:'backlog', todo:'to do', doing:'doing', review:'in review', done:'done', released:'released', canceled:'canceled'},
+      leak:'leak', decisionBadge:'? decision', nextBadge:(n, title) => 'Next step ' + n + ': ' + title,
+      tipExisting:'Already in the code, with no PR or ticket trail', tipNone:'No pull request or ticket yet',
+      kinds:{trigger:'Trigger', code:'Code', ai:'AI call', judge:'Judge', person:'Person'},
+      flowBanner:'Proposed design, not approved yet.', onfail:'If it fails: ',
+      nextIntro:'What comes next, in the order that unblocks the most. Click a step to see on the journey the boxes it touches. A full box means delivered, not flawless: when a defect shows up, the box gets a leak mark and a fix box is born beside it.',
+      nextKinds:{raise:'Raise the level', new:'New capability', fix:'Fix a defect', decide:'Waits for the owner'},
+      sizes:{small:'small', medium:'medium', large:'large'},
+      graphIntro:'Each line links a piece to what it needs in order to work. Hover or focus a piece to light up its lines.',
+      sourcesIntro:'What was read to draw this map, and when.', srcCols:['Kind', 'Reference', 'Read on', 'Note'],
+      srcKinds:{repo:'repository', folder:'folder', transcript:'transcript', tracker:'tracker export'},
+      countPrs:(n, d) => (n === 1 ? '1 pull request in the map' : n + ' pull requests in the map') + d + '.',
+      countTickets:(n, d) => (n === 1 ? '1 ticket in the map' : n + ' tickets in the map') + d + '.',
+      aliveTitle:'How this map stays alive.',
+      alive1:'The data lives in docs/journey-map/journey-map.json, next to the code. Whoever delivers a change, person or agent, updates there the level, the pull request or ticket, the technologies and the reasons of each piece it touched, and this page is built again from it.',
+      alive2:'Levels come from pull requests, tickets and recorded checks, never from impressions. A piece shows as Live only with proof that someone looked at the published product.',
+      repoLine:'The links open the repository, only for whoever has access to it:',
+      published:d => 'Published copy' + (d ? ' (' + d + ')' : '') + ': ',
+      close:'Close', proposal:'Proposal: not built and not approved yet.',
+      what:'What it is', how:'How it works', howProposal:'How it would work (proposal)', tech:'Technologies', techProposal:'Proposed technologies',
+      why:'Why these choices', who:'Who chose', plan:'Approved plan', live:'Proof that it is live', liveProof:(d, h) => 'Checked on ' + d + ': ' + h, openLink:'open',
+      lastCommit:'Last commit of the main file', commitMeta:(d, r) => ' \u00b7 ' + d + ' \u00b7 branch ' + r,
+      prs:'Pull requests', existingLine:'Already in the code, with no PR or ticket trail (inherited code, direct commits or a plain folder).', none:'None yet.',
+      filesN:n => n === 1 ? '1 file' : n + ' files',
+      tickets:'Tickets', files:'Files', filesRepo:'Files in the repository', branchOf:b => ' (branch ' + b + ')',
+      snippet:'Snippet of the code', said:'What people said', missing:'What is missing', unverified:'Not verified',
+      links:'Connections', needs:'needs: ', usedBy:'used by: ', gauge:(name, n, c) => name + ' \u00b7 level ' + n + ' of ' + c,
+      decOpen:'Open decision: ', decTaken:'Decision taken: ', recommended:' (recommended)', chosen:' (chosen)', gains:'Gains: ', costs:'Costs: ',
+      decidedBy:(d, by) => 'Decided on ' + d + (by ? ' by ' + by : '') + '.',
+      whoOwner:'Who decides: you, in the Decisions tab.', whoTeam:'Who decides: the team, inside this lane.', goDecisions:'Go to Decisions', undo:'Undo: ',
+      leakTitle:'Known leak', fixedBy:'Fixed by: ', nextBox:(n, k, title) => 'Next step ' + n + ' (' + k + '): ' + title,
+      lanes:{front:'Frontstage', back:'Backstage', api:'Support processes \u00b7 API', data:'Support processes \u00b7 Data', ai:'Support processes \u00b7 AI', external:'Support processes \u00b7 External services', tool:'Working tool'},
+      dcTitle:'What waits for you',
+      dcIntro:'Each card is a choice or a request that only you can answer. Mark an answer and write anything you want in the comment. When you are done, build your answers, copy them and paste them into the conversation.',
+      dcNote:'A click on this page never authorizes anything by itself: nothing happens until you paste your answers into the conversation.',
+      dcCount:(a, w) => a + ' answered \u00b7 ' + w + ' waiting',
+      dcSaved:'Your marks are kept in this browser only.', dcNoStorage:'This browser does not keep your marks: build and copy your answers before you close the page.',
+      dcGroupDecisions:'Decisions only you take', dcGroupDecisionsText:'Each one changes what you pay, where data lives, which vendor you depend on or what was promised.',
+      dcGroupAsks:'Requests', dcGroupAsksText:'Designs to approve, things only you can do, and delivered slices to accept.',
+      dcDecisionEyebrow:'Decision', openPiece:'Open the card of this piece',
+      askKinds:{approve:'To approve', task:'Only you can do it', accept:'To accept'},
+      dcWhy:'Why it waits for you', dcRecommend:'I recommend: ',
+      dcEffect:{approve:'What happens when you approve', task:'What it is for', accept:'What happens when you accept'},
+      dcPieces:'Pieces it touches: ', dcAnswerLabel:'Your answer',
+      choices:{decision:{yes:'Approve recommended', other:'Choose another', later:'Not now'}, approve:{yes:'Approve', adjust:'Adjust', no:'Reject'}, task:{done:'Done', help:'Need help', wont:'Won\'t do'}, accept:{yes:'Accept', adjust:'Adjust', no:'Reject'}},
+      commentPh:'Comment: what to adjust, which option and why, or anything else', commentLabel:'Comment',
+      dcSend:'Send your answers', dcSendText:'Build the text, copy it and paste it into the conversation. That is how your answers reach whoever builds.',
+      build:'Build my answers', copy:'Copy', copied:'Copied', copyFail:'Select and copy by hand',
+      outLabel:'Your answers, ready to paste into the conversation',
+      txtHead:(name, d) => 'My answers on the journey map' + (name ? ' of ' + name : '') + (d ? ' (map updated ' + d + ')' : ''),
+      txtDecisions:'Decisions', txtAsks:'Requests', txtAnswer:'Answer: ', txtComment:'Comment: ', txtNone:'(no answer yet)', txtRec:(k, n) => ' (' + k + ': ' + n + ')', txtPiece:'piece', txtAsk:'ask'
+    },
+    pt: {
+      language:'Idioma', h1:'Mapa da jornada', updated:'atualizado em', reviewed:'revisto em',
+      lede:'Cada caixa \u00e9 uma pe\u00e7a do produto, posta no passo da jornada que ela serve. Como uma caixa d\'\u00e1gua, ela enche conforme a pe\u00e7a sobe de n\u00edvel: plano aprovado, c\u00f3digo em andamento, mesclado no ramo principal, no ar. Passe o mouse numa caixa para ver os PRs e tickets; clique para abrir a ficha, com como funciona, tecnologias, porqu\u00eas, arquivos e um trecho do c\u00f3digo.',
+      rulerLabel:'Quantas pe\u00e7as est\u00e3o em cada n\u00edvel',
+      levels:[['N\u00e3o come\u00e7ou', 'Nada constru\u00eddo ainda.'], ['Planejado', 'O dono aprovou um plano ou desenho.'], ['Em andamento', 'C\u00f3digo sendo escrito ou esperando revis\u00e3o.'], ['Constru\u00eddo', 'Mesclado no ramo principal.'], ['No ar', 'Publicado e conferido.']],
+      filterLabel:'Destacar as caixas de um passo, PR ou ticket', moreFilters:'Mais filtros', fewerFilters:'Menos filtros', all:'Tudo', inCode:'no c\u00f3digo', inCodeChip:'No c\u00f3digo, sem rastro', step:'Passo', stepLower:'passo',
+      tabsLabel:'Vis\u00f5es', tabJourney:'Jornada', tabNext:'Pr\u00f3ximos passos', tabDecisions:'Decis\u00f5es', tabGraph:'Grafo', tabSources:'Fontes', aiFlow:'Fluxo de IA',
+      tabDecisionsN:n => 'Decis\u00f5es (' + n + ')',
+      waiting:n => n === 0 ? 'Tudo respondido: copie suas respostas' : n === 1 ? '1 item espera voc\u00ea' : n + ' itens esperam voc\u00ea',
+      defCustomer:'o cliente', defTeam:'a equipe',
+      journeyText:(c, tm) => 'Service blueprint. As colunas s\u00e3o os passos ' + de(c) + '. Em cada passo, toda raia est\u00e1 preenchida: a tela que ' + c + ' v\u00ea (frontstage), o que ' + tm + ' faz por tr\u00e1s (backstage) e, nos support processes, a API, os dados, a IA e os servi\u00e7os de fora. Cada caixa mostra a tecnologia e o arquivo principal. Onde n\u00e3o h\u00e1 nada, uma nota diz por qu\u00ea.',
+      noColumns:'Este mapa ainda n\u00e3o tem passos.',
+      scrollHint:n => 'S\u00e3o ' + n + ' passos e nem todos cabem na tela: role a tabela para o lado.',
+      bpLabel:'Service blueprint, rola para o lado', graphLabel:'Grafo de depend\u00eancias, rola para o lado', srcLabel:'Tabela de fontes',
+      subEvidence:c => 'o que ' + c + ' toca', subAction:c => 'o que ' + c + ' faz', subFront:c => 'a tela que ' + c + ' v\u00ea', subBack:tm => 'o que ' + tm + ' faz por tr\u00e1s',
+      subApi:'servidor: rotas e regras', subData:'banco de dados: tabelas', subAi:'chamadas a modelos de IA', subExternal:'servi\u00e7os de fora',
+      foundation:'Funda\u00e7\u00e3o', foundationText:c => 'Ferramentas de trabalho. N\u00e3o fazem parte do servi\u00e7o que ' + c + ' recebe, mas tudo acima depende delas.',
+      prState:{open:'aberto', merged:'mesclado', closed:'fechado'},
+      stages:{backlog:'backlog', todo:'a fazer', doing:'fazendo', review:'em revis\u00e3o', done:'feito', released:'lan\u00e7ado', canceled:'cancelado'},
+      leak:'vazamento', decisionBadge:'? decis\u00e3o', nextBadge:(n, title) => 'Pr\u00f3ximo passo ' + n + ': ' + title,
+      tipExisting:'J\u00e1 est\u00e1 no c\u00f3digo, sem rastro de PR ou ticket', tipNone:'Nenhum PR ou ticket ainda',
+      kinds:{trigger:'Gatilho', code:'C\u00f3digo', ai:'Chamada de IA', judge:'Juiz', person:'Pessoa'},
+      flowBanner:'Desenho proposto, ainda sem aprova\u00e7\u00e3o.', onfail:'Se falhar: ',
+      nextIntro:'O que vem depois, na ordem que mais destrava. Clique num passo para ver na jornada as caixas que ele toca. Uma caixa cheia quer dizer entregue, n\u00e3o quer dizer sem defeito: quando aparece um defeito, a caixa ganha a marca de vazamento e nasce uma caixa de corre\u00e7\u00e3o ao lado.',
+      nextKinds:{raise:'Subir o n\u00edvel', new:'Capacidade nova', fix:'Corrigir um defeito', decide:'Espera o dono'},
+      sizes:{small:'pequeno', medium:'m\u00e9dio', large:'grande'},
+      graphIntro:'Cada linha liga uma pe\u00e7a \u00e0quilo de que ela precisa para funcionar. Passe o mouse ou d\u00ea foco numa pe\u00e7a para acender as liga\u00e7\u00f5es dela.',
+      sourcesIntro:'O que foi lido para desenhar este mapa, e quando.', srcCols:['Tipo', 'Refer\u00eancia', 'Lido em', 'Nota'],
+      srcKinds:{repo:'reposit\u00f3rio', folder:'pasta', transcript:'transcri\u00e7\u00e3o', tracker:'exporta\u00e7\u00e3o de tarefas'},
+      countPrs:(n, d) => (n === 1 ? '1 pull request no mapa' : n + ' pull requests no mapa') + d + '.',
+      countTickets:(n, d) => (n === 1 ? '1 ticket no mapa' : n + ' tickets no mapa') + d + '.',
+      aliveTitle:'Como este mapa se mant\u00e9m vivo.',
+      alive1:'Os dados ficam em docs/journey-map/journey-map.json, junto do c\u00f3digo. Quem entrega uma mudan\u00e7a, pessoa ou agente, atualiza ali o n\u00edvel, o PR ou ticket, as tecnologias e os porqu\u00eas de cada pe\u00e7a que tocou, e esta p\u00e1gina \u00e9 gerada de novo a partir deles.',
+      alive2:'Os n\u00edveis v\u00eam de pull requests, tickets e confer\u00eancias registradas, nunca de impress\u00e3o. Uma pe\u00e7a s\u00f3 aparece como No ar com a prova de que algu\u00e9m olhou o produto publicado.',
+      repoLine:'Os links abrem o reposit\u00f3rio, s\u00f3 para quem tem acesso a ele:',
+      published:d => 'C\u00f3pia publicada' + (d ? ' (' + d + ')' : '') + ': ',
+      close:'Fechar', proposal:'Proposta: ainda n\u00e3o foi constru\u00edda nem aprovada.',
+      what:'O que \u00e9', how:'Como funciona', howProposal:'Como vai funcionar (proposta)', tech:'Tecnologias', techProposal:'Tecnologias propostas',
+      why:'Por que essas escolhas', who:'Quem escolheu', plan:'Plano aprovado', live:'Prova de que est\u00e1 no ar', liveProof:(d, h) => 'Conferido em ' + d + ': ' + h, openLink:'abrir',
+      lastCommit:'\u00daltimo commit do arquivo principal', commitMeta:(d, r) => ' \u00b7 ' + d + ' \u00b7 ramo ' + r,
+      prs:'Pull requests', existingLine:'J\u00e1 est\u00e1 no c\u00f3digo, sem rastro de PR ou ticket (c\u00f3digo herdado, commits diretos ou uma pasta solta).', none:'Nenhum ainda.',
+      filesN:n => n === 1 ? '1 arquivo' : n + ' arquivos',
+      tickets:'Tickets', files:'Arquivos', filesRepo:'Arquivos no reposit\u00f3rio', branchOf:b => ' (ramo ' + b + ')',
+      snippet:'Trecho do c\u00f3digo', said:'O que disseram', missing:'O que falta', unverified:'N\u00e3o conferido',
+      links:'Liga\u00e7\u00f5es', needs:'precisa de: ', usedBy:'\u00e9 usado por: ', gauge:(name, n, c) => name + ' \u00b7 n\u00edvel ' + n + ' de ' + c,
+      decOpen:'Decis\u00e3o em aberto: ', decTaken:'Decis\u00e3o tomada: ', recommended:' (recomendada)', chosen:' (escolhida)', gains:'Ganha: ', costs:'Custa: ',
+      decidedBy:(d, by) => 'Decidido em ' + d + (by ? ' por ' + by : '') + '.',
+      whoOwner:'Quem decide: voc\u00ea, na aba Decis\u00f5es.', whoTeam:'Quem decide: a equipe, dentro desta raia.', goDecisions:'Ir para Decis\u00f5es', undo:'Para desfazer: ',
+      leakTitle:'Vazamento conhecido', fixedBy:'Corrigido por: ', nextBox:(n, k, title) => 'Pr\u00f3ximo passo ' + n + ' (' + k + '): ' + title,
+      lanes:{front:'Frontstage', back:'Backstage', api:'Support processes \u00b7 API', data:'Support processes \u00b7 Data', ai:'Support processes \u00b7 AI', external:'Support processes \u00b7 External services', tool:'Ferramenta de trabalho'},
+      dcTitle:'O que espera voc\u00ea',
+      dcIntro:'Cada cart\u00e3o \u00e9 uma escolha ou um pedido que s\u00f3 voc\u00ea responde. Marque uma resposta e escreva o que quiser no coment\u00e1rio. Quando terminar, monte suas respostas, copie e cole na conversa.',
+      dcNote:'Um clique nesta p\u00e1gina nunca autoriza nada sozinho: nada acontece at\u00e9 voc\u00ea colar suas respostas na conversa.',
+      dcCount:(a, w) => a + (a === 1 ? ' respondido' : ' respondidos') + ' \u00b7 ' + w + ' esperando',
+      dcSaved:'Suas marcas ficam guardadas s\u00f3 neste navegador.', dcNoStorage:'Este navegador n\u00e3o guarda as suas marcas: monte e copie as respostas antes de fechar a p\u00e1gina.',
+      dcGroupDecisions:'Decis\u00f5es que s\u00f3 voc\u00ea toma', dcGroupDecisionsText:'Cada uma muda o que voc\u00ea paga, onde ficam os dados, de qual fornecedor voc\u00ea depende ou o que foi prometido.',
+      dcGroupAsks:'Pedidos', dcGroupAsksText:'Desenhos para aprovar, coisas que s\u00f3 voc\u00ea pode fazer e entregas para aceitar.',
+      dcDecisionEyebrow:'Decis\u00e3o', openPiece:'Abrir a ficha desta pe\u00e7a',
+      askKinds:{approve:'Para aprovar', task:'S\u00f3 voc\u00ea pode fazer', accept:'Para aceitar'},
+      dcWhy:'Por que espera voc\u00ea', dcRecommend:'Eu recomendo: ',
+      dcEffect:{approve:'O que acontece se voc\u00ea aprovar', task:'Para que serve', accept:'O que acontece se voc\u00ea aceitar'},
+      dcPieces:'Pe\u00e7as que toca: ', dcAnswerLabel:'Sua resposta',
+      choices:{decision:{yes:'Aprovar a recomendada', other:'Escolher outra', later:'Agora n\u00e3o'}, approve:{yes:'Aprovar', adjust:'Ajustar', no:'Reprovar'}, task:{done:'Feito', help:'Preciso de ajuda', wont:'N\u00e3o vou fazer'}, accept:{yes:'Aceitar', adjust:'Ajustar', no:'Recusar'}},
+      commentPh:'Coment\u00e1rio: o que ajustar, qual op\u00e7\u00e3o e por qu\u00ea, ou o que mais quiser', commentLabel:'Coment\u00e1rio',
+      dcSend:'Mandar as respostas', dcSendText:'Monte o texto, copie e cole na conversa. \u00c9 assim que as respostas chegam a quem constr\u00f3i.',
+      build:'Montar minhas respostas', copy:'Copiar', copied:'Copiado', copyFail:'Selecione e copie \u00e0 m\u00e3o',
+      outLabel:'Suas respostas, prontas para colar na conversa',
+      txtHead:(name, d) => 'Minhas respostas no mapa da jornada' + (name ? ' de ' + name : '') + (d ? ' (mapa atualizado em ' + d + ')' : ''),
+      txtDecisions:'Decis\u00f5es', txtAsks:'Pedidos', txtAnswer:'Resposta: ', txtComment:'Coment\u00e1rio: ', txtNone:'(sem resposta ainda)', txtRec:(k, n) => ' (' + k + ': ' + n + ')', txtPiece:'pe\u00e7a', txtAsk:'pedido'
+    }
+  };
+  const LANGS = ['en', 'pt'];
+  const LANG_KEY = 'journey-map-lang';
+  const pickLang = () => {
+    let q = '';
+    try { q = (new URLSearchParams(window.location.search).get('lang') || '').toLowerCase().slice(0, 2); } catch (e) { q = ''; }
+    if (LANGS.indexOf(q) >= 0) return q;
+    const s = str(store.get(LANG_KEY)).toLowerCase().slice(0, 2);
+    if (LANGS.indexOf(s) >= 0) return s;
+    const pl = str(P.lang).toLowerCase().slice(0, 2);
+    if (LANGS.indexOf(pl) >= 0) return pl;
+    let nav = '';
+    try { nav = str(navigator.language).toLowerCase(); } catch (e) { nav = ''; }
+    return nav.indexOf('pt') === 0 ? 'pt' : 'en';
+  };
+  let lang = pickLang();
+  function t(k){
+    const args = Array.prototype.slice.call(arguments, 1);
+    let v = has(T[lang], k) ? T[lang][k] : undefined;
+    if (v === undefined) v = has(T.en, k) ? T.en[k] : undefined;
+    if (v === undefined) return k;
+    return typeof v === 'function' ? v.apply(null, args) : v;
+  }
+  const tm = (group, k, fb) => { const g = t(group); const key = str(k); if (g && typeof g === 'object' && has(g, key)) return g[key]; return fb === undefined ? key : fb; };
+  const cust = () => str(P.customer) || t('defCustomer');
+  const team = () => str(P.team) || t('defTeam');
+  const levelName = n => (t('levels')[n] || t('levels')[0])[0];
+  const fmtDate = d => { const s = str(d), m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s); if (!m) return s; return lang === 'pt' ? m[3] + '/' + m[2] + '/' + m[1] : m[1] + '-' + m[2] + '-' + m[3]; };
+  const colName = k => k === 'foundation' ? t('foundation') : (colBy[str(k)] ? str(colBy[str(k)].name) : str(k));
+  const laneName = l => tm('lanes', l, str(l));
+
+  // ---- DOM helpers ------------------------------------------------------
+  const $ = id => document.getElementById(id);
+  function el(tag, props, kids){
+    const e = document.createElement(tag);
+    if (props) Object.keys(props).forEach(k => {
+      const v = props[k];
+      if (v === undefined || v === null) return;
+      if (k === 'class') e.className = v;
+      else if (k === 'text') e.textContent = v;
+      else if (k === 'role' || k.indexOf('aria-') === 0 || k.indexOf('data-') === 0) e.setAttribute(k, String(v));
+      else e[k] = v;
+    });
+    (kids || []).forEach(c => { if (c === null || c === undefined || c === false || c === '') return; e.append(c.nodeType ? c : String(c)); });
+    return e;
+  }
+  const ext = (href, text) => isHttps(href) ? el('a', {href:href.trim(), target:'_blank', rel:'noopener noreferrer', text:text}) : el('span', {text:text});
+  const repoLink = (path, text) => repo ? ext(repo + path, text) : el('span', {text:text});
+  const list = xs => { const u = el('ul'); xs.forEach(x => u.append(el('li', {text:str(x)}))); return u; };
+  const asList = x => Array.isArray(x) ? x : (x ? [x] : []);
+  function pieceLink(p){ const b = el('button', {type:'button', class:'lnk', text:str(p.name) || str(p.id)}); b.addEventListener('click', () => openSheet(p)); return b; }
+
+  // ---- state that survives a re-render (language switch) ----------------
+  let filter = 'all', current = 'journey', views = [], panels = {};
+  let G = null, svg = null, gTanks = {}, edges = [], bpScroll = null, hintEl = null;
+  const tip = $('tip'), sheet = $('sheet');
+
+  // ---- filter -----------------------------------------------------------
+  function matches(p){
+    if (!p || filter === 'all') return true;
+    if (filter === 'existing') return !!p.existing;
+    const i = filter.indexOf(':'), kind = filter.slice(0, i), v = filter.slice(i + 1);
+    if (kind === 's') return stepsOf(p.id).some(s => str(s.n) === v);
+    if (kind === 'pr') return arr(p.prs).some(n => str(n) === v);
+    if (kind === 'tk') return arr(p.tickets).some(k => str(k) === v);
+    return true;
+  }
+  function filterOptions(){
+    const o = [['all', t('all')]];
+    if (pieces.some(p => p.existing)) o.push(['existing', t('inCodeChip')]);
+    steps.forEach(s => o.push(['s:' + str(s.n), glyph(s.kind) + ' ' + t('step') + ' ' + str(s.n)]));
+    prs.slice().sort((a, b) => (+b.n || 0) - (+a.n || 0)).slice(0, 12).reverse().forEach(p => o.push(['pr:' + str(p.n), 'PR ' + str(p.n) + ' \u00b7 ' + tm('prState', p.state, str(p.state))]));
+    tickets.filter(k => pieces.some(p => arr(p.tickets).map(str).indexOf(str(k.key)) >= 0)).slice(0, 12)
+      .forEach(k => o.push(['tk:' + str(k.key), str(k.key) + ' \u00b7 ' + (str(k.status) || tm('stages', k.stage, str(k.stage)))]));
+    return o;
+  }
+  function setFilter(k){
+    filter = k;
+    document.querySelectorAll('#filter .chip').forEach(c => c.setAttribute('aria-pressed', String(c.getAttribute('data-k') === k)));
+    document.querySelectorAll('#app .tank[data-id]').forEach(tk => tk.classList.toggle('dim', !matches(pcBy[tk.getAttribute('data-id')])));
+  }
+
+  // ---- tooltip ----------------------------------------------------------
+  function moveTip(e){ tip.style.left = Math.max(8, Math.min(e.clientX + 14, window.innerWidth - 276)) + 'px'; tip.style.top = Math.min(e.clientY + 16, window.innerHeight - 40) + 'px'; }
+  function hideTip(){ tip.hidden = true; }
+  function showTip(e, p){
+    const lines = [];
+    if (p.existing) lines.push(t('tipExisting'));
+    arr(p.prs).forEach(n => { const r = prBy[str(n)]; lines.push('PR ' + str(n) + ' (' + (r ? tm('prState', r.state, str(r.state)) : '?') + ')' + (r && r.title ? ': ' + str(r.title) : '')); });
+    arr(p.tickets).forEach(k => { const r = tkBy[str(k)]; lines.push(str(k) + (r ? ' (' + (str(r.status) || tm('stages', r.stage, str(r.stage))) + ')' + (r.title ? ': ' + str(r.title) : '') : '')); });
+    if (!lines.length) lines.push(t('tipNone'));
+    tip.textContent = lines.join('\n'); tip.hidden = false; moveTip(e);
+  }
+
+  // ---- the water tank ---------------------------------------------------
+  function tank(p){
+    const n = lvl(p);
+    const b = el('button', {type:'button', class:'tank' + (p.leak ? ' leak' : '') + (matches(p) ? '' : ' dim'), 'data-id':str(p.id), 'data-n':n});
+    b.style.setProperty('--f', fill(p));
+    b.append(el('span', {class:'nm', text:str(p.name) || str(p.id)}));
+    const f0 = arr(p.files)[0], t0 = arr(p.tech)[0];
+    const file = f0 ? str(Array.isArray(f0) ? f0[0] : f0).split('/').pop() : '';
+    const tech = t0 ? str(Array.isArray(t0) ? t0[0] : t0) : '';
+    const tl = [tech, file].filter(Boolean).join(' \u00b7 ');
+    if (tl) b.append(el('span', {class:'tl', text:tl}));
+    const meta = el('span', {class:'meta'});
+    const dz = obj(p.decision);
+    if (dz.state === 'open') meta.append(el('span', {class:'qb', text:t('decisionBadge')}));
+    if (p.leak) meta.append(el('span', {class:'lkb', text:t('leak')}));
+    stepsOf(p.id).forEach(s => meta.append(el('span', {class:'nxb', text:glyph(s.kind) + ' ' + str(s.n), title:t('nextBadge', str(s.n), str(s.title))})));
+    meta.append(el('span', {text:levelName(n)}));
+    if (p.existing) meta.append(el('span', {class:'pr muted', text:t('inCode')}));
+    arr(p.prs).forEach(x => meta.append(el('span', {class:'pr ' + prClass(x), text:'PR ' + str(x)})));
+    arr(p.tickets).forEach(k => meta.append(el('span', {class:'pr ' + tkClass(k), text:str(k)})));
+    if (p.commit && p.commit.h) meta.append(el('span', {class:'cm', text:str(p.commit.h).slice(0, 7)}));
+    b.append(meta);
+    b.addEventListener('click', () => openSheet(p));
+    b.addEventListener('mouseenter', e => showTip(e, p));
+    b.addEventListener('mousemove', moveTip);
+    b.addEventListener('mouseleave', hideTip);
+    return b;
+  }
+
+  // ---- views ------------------------------------------------------------
+  function view(k){ const s = el('section', {class:'view', id:'v-' + k, role:'tabpanel', 'aria-labelledby':'t-' + k, hidden:true, tabIndex:-1}); panels[k] = s; return s; }
+
+  function buildHeader(opts){
+    const top = el('header', {class:'top'});
+    const parts = [];
+    if (P.name) parts.push(str(P.name));
+    if (D.updated) parts.push(t('updated') + ' ' + fmtDate(D.updated));
+    if (D.reviewed) parts.push(t('reviewed') + ' ' + fmtDate(D.reviewed));
+    const lg = el('div', {class:'lang', role:'group', 'aria-label':t('language')});
+    LANGS.forEach(L => {
+      const b = el('button', {type:'button', class:'chip', text:L.toUpperCase(), title:L === 'pt' ? 'Portugu\u00eas' : 'English', lang:L, 'aria-pressed':L === lang, 'data-lang':L});
+      b.addEventListener('click', () => setLang(L));
+      lg.append(b);
+    });
+    top.append(el('div', {class:'toprow'}, [el('p', {class:'eyebrow', text:parts.join(' \u00b7 ')}), lg]));
+    top.append(el('h1', {text:t('h1')}), el('p', {class:'lede', text:t('lede')}));
+    if (cards.length) top.append(el('a', {class:'waiting', id:'waiting', href:'#decisions'}));
+    const ruler = el('div', {class:'ruler', role:'list', 'aria-label':t('rulerLabel')});
+    t('levels').forEach((L, n) => {
+      const q = pieces.filter(p => lvl(p) === n).length;
+      const box = el('div', {class:'lv', role:'listitem', 'data-n':n}, [el('b', {text:String(q)}), el('span', {text:L[0]}), el('small', {text:L[1]})]);
+      box.style.setProperty('--f', n / 4);
+      ruler.append(box);
+    });
+    top.append(ruler);
+    if (opts.length > 1) {
+      const bar = el('div', {class:'bar', id:'filter', role:'group', 'aria-label':t('filterLabel')});
+      // A long list of PR and ticket chips would push the blueprint below the fold: past the steps, they wait behind a toggle.
+      const SHOWN = 9, extra = [];
+      opts.forEach(([k, label], i) => {
+        const c = el('button', {type:'button', class:'chip', text:label, 'aria-pressed':k === filter, 'data-k':k});
+        c.addEventListener('click', () => setFilter(k));
+        if (opts.length > SHOWN + 2 && i >= SHOWN && !/^s:/.test(k) && k !== filter) { c.hidden = true; extra.push(c); }
+        bar.append(c);
+      });
+      if (extra.length) {
+        const more = el('button', {type:'button', class:'chip', text:t('moreFilters') + ' (' + extra.length + ')', 'aria-expanded':'false'});
+        more.addEventListener('click', () => {
+          const open = more.getAttribute('aria-expanded') !== 'true';
+          extra.forEach(c => { c.hidden = !open; });
+          more.setAttribute('aria-expanded', String(open));
+          more.textContent = open ? t('fewerFilters') : t('moreFilters') + ' (' + extra.length + ')';
+        });
+        bar.append(more);
+      }
+      top.append(bar);
+    }
+    return top;
+  }
+
+  function buildTabs(){
+    const nav = el('div', {class:'tabs', id:'tabs', role:'tablist', 'aria-label':t('tabsLabel')});
+    views.forEach(([k, label]) => {
+      const b = el('button', {type:'button', class:'tab', id:'t-' + k, role:'tab', 'aria-controls':'v-' + k, 'aria-selected':'false', text:label, tabIndex:-1});
+      b.addEventListener('click', () => go(k));
+      nav.append(b);
+    });
+    nav.addEventListener('keydown', e => {
+      const tabs = Array.prototype.slice.call(nav.querySelectorAll('[role=tab]')), i = tabs.indexOf(document.activeElement);
+      if (i < 0) return;
+      let j = null;
+      if (e.key === 'ArrowRight') j = (i + 1) % tabs.length;
+      else if (e.key === 'ArrowLeft') j = (i - 1 + tabs.length) % tabs.length;
+      else if (e.key === 'Home') j = 0;
+      else if (e.key === 'End') j = tabs.length - 1;
+      if (j === null) return;
+      e.preventDefault(); tabs[j].focus(); go(tabs[j].id.slice(2));
+    });
+    return nav;
+  }
+
+  function buildJourney(){
+    const sec = view('journey'), c = cust(), tmn = team();
+    sec.append(el('p', {class:'intro', text:t('journeyText', c, tmn)}));
+    hintEl = el('p', {class:'hint', hidden:true}); sec.append(hintEl);
+    bpScroll = null;
+    if (!columns.length) sec.append(el('p', {class:'empty', text:t('noColumns')}));
+    else {
+      const bp = el('div', {class:'bp'}); bp.style.setProperty('--n', columns.length);
+      const rows = [
+        {head:true},
+        {k:'evidence', name:'Physical evidence', sub:t('subEvidence', c), text:true},
+        {k:'action', name:'Customer actions', sub:t('subAction', c), text:true},
+        {sep:'Line of interaction'},
+        {k:'front', name:'Frontstage', sub:t('subFront', c)},
+        {sep:'Line of visibility', strong:true},
+        {k:'back', name:'Backstage', sub:t('subBack', tmn)},
+        {sep:'Line of internal interaction'},
+        {k:'api', name:'Support processes \u00b7 API', sub:t('subApi')},
+        {k:'data', name:'Support processes \u00b7 Data', sub:t('subData')},
+        {k:'ai', name:'Support processes \u00b7 AI', sub:t('subAi')},
+        {k:'external', name:'Support processes \u00b7 External services', sub:t('subExternal')}
+      ];
+      rows.forEach(L => {
+        if (L.sep) { bp.append(el('div', {class:'sep' + (L.strong ? ' strong' : ''), role:'separator'}, [el('span', {text:L.sep})])); return; }
+        if (L.head) {
+          bp.append(el('div', {class:'lab'}));
+          columns.forEach((col, i) => bp.append(el('div', {class:'head'}, [el('b', {text:String(i + 1).padStart(2, '0')}), str(col.name) || str(col.k)])));
+          return;
+        }
+        bp.append(el('div', {class:'lab'}, [el('b', {text:L.name}), el('small', {text:L.sub})]));
+        columns.forEach(col => {
+          const cell = el('div', {class:'cell'});
+          if (L.text) { if (col[L.k]) cell.append(el('p', {class:'txt', text:str(col[L.k])})); }
+          else {
+            pieces.filter(p => str(p.col) === str(col.k) && p.lane === L.k).forEach(p => cell.append(tank(p)));
+            const note = obj(notes[str(col.k)])[L.k];
+            if (note) cell.append(el('p', {class:'note', text:str(note)}));
+          }
+          bp.append(cell);
+        });
+      });
+      bpScroll = el('div', {class:'scroll', tabIndex:0, role:'region', 'aria-label':t('bpLabel')}, [bp]);
+      bpScroll.addEventListener('scroll', () => { hideTip(); }, {passive:true});
+      sec.append(bpScroll);
+    }
+    const base = pieces.filter(p => p.col === 'foundation');
+    if (base.length) {
+      const strip = el('div', {class:'strip'});
+      base.forEach(p => strip.append(tank(p)));
+      sec.append(el('div', {class:'block'}, [el('h2', {text:t('foundation')}), el('p', {text:t('foundationText', c)}), strip]));
+    }
+  }
+
+  function buildFlow(f, idx){
+    const sec = view('flow-' + (idx + 1));
+    const left = el('div', {class:'flow-left'});
+    if (f.approved !== true) left.append(el('p', {class:'banner', text:t('flowBanner')}));
+    const fl = el('div', {class:'flow'});
+    const st = arr(f.steps).filter(s => s && typeof s === 'object');
+    const arrow = txt => el('div', {class:'arrow', text:txt ? t('onfail') + str(txt) : ''});
+    st.forEach((s, j) => {
+      if (j) fl.append(arrow(st[j - 1].onfail));
+      const p = pcBy[str(s.id)];
+      let box;
+      if (p) {
+        box = tank(p);
+        box.querySelector('.nm').textContent = str(s.name) || str(p.name);
+        if (s.text) box.insertBefore(el('span', {class:'st-txt', text:str(s.text)}), box.querySelector('.meta'));
+      } else {
+        box = el('div', {class:'tank ghost'}, [el('span', {class:'nm', text:str(s.name) || str(s.id)}), s.text ? el('span', {class:'st-txt', text:str(s.text)}) : null]);
+      }
+      fl.append(el('div', {class:'step'}, [el('span', {class:'kind k-' + str(s.kind), text:tm('kinds', s.kind, str(s.kind))}), box]));
+    });
+    const last = st[st.length - 1];
+    if (last && last.onfail) fl.append(arrow(last.onfail));
+    left.append(fl);
+    const side = el('div', {class:'side'});
+    arr(f.notes).filter(n => n && typeof n === 'object').forEach(n => {
+      const b = el('div', {class:'block' + (n.alert ? ' need' : '')}, [el('h2', {text:str(n.title)})]);
+      if (n.text) b.append(el('p', {text:str(n.text)}));
+      if (arr(n.list).length) { const ol = el('ol', {class:'how'}); n.list.forEach(x => ol.append(el('li', {text:str(x)}))); b.append(ol); }
+      const tb = obj(n.table);
+      if (arr(tb.head).length) {
+        const table = el('table'), hr = el('tr');
+        tb.head.forEach(x => hr.append(el('th', {text:str(x), scope:'col'})));
+        const body = el('tbody');
+        arr(tb.rows).forEach(r => { const tr = el('tr'); arr(r).forEach(x => tr.append(el('td', {text:str(x)}))); body.append(tr); });
+        table.append(el('thead', {}, [hr]), body);
+        b.append(el('div', {class:'tscroll'}, [table]));
+      }
+      if (n.snippet) b.append(el('pre', {text:str(n.snippet)}));
+      side.append(b);
+    });
+    sec.append(el('div', {class:'fab'}, [left, side]));
+  }
+
+  function buildNext(){
+    const sec = view('next');
+    sec.append(el('p', {class:'intro', text:t('nextIntro')}));
+    const lg = el('div', {class:'legend'});
+    ['raise', 'new', 'fix', 'decide'].forEach(k => lg.append(el('span', {}, [el('b', {text:GLYPH[k]}), ' ' + tm('nextKinds', k)])));
+    sec.append(lg);
+    const ol = el('ol', {class:'nx-list'});
+    steps.forEach(s => {
+      const names = arr(s.pieces).map(x => pcBy[str(x)] ? str(pcBy[str(x)].name) : str(x)).join(' \u00b7 ');
+      const b = el('button', {type:'button', class:'nx k-' + str(s.kind)}, [
+        el('span', {class:'nx-n', text:glyph(s.kind) + ' ' + t('stepLower') + ' ' + str(s.n)}),
+        el('b', {text:str(s.title)}),
+        el('span', {class:'nx-meta', text:[tm('nextKinds', s.kind, str(s.kind)), tm('sizes', s.size, str(s.size)), str(s.who)].filter(Boolean).join(' \u00b7 ')}),
+        s.why ? el('span', {class:'nx-why', text:str(s.why)}) : null,
+        names ? el('span', {class:'nx-it', text:names}) : null
+      ]);
+      b.addEventListener('click', () => { setFilter('s:' + str(s.n)); go('journey'); const tabs = $('tabs'); if (tabs && tabs.scrollIntoView) tabs.scrollIntoView({block:'start'}); });
+      ol.append(el('li', {}, [b]));
+    });
+    sec.append(ol);
+  }
+
+  function buildGraph(){
+    const sec = view('graph');
+    sec.append(el('p', {class:'intro', text:t('graphIntro')}));
+    G = el('div', {class:'graph'}); gTanks = {};
+    svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('aria-hidden', 'true'); G.append(svg);
+    const keys = [];
+    if (pieces.some(p => p.col === 'foundation')) keys.push('foundation');
+    columns.forEach(c => keys.push(str(c.k)));
+    pieces.forEach(p => { if (p.col != null && keys.indexOf(str(p.col)) < 0) keys.push(str(p.col)); });
+    keys.forEach(k => {
+      const col = el('div', {class:'gcol'}, [el('h3', {text:colName(k)})]);
+      pieces.filter(p => str(p.col) === k).forEach(p => {
+        const tk = tank(p); gTanks[str(p.id)] = tk;
+        tk.addEventListener('mouseenter', () => light(str(p.id))); tk.addEventListener('focus', () => light(str(p.id)));
+        tk.addEventListener('mouseleave', () => light(null)); tk.addEventListener('blur', () => light(null));
+        col.append(tk);
+      });
+      G.append(col);
+    });
+    edges = [];
+    pieces.forEach(p => arr(p.deps).forEach(d => { if (pcBy[str(d)] && str(d) !== str(p.id)) edges.push([str(d), str(p.id)]); }));
+    const sc = el('div', {class:'scroll', tabIndex:0, role:'region', 'aria-label':t('graphLabel')}, [G]);
+    sc.addEventListener('scroll', hideTip, {passive:true});
+    sec.append(sc);
+  }
+  function drawGraph(){
+    if (!G || !svg || current !== 'graph') return;
+    svg.replaceChildren();
+    const b0 = G.getBoundingClientRect();
+    const pos = id => { const n = gTanks[id]; if (!n) return null; const r = n.getBoundingClientRect(); return {l:r.left - b0.left, r:r.right - b0.left, y:r.top - b0.top + r.height / 2}; };
+    edges.forEach(([a, b]) => {
+      const A = pos(a), B = pos(b); if (!A || !B) return;
+      let d;
+      if (Math.abs(A.l - B.l) < 4) d = 'M' + A.l + ',' + A.y + ' C' + (A.l - 22) + ',' + A.y + ' ' + (B.l - 22) + ',' + B.y + ' ' + B.l + ',' + B.y;
+      else if (A.l < B.l) { const m = (A.r + B.l) / 2; d = 'M' + A.r + ',' + A.y + ' C' + m + ',' + A.y + ' ' + m + ',' + B.y + ' ' + B.l + ',' + B.y; }
+      else { const m = (B.r + A.l) / 2; d = 'M' + A.l + ',' + A.y + ' C' + m + ',' + A.y + ' ' + m + ',' + B.y + ' ' + B.r + ',' + B.y; }
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('d', d); path.setAttribute('data-a', a); path.setAttribute('data-b', b);
+      svg.append(path);
+    });
+  }
+  function light(id){
+    if (!svg) return;
+    const near = {};
+    if (id) near[id] = true;
+    svg.querySelectorAll('path').forEach(p => {
+      const a = p.getAttribute('data-a'), b = p.getAttribute('data-b'), on = !!id && (a === id || b === id);
+      p.classList.toggle('on', on); p.style.opacity = id && !on ? .18 : 1;
+      if (on) { near[a] = true; near[b] = true; }
+    });
+    Object.keys(gTanks).forEach(k => gTanks[k].classList.toggle('dim', id ? !near[k] : !matches(pcBy[k])));
+  }
+
+  // a reference that starts with an https address links that address and keeps the rest ("https://... @ 652c14c") as text
+  function refCell(ref){
+    const m = /^(https:\/\/[^\s"'<>]+)(.*)$/i.exec(ref);
+    return m ? [ext(m[1], m[1]), m[2]] : [ref];
+  }
+  function buildSources(){
+    const sec = view('sources');
+    sec.append(el('p', {class:'intro', text:t('sourcesIntro')}));
+    const table = el('table', {class:'src'}), hr = el('tr');
+    t('srcCols').forEach(x => hr.append(el('th', {text:x, scope:'col'})));
+    const body = el('tbody');
+    sources.forEach(s => {
+      const ref = str(s.ref);
+      body.append(el('tr', {}, [
+        el('td', {text:tm('srcKinds', s.kind, str(s.kind))}),
+        el('td', {}, refCell(ref)),
+        el('td', {text:fmtDate(s.read)}),
+        el('td', {text:str(s.note)})
+      ]));
+    });
+    table.append(el('thead', {}, [hr]), body);
+    sec.append(el('div', {class:'tscroll', tabIndex:0, role:'region', 'aria-label':t('srcLabel')}, [table]));
+    const detail = (xs, key, group) => {
+      const n = {}, order = [];
+      xs.forEach(x => { const k = str(x[key]) || '?'; if (!has(n, k)) { n[k] = 0; order.push(k); } n[k] += 1; });
+      return order.length ? ' (' + order.map(k => n[k] + ' ' + tm(group, k, k)).join(', ') + ')' : '';
+    };
+    sec.append(el('p', {class:'muted', text:t('countPrs', prs.length, detail(prs, 'state', 'prState'))}));
+    sec.append(el('p', {class:'muted', text:t('countTickets', tickets.length, detail(tickets, 'stage', 'stages'))}));
+  }
+
+  function buildFooter(){
+    const f = el('footer', {class:'foot'});
+    f.append(el('p', {}, [el('b', {text:t('aliveTitle')}), ' ' + t('alive1')]), el('p', {text:t('alive2')}));
+    arr(D.footer).forEach(x => f.append(el('p', {text:str(x)})));
+    const pub = obj(D.published);
+    if (isHttps(pub.url)) f.append(el('p', {}, [t('published', pub.d ? fmtDate(pub.d) : ''), ext(pub.url, str(pub.url))]));
+    if (repo) f.append(el('p', {}, [t('repoLine') + ' ', ext(repo, repo.replace(/^https:\/\//i, ''))]));
+    return f;
+  }
+
+  // ---- the Decisions tab: owner decisions and asks ----------------------
+  const CHOICES = {decision:['yes', 'other', 'later'], approve:['yes', 'adjust', 'no'], task:['done', 'help', 'wont'], accept:['yes', 'adjust', 'no']};
+  const STYLE = {yes:'ok', done:'ok', other:'att', adjust:'att', help:'att', no:'bad', wont:'bad', later:'mute'};
+  const cards = pieces.filter(p => { const dz = obj(p.decision); return dz.state === 'open' && dz.who === 'owner'; })
+    .map(p => ({id:'d:' + str(p.id), type:'decision', kind:'decision', piece:p}))
+    .concat(asks.map(a => ({id:'a:' + str(a.id), type:'ask', kind:has(CHOICES, str(a.kind)) && a.kind !== 'decision' ? str(a.kind) : 'approve', ask:a})));
+  const DKEY = 'journey-map-answers:' + (str(P.short) || str(P.name) || 'map');
+  let marks = {};
+  (function(){
+    const raw = store.get(DKEY);
+    if (!raw) return;
+    try { const g = JSON.parse(raw); if (g && typeof g === 'object' && g.marks && typeof g.marks === 'object') marks = g.marks; } catch (e) { marks = {}; }
+  })();
+  let cardRefs = {};
+  const saveMarks = () => store.set(DKEY, JSON.stringify({v:1, marks:marks}));
+  const choiceLabel = (c, k) => { const g = obj(tm('choices', c.kind, {})); return has(g, k) ? g[k] : k; };
+  const cardTitle = c => c.type === 'decision' ? str(obj(c.piece.decision).question) : str(c.ask.title);
+  function mark(c, k){
+    const m = obj(marks[c.id]);
+    marks[c.id] = {choice:m.choice === k ? null : k, note:str(m.note), updated:new Date().toISOString()};
+    saveMarks(); paintDecisions();
+  }
+  function noteOn(c, v){
+    const m = obj(marks[c.id]);
+    marks[c.id] = {choice:m.choice || null, note:v, updated:new Date().toISOString()};
+    saveMarks();
+  }
+  function optionRow(o, dz){
+    o = obj(o);
+    const taken = dz.state === 'taken', hi = taken ? o.k === dz.chosen : o.k === dz.recommended;
+    const tag = taken && o.k === dz.chosen ? t('chosen') : o.k === dz.recommended ? t('recommended') : '';
+    return el('div', {class:'dzo' + (hi ? ' rec' : '')}, [el('b', {text:str(o.k)}), el('span', {}, [
+      str(o.name) + tag,
+      o.gain ? el('small', {text:t('gains') + str(o.gain)}) : null,
+      o.cost ? el('small', {text:t('costs') + str(o.cost)}) : null
+    ])]);
+  }
+  function card(c, i){
+    const hid = 'dc-h-' + i, m = obj(marks[c.id]);
+    const art = el('article', {class:'dc dc-' + c.kind, 'aria-labelledby':hid});
+    if (c.type === 'decision') {
+      const p = c.piece, dz = obj(p.decision);
+      art.append(el('p', {class:'eyebrow', text:t('dcDecisionEyebrow') + ' \u00b7 ' + (str(p.name) || str(p.id)) + ' \u00b7 ' + colName(p.col)}));
+      art.append(el('h3', {id:hid, text:str(dz.question)}));
+      arr(dz.options).forEach(o => art.append(optionRow(o, dz)));
+      if (dz.undo) art.append(el('p', {class:'muted', text:t('undo') + str(dz.undo)}));
+      art.append(el('p', {}, [pieceLinkLabel(p, t('openPiece'))]));
+    } else {
+      const a = c.ask;
+      art.append(el('p', {class:'eyebrow', text:tm('askKinds', c.kind)}));
+      art.append(el('h3', {id:hid, text:str(a.title)}));
+      if (a.why) art.append(el('h4', {text:t('dcWhy')}), el('p', {text:str(a.why)}));
+      if (a.effect) art.append(el('h4', {text:tm('dcEffect', c.kind)}), el('p', {text:str(a.effect)}));
+      if (a.recommend) art.append(el('p', {class:'dc-rec'}, [el('b', {text:t('dcRecommend')}), str(a.recommend)]));
+      const ps = arr(a.pieces).map(str).filter(x => pcBy[x]);
+      if (ps.length) { const pp = el('p', {class:'small'}, [t('dcPieces')]); ps.forEach((x, j) => { if (j) pp.append(' \u00b7 '); pp.append(pieceLink(pcBy[x])); }); art.append(pp); }
+    }
+    const ctrl = el('div', {class:'dc-ctrl', role:'group', 'aria-label':t('dcAnswerLabel') + ': ' + cardTitle(c)});
+    const buttons = CHOICES[c.kind].map(k => {
+      const b = el('button', {type:'button', class:'dc-btn dc-' + STYLE[k], text:choiceLabel(c, k), 'aria-pressed':m.choice === k, 'data-choice':k});
+      b.addEventListener('click', () => mark(c, k));
+      ctrl.append(b);
+      return b;
+    });
+    const tid = 'dc-n-' + i;
+    const ta = el('textarea', {class:'dc-note', id:tid, rows:2, placeholder:t('commentPh'), value:str(m.note), 'aria-label':t('commentLabel') + ': ' + cardTitle(c)});
+    ta.addEventListener('input', () => noteOn(c, ta.value));
+    art.append(ctrl, el('label', {htmlFor:tid, text:t('commentLabel')}), ta);
+    cardRefs[c.id] = {buttons:buttons};
+    return art;
+  }
+  function pieceLinkLabel(p, label){ const b = el('button', {type:'button', class:'lnk', text:label}); b.addEventListener('click', () => openSheet(p)); return b; }
+  function buildDecisions(){
+    const sec = view('decisions');
+    cardRefs = {};
+    sec.append(el('div', {class:'dc-top'}, [
+      el('h2', {text:t('dcTitle')}),
+      el('p', {class:'intro', text:t('dcIntro')}),
+      el('p', {class:'dc-sim', text:t('dcNote')}),
+      el('p', {class:'dc-count', id:'dc-count', role:'status'}),
+      el('p', {class:'muted small', text:storageOk ? t('dcSaved') : t('dcNoStorage')})
+    ]));
+    const cont = el('div', {class:'dc-cont'});
+    let i = 0;
+    [['decision', t('dcGroupDecisions'), t('dcGroupDecisionsText')], ['ask', t('dcGroupAsks'), t('dcGroupAsksText')]].forEach(([type, title, text]) => {
+      const mine = cards.filter(c => c.type === type);
+      if (!mine.length) return;
+      const g = el('section', {class:'dc-group'}, [el('h2', {text:title}), el('p', {class:'muted', text:text})]);
+      mine.forEach(c => { g.append(card(c, i)); i += 1; });
+      cont.append(g);
+    });
+    const out = el('textarea', {class:'dc-out', id:'dc-out', readOnly:true, rows:10});
+    const bBuild = el('button', {type:'button', class:'dc-btn primary', text:t('build')});
+    const bCopy = el('button', {type:'button', class:'dc-btn', text:t('copy')});
+    bBuild.addEventListener('click', () => { out.value = answersText(); });
+    bCopy.addEventListener('click', () => { if (!out.value) out.value = answersText(); copyText(out, bCopy); });
+    cont.append(el('section', {class:'dc-group'}, [
+      el('h2', {text:t('dcSend')}), el('p', {class:'muted', text:t('dcSendText')}),
+      el('div', {class:'dc-ctrl'}, [bBuild, bCopy]),
+      el('label', {htmlFor:'dc-out', class:'small muted', text:t('outLabel')}), out
+    ]));
+    sec.append(cont);
+  }
+  function answersText(){
+    const L = [t('txtHead', str(P.name), D.updated ? fmtDate(D.updated) : ''), ''];
+    let i = 0;
+    const one = c => {
+      i += 1;
+      const m = obj(marks[c.id]);
+      const ref = c.type === 'decision' ? t('txtPiece') + ': ' + str(c.piece.id) : t('txtAsk') + ': ' + str(c.ask.id);
+      L.push(i + '. ' + cardTitle(c) + ' [' + ref + ']');
+      let ans = m.choice ? choiceLabel(c, m.choice) : t('txtNone');
+      if (c.type === 'decision' && m.choice === 'yes') {
+        const dz = obj(c.piece.decision), o = arr(dz.options).filter(x => x && x.k === dz.recommended)[0];
+        if (o) ans += t('txtRec', str(o.k), str(o.name));
+      }
+      L.push('   ' + t('txtAnswer') + ans);
+      const note = str(m.note).trim();
+      if (note) L.push('   ' + t('txtComment') + note.replace(/\s*\n\s*/g, ' / '));
+    };
+    const dec = cards.filter(c => c.type === 'decision'), ak = cards.filter(c => c.type === 'ask');
+    if (dec.length) { L.push(t('txtDecisions')); dec.forEach(one); L.push(''); }
+    if (ak.length) { L.push(t('txtAsks')); ak.forEach(one); L.push(''); }
+    return L.join('\n').trim();
+  }
+  function copyText(area, btn){
+    const label = t('copy');
+    const done = txt => { btn.textContent = txt; setTimeout(() => { btn.textContent = label; }, 2200); };
+    const fallback = () => {
+      area.focus(); area.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      done(ok ? t('copied') : t('copyFail'));
+    };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(area.value).then(() => done(t('copied')), fallback); return; }
+    } catch (e) { /* falls back to selection */ }
+    fallback();
+  }
+  function paintDecisions(){
+    if (!cards.length) return;
+    let answered = 0;
+    cards.forEach(c => {
+      const m = obj(marks[c.id]);
+      if (m.choice) answered += 1;
+      const r = cardRefs[c.id];
+      if (r) r.buttons.forEach(b => b.setAttribute('aria-pressed', String(m.choice === b.getAttribute('data-choice'))));
+    });
+    const waiting = cards.length - answered;
+    const cnt = $('dc-count'); if (cnt) cnt.textContent = t('dcCount', answered, waiting);
+    const tab = $('t-decisions'); if (tab) tab.textContent = t('tabDecisionsN', waiting);
+    const w = $('waiting'); if (w) { w.textContent = t('waiting', waiting); w.classList.toggle('done', waiting === 0); }
+  }
+
+  // ---- the sheet of one piece -------------------------------------------
+  function openSheet(p){
+    if (!p) return;
+    hideTip();
+    const c = $('sheet-c'); c.replaceChildren();
+    const close = el('button', {type:'button', class:'x', text:t('close')});
+    close.addEventListener('click', closeSheet);
+    const n = lvl(p), cl = ceil(p);
+    const head = [close, el('p', {class:'eyebrow', text:colName(p.col) + ' \u00b7 ' + laneName(p.lane)}), el('h2', {id:'sheet-t', text:str(p.name) || str(p.id)})];
+    if (p.proposal) head.push(el('p', {class:'prop', text:t('proposal')}));
+    const dz = obj(p.decision);
+    if (p.decision) {
+      const taken = dz.state === 'taken';
+      const bx = el('div', {class:'dzbox'}, [el('b', {text:(taken ? t('decTaken') : t('decOpen')) + str(dz.question)})]);
+      arr(dz.options).forEach(o => bx.append(optionRow(o, dz)));
+      if (taken) bx.append(el('span', {class:'muted', text:t('decidedBy', fmtDate(dz.d), str(dz.by))}));
+      else if (dz.who === 'owner') {
+        const go2 = el('a', {href:'#decisions', text:t('goDecisions')}); go2.addEventListener('click', closeSheet);
+        bx.append(el('span', {class:'muted'}, [t('whoOwner') + ' ', cards.length ? go2 : null]));
+      } else bx.append(el('span', {class:'muted', text:t('whoTeam')}));
+      if (dz.undo) bx.append(el('span', {class:'muted', text:t('undo') + str(dz.undo)}));
+      head.push(bx);
+    }
+    if (p.leak) {
+      const lk = obj(p.leak), fx = pcBy[str(lk.fixed_by)];
+      const bx = el('div', {class:'lkbox'}, [el('b', {text:t('leakTitle')}), el('span', {text:str(lk.text)})]);
+      if (fx) bx.append(el('span', {class:'muted'}, [t('fixedBy'), pieceLink(fx), ' (' + levelName(lvl(fx)) + ')']));
+      else if (lk.fixed_by) bx.append(el('span', {class:'muted', text:t('fixedBy') + str(lk.fixed_by)}));
+      head.push(bx);
+    }
+    stepsOf(p.id).forEach(s => head.push(el('div', {class:'nxbox'}, [
+      el('b', {text:t('nextBox', str(s.n), str(tm('nextKinds', s.kind, str(s.kind))).toLowerCase(), str(s.title))}),
+      obj(s.here)[str(p.id)] ? el('span', {text:str(obj(s.here)[str(p.id)])}) : null
+    ])));
+    const g = el('div', {class:'gauge'}, [el('span', {text:t('gauge', levelName(n), n, cl)}), el('i')]);
+    g.style.setProperty('--f', fill(p));
+    const dl = el('dl');
+    const row = (label, body) => { if (body === null || body === undefined || body === '') return; dl.append(el('div', {}, [el('dt', {text:label}), el('dd', {}, [body])])); };
+    row(t('what'), str(p.what));
+    row(p.proposal ? t('howProposal') : t('how'), str(p.how));
+    const techs = arr(p.tech);
+    if (techs.length) {
+      const ul = el('ul', {class:'tec'});
+      techs.forEach(x => { const pair = Array.isArray(x) ? x : [x, '']; ul.append(el('li', {}, [el('b', {text:str(pair[0])}), el('span', {text:str(pair[1])})])); });
+      row(p.proposal ? t('techProposal') : t('tech'), ul);
+    }
+    const why = asList(p.why);
+    if (why.length) row(t('why'), list(why));
+    row(t('who'), str(p.who));
+    if (p.plan) row(t('plan'), isHttps(str(p.plan)) ? ext(str(p.plan), str(p.plan)) : str(p.plan));
+    if (p.live && typeof p.live === 'object') {
+      const lv = p.live, proof = el('span', {text:t('liveProof', fmtDate(lv.d), str(lv.how))});
+      if (isHttps(lv.url)) proof.append(' ', ext(lv.url, t('openLink')));
+      row(t('live'), proof);
+    }
+    if (p.commit && p.commit.h) row(t('lastCommit'), el('span', {}, [repoLink('/commit/' + encodeURIComponent(str(p.commit.h)), str(p.commit.h)), t('commitMeta', fmtDate(p.commit.d), str(p.commit.ref) || branch)]));
+    const lp = el('ul');
+    if (p.existing) lp.append(el('li', {text:t('existingLine')}));
+    arr(p.prs).forEach(x => {
+      const r = prBy[str(x)];
+      const bits = [r ? tm('prState', r.state, str(r.state)) : '?'];
+      if (r && r.files != null) bits.push(t('filesN', r.files));
+      if (r && (r.add != null || r.del != null)) bits.push('+' + str(r.add == null ? 0 : r.add) + ' \u2212' + str(r.del == null ? 0 : r.del));
+      lp.append(el('li', {}, [repoLink('/pull/' + encodeURIComponent(str(x)), 'PR ' + str(x) + (r && r.title ? ': ' + str(r.title) : '')), ' (' + bits.join(' \u00b7 ') + ')']));
+    });
+    if (!lp.children.length) lp.append(el('li', {text:t('none')}));
+    row(t('prs'), lp);
+    if (arr(p.tickets).length) {
+      const lt = el('ul');
+      arr(p.tickets).forEach(k => {
+        const r = tkBy[str(k)];
+        const label = str(k) + (r && r.title ? ': ' + str(r.title) : '');
+        const bits = r ? [str(r.status) || tm('stages', r.stage, str(r.stage)), str(r.tool), r.updated ? fmtDate(r.updated) : ''].filter(Boolean) : [];
+        lt.append(el('li', {}, [r && isHttps(r.url) ? ext(r.url, label) : label, bits.length ? ' (' + bits.join(' \u00b7 ') + ')' : '']));
+      });
+      row(t('tickets'), lt);
+    }
+    const files = arr(p.files);
+    if (files.length) {
+      const la = el('ul');
+      files.forEach(x => {
+        const pair = Array.isArray(x) ? x : [x, ''], path = str(pair[0]), ref = str(pair[1]) || branch;
+        la.append(el('li', {}, [repoLink('/blob/' + encodeURI(ref) + '/' + encodeURI(path.replace(/^\/+/, '')), path), t('branchOf', ref)]));
+      });
+      row(repo ? t('filesRepo') : t('files'), la);
+    }
+    if (p.snippet) row(t('snippet'), el('pre', {text:str(p.snippet)}));
+    const said = arr(p.said).filter(q => q && typeof q === 'object' && q.q);
+    if (said.length) {
+      const box = el('div');
+      said.forEach(q => box.append(el('blockquote', {}, [el('p', {text:'\u201c' + str(q.q) + '\u201d'}), el('p', {class:'by', text:'\u2014 ' + [str(q.who), str(q.src)].filter(Boolean).join(' \u00b7 ')})])));
+      row(t('said'), box);
+    }
+    row(t('missing'), str(p.missing));
+    if (p.unverified) row(t('unverified'), str(p.unverified));
+    const links = el('ul');
+    arr(p.deps).forEach(d => { const o = pcBy[str(d)]; if (o) links.append(el('li', {}, [t('needs'), pieceLink(o)])); });
+    pieces.filter(o => arr(o.deps).map(str).indexOf(str(p.id)) >= 0).forEach(o => links.append(el('li', {}, [t('usedBy'), pieceLink(o)])));
+    if (links.children.length) row(t('links'), links);
+    c.append.apply(c, head.concat([g, dl]));
+    if (!sheet.open) { try { sheet.showModal(); } catch (e) { sheet.setAttribute('open', ''); } }
+    sheet.scrollTop = 0;
+    close.focus();
+  }
+  function closeSheet(){ try { sheet.close(); } catch (e) { sheet.removeAttribute('open'); } }
+  sheet.addEventListener('click', e => { if (e.target === sheet) closeSheet(); });
+
+  // ---- tabs and rendering -----------------------------------------------
+  function scrollHint(){
+    if (!hintEl) return;
+    const fits = !bpScroll || bpScroll.scrollWidth <= bpScroll.clientWidth + 4;
+    hintEl.hidden = fits || current !== 'journey';
+    if (!fits) hintEl.textContent = t('scrollHint', columns.length);
+  }
+  function show(){
+    let h = '';
+    try { h = decodeURIComponent(window.location.hash.slice(1)); } catch (e) { h = ''; }
+    const names = views.map(v => v[0]);
+    // #card/<piece id> opens that piece's card over the journey: a link to one card can be shared
+    const deep = h.indexOf('card/') === 0 ? pieces.find(p => String(p.id) === h.slice(5)) : null;
+    const v = names.indexOf(h) >= 0 ? h : 'journey';
+    if (deep) setTimeout(() => openSheet(deep), 0);
+    current = v;
+    names.forEach(k => {
+      if (panels[k]) panels[k].hidden = k !== v;
+      const tb = $('t-' + k);
+      if (tb) { tb.setAttribute('aria-selected', String(k === v)); tb.tabIndex = k === v ? 0 : -1; }
+    });
+    hideTip();
+    scrollHint();
+    drawGraph();
+  }
+  function go(k){
+    if (window.location.hash.slice(1) !== k) window.location.hash = k;
+    show();
+  }
+  function setLang(L){
+    if (LANGS.indexOf(L) < 0 || L === lang) return;
+    lang = L;
+    store.set(LANG_KEY, L);
+    try {
+      const u = new URL(window.location.href);
+      if (u.searchParams.has('lang')) { u.searchParams.set('lang', L); window.history.replaceState(null, '', u.href); }
+    } catch (e) { /* the address stays as it was */ }
+    render();
+    const b = document.querySelector('.lang button[data-lang="' + L + '"]');
+    if (b) b.focus();
+  }
+  function render(){
+    try { document.documentElement.lang = lang === 'pt' ? 'pt-BR' : 'en'; } catch (e) { /* ignore */ }
+    hideTip();
+    if (sheet.open) closeSheet();
+    const app = $('app');
+    app.replaceChildren();
+    panels = {}; G = null; svg = null; gTanks = {}; bpScroll = null; hintEl = null;
+    views = [];
+    if (cards.length) views.push(['decisions', t('tabDecisions')]);
+    views.push(['journey', t('tabJourney')]);
+    flows.forEach((f, i) => views.push(['flow-' + (i + 1), str(f.name) || t('aiFlow')]));
+    if (steps.length) views.push(['next', t('tabNext')]);
+    views.push(['graph', t('tabGraph')]);
+    if (sources.length) views.push(['sources', t('tabSources')]);
+    const opts = filterOptions();
+    if (!opts.some(o => o[0] === filter)) filter = 'all';
+    app.append(buildHeader(opts), buildTabs());
+    if (cards.length) buildDecisions();
+    buildJourney();
+    flows.forEach(buildFlow);
+    if (steps.length) buildNext();
+    buildGraph();
+    if (sources.length) buildSources();
+    views.forEach(v => { if (panels[v[0]]) app.append(panels[v[0]]); });
+    app.append(buildFooter());
+    paintDecisions();
+    show();
+  }
+
+  window.addEventListener('hashchange', show);
+  window.addEventListener('resize', () => { scrollHint(); drawGraph(); });
+  window.addEventListener('scroll', hideTip, {passive:true});
+  render();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { scrollHint(); drawGraph(); });
+})();
+</script>
+</body>
+</html>

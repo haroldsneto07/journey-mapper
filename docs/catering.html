@@ -1,0 +1,2470 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Catering &#183; journey map</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a header with the level ruler, the views (service blueprint, one tab per AI flow, next steps, decisions, graph, sources) and one side sheet per piece. Colour is kept for the water (level) and for the state of a PR or ticket. */
+:root{
+  --bg:#f1f4f7; --surface:#ffffff; --ink:#12253a; --muted:#55687d; --line:#d3dbe4;
+  --water:#1f86c2; --water-soft:rgba(42,147,207,.20);
+  --open:#9a5a06; --open-soft:rgba(190,120,20,.14); --merged:#1c7d55; --merged-soft:rgba(28,125,85,.13);
+  --need:#9a3412; --need-soft:rgba(154,52,18,.10); --code-bg:#0f2033; --code-fg:#dbe7f3; --shadow:0 12px 40px rgba(18,37,58,.18);
+  --display:"Space Grotesk","Avenir Next","Segoe UI",sans-serif; --body:"Inter","Segoe UI",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0e1926; --surface:#152335; --ink:#e4edf6; --muted:#9db0c3; --line:#2f4258;
+  --water:#4fb6ea; --water-soft:rgba(79,182,234,.20);
+  --open:#f0b34a; --open-soft:rgba(240,179,74,.14); --merged:#59c798; --merged-soft:rgba(89,199,152,.14);
+  --need:#f59e6b; --need-soft:rgba(245,158,107,.12); --code-bg:#0a121c; --code-fg:#d6e3f0; --shadow:0 12px 40px rgba(0,0,0,.5); color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#0e1926; --surface:#152335; --ink:#e4edf6; --muted:#9db0c3; --line:#2f4258;
+  --water:#4fb6ea; --water-soft:rgba(79,182,234,.20);
+  --open:#f0b34a; --open-soft:rgba(240,179,74,.14); --merged:#59c798; --merged-soft:rgba(89,199,152,.14);
+  --need:#f59e6b; --need-soft:rgba(245,158,107,.12); --code-bg:#0a121c; --code-fg:#d6e3f0; --shadow:0 12px 40px rgba(0,0,0,.5); color-scheme:dark }
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--body);overflow-wrap:break-word}
+.wrap{max-width:1280px;margin:0 auto;padding-block:28px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+h1,h2,h3,h4{font-family:var(--display);margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:clamp(26px,4vw,38px);line-height:1.08}
+h2{font-size:19px} h3{font-size:15px}
+p{margin:0} a{color:var(--water)} .muted{color:var(--muted)}
+.eyebrow{font:600 11px/1.4 var(--body);letter-spacing:.09em;text-transform:uppercase;color:var(--muted);overflow-wrap:anywhere}
+header.top{display:grid;gap:14px;min-width:0}
+.toprow{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.lang{display:flex;gap:6px}
+.lang .chip{padding:7px 11px;font:600 12px/1 var(--body);letter-spacing:.04em}
+.lede,.intro{max-width:72ch;color:var(--muted)}
+.hint{font-size:13px;color:var(--muted)}
+.ruler{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.lv{position:relative;overflow:hidden;isolation:isolate;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);padding:9px 10px 9px 17px;min-height:66px;display:grid;align-content:space-between;gap:2px}
+.lv b{font:700 20px/1 var(--display);font-variant-numeric:tabular-nums}
+.lv span{font-size:12px;line-height:1.25;font-weight:600}
+.lv small{font-size:11px;color:var(--muted);line-height:1.25}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{font:500 13px/1 var(--body);border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 13px;cursor:pointer}
+.chip[aria-pressed="true"],.tab[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1.5px solid var(--line);padding-bottom:10px;scroll-margin-top:12px}
+.tab{font:600 14px/1 var(--display);border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:9px;padding:10px 16px;cursor:pointer}
+button:focus-visible,a:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2.5px solid var(--water);outline-offset:2px}
+.view{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0}
+.view:focus-visible{outline-offset:6px}
+.waiting{justify-self:start;width:fit-content;max-width:100%;font:600 14px/1.3 var(--display);color:var(--open);background:var(--open-soft);border:1.5px solid var(--open);border-radius:10px;padding:9px 14px;text-decoration:none}
+.waiting.done{color:var(--merged);background:var(--merged-soft);border-color:var(--merged)}
+/* the water tank */
+.tank,.lv{--f:0}
+.tank{position:relative;overflow:hidden;isolation:isolate;width:100%;text-align:left;font:inherit;color:var(--ink);border:1.5px solid var(--line);border-radius:10px;background:var(--surface);padding:9px 10px 9px 17px;min-height:70px;display:grid;gap:6px;align-content:space-between;cursor:pointer;transition:opacity .2s,border-color .2s}
+.tank::before,.lv::before{content:"";position:absolute;inset:auto 0 0 0;height:calc(var(--f)*100%);background:var(--water-soft);z-index:-1;transition:height .5s ease}
+.tank::after,.lv::after{content:"";position:absolute;left:0;bottom:0;width:7px;height:calc(var(--f)*100%);background:var(--water);z-index:-1;transition:height .5s ease}
+.tank[data-n="2"]::before,.lv[data-n="2"]::before{background:repeating-linear-gradient(135deg,var(--water-soft) 0 6px,transparent 6px 13px)}
+.tank[data-n="2"]::after,.lv[data-n="2"]::after{background:repeating-linear-gradient(0deg,var(--water) 0 5px,transparent 5px 9px)}
+.tank .nm,.tank .meta,.tank .st-txt,.lv b,.lv span,.lv small{text-shadow:0 0 4px var(--surface),0 0 2px var(--surface)}
+.tank:hover{border-color:var(--water)}
+.tank.ghost{cursor:default}
+.tank .nm{font:600 13.5px/1.25 var(--display)}
+.tank .meta{display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:11.5px;color:var(--muted)}
+.tank .tl{font:500 11px/1.3 var(--mono);color:var(--muted);overflow-wrap:anywhere;text-shadow:0 0 4px var(--surface),0 0 2px var(--surface)}
+.tank .cm{font:500 10.5px/1 var(--mono);border:1px solid var(--line);border-radius:5px;padding:3px 5px;color:var(--muted)}
+.tank .st-txt{display:block;font-size:13px;color:var(--muted);line-height:1.4}
+.pr{font:600 11px/1 var(--mono);border-radius:5px;padding:3px 6px;white-space:nowrap;border:1px solid transparent}
+.pr.open{background:var(--open-soft);color:var(--open)}
+.pr.merged{background:var(--merged-soft);color:var(--merged)}
+.pr.closed,.pr.muted{background:transparent;color:var(--muted);border:1px dashed currentColor}
+.dim{opacity:.22}
+.nxb,.lkb,.qb{font:600 10.5px/1 var(--mono);border-radius:5px;padding:3px 5px;white-space:nowrap}
+.nxb{background:var(--water-soft);color:var(--ink)} .lkb{background:var(--need-soft);color:var(--need)} .qb{background:var(--open-soft);color:var(--open)}
+.tank.leak{border-style:dashed;border-color:var(--need)}
+/* the service blueprint */
+.scroll{overflow-x:auto;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);min-width:0}
+.bp{display:grid;grid-template-columns:150px repeat(var(--n),minmax(236px,1fr));min-width:calc(150px + var(--n) * 236px)}
+.bp .lab{position:sticky;left:0;z-index:2;background:var(--surface);border-right:1.5px solid var(--line);padding:10px;display:grid;gap:2px;align-content:start}
+.bp .lab b{font:600 12.5px/1.2 var(--display)} .bp .lab small{font-size:11px;color:var(--muted);line-height:1.25}
+.bp .cell{padding:8px;display:grid;gap:8px;align-content:start;border-right:1px dashed var(--line);min-width:0}
+.bp .head{font:600 13px/1.2 var(--display);padding:12px 8px 10px;border-bottom:1.5px solid var(--ink);border-right:1px dashed var(--line)}
+.bp .head b{font:500 11px var(--mono);color:var(--muted);display:block;margin-bottom:3px}
+.bp .txt{font-size:12.5px;color:var(--muted);line-height:1.4}
+.bp .note{font-size:12px;line-height:1.4;color:var(--muted);border:1px dashed var(--line);border-radius:8px;padding:8px 9px}
+.bp .sep{grid-column:1/-1;height:0;border-top:2px dashed var(--line);margin:9px 0}
+.bp .sep.strong{border-top:2.5px solid var(--ink)}
+.bp .sep span{position:sticky;left:10px;display:inline-block;transform:translateY(-58%);background:var(--surface);padding:0 8px;font:600 10.5px/1.6 var(--body);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.bp .sep.strong span{color:var(--ink)}
+.empty{font-size:13.5px;color:var(--muted);border:1.5px dashed var(--line);border-radius:10px;padding:12px 14px;max-width:72ch}
+.strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+/* an AI flow */
+.fab{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:start}
+.flow-left{display:grid;gap:14px;min-width:0}
+.flow{display:grid}
+.step{display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px;align-items:stretch}
+.step .kind{font:600 10.5px/1.2 var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:right;padding-top:13px}
+.step .kind.k-ai{color:var(--water)} .step .kind.k-person,.step .kind.k-judge{color:var(--need)}
+.step .tank{min-height:0}
+.gcol .tank .tl,.step .tank .tl{display:none}
+.arrow{min-height:18px;margin-left:102px;border-left:2px solid var(--line);padding:3px 0 3px 10px;font-size:11.5px;color:var(--need);line-height:1.3}
+.side{display:grid;gap:22px;min-width:0}
+.block{display:grid;gap:10px;min-width:0}
+.block.need{border-left:3px solid var(--need);padding-left:12px}
+.block>p{font-size:13.5px;color:var(--muted);max-width:62ch}
+.banner{border:1.5px dashed var(--need);border-radius:10px;padding:10px 12px;font-size:13.5px;color:var(--need);max-width:80ch}
+ol.how{margin:0;padding-left:20px;display:grid;gap:6px;font-size:13.5px;color:var(--muted);max-width:62ch}
+.tscroll{overflow-x:auto;min-width:0}
+table{border-collapse:collapse;font-size:12.5px;min-width:440px}
+th,td{text-align:left;padding:6px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 10.5px/1.2 var(--body);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+table.src{min-width:560px;width:100%}
+table.src td:nth-child(2){overflow-wrap:anywhere;min-width:200px}
+table.src td:nth-child(3){white-space:nowrap}
+/* next steps */
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px;color:var(--muted)}
+.legend b{font:700 14px/1 var(--display);color:var(--ink)}
+.nx-list{list-style:none;margin:0;padding:0;display:grid;gap:10px;max-width:980px}
+.nx{width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-left:6px solid var(--water);border-radius:12px;padding:12px 14px;display:grid;gap:4px;cursor:pointer}
+.nx:hover{border-color:var(--water)}
+.nx.k-raise{border-left-color:var(--merged)} .nx.k-fix{border-left-color:var(--need)} .nx.k-decide{border-left-color:var(--open)}
+.nx b{font:600 16px/1.25 var(--display)}
+.nx-n{font:600 12px/1 var(--mono);color:var(--muted)} .nx-meta{font-size:12.5px;color:var(--muted)} .nx-why{font-size:14px} .nx-it{font:500 11.5px/1.4 var(--mono);color:var(--muted)}
+/* the graph */
+.graph{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:164px;gap:34px;padding:16px;min-width:max-content;align-items:start}
+.graph svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.graph path{fill:none;stroke:var(--line);stroke-width:1.6;transition:opacity .2s}
+.graph path.on{stroke:var(--water);stroke-width:2.4}
+.gcol{display:grid;gap:10px;position:relative;z-index:1;align-content:start}
+.gcol h3{font-size:12px;color:var(--muted);min-height:32px}
+.gcol .tank{min-height:52px;padding:8px 9px 8px 16px}
+.gcol .tank .nm{font-size:12.5px}
+/* the sheet of one piece */
+dialog{border:0;padding:0;margin:0 0 0 auto;height:100%;max-height:100%;width:min(600px,100%);max-width:100%;background:var(--surface);color:var(--ink);box-shadow:var(--shadow);overflow-y:auto;overscroll-behavior:contain}
+dialog::backdrop{background:rgba(8,16,26,.45)}
+.sheet{min-height:100%;display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:16px;padding:22px;padding-top:calc(22px + env(safe-area-inset-top,0px));padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
+.sheet .x{justify-self:end;border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;padding:7px 12px;font:600 13px var(--body);cursor:pointer}
+.sheet dl{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin:0} .sheet dl>div{min-width:0}
+.sheet dt{font:600 11px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:6px} .sheet dd{margin:0;min-width:0;font-size:14px;line-height:1.55}
+.sheet ul{margin:0;padding-left:18px;display:grid;gap:6px} .sheet li{overflow-wrap:anywhere}
+.sheet .tec{list-style:none;padding:0;gap:0;border-top:1px solid var(--line)}
+.sheet .tec li{display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr);gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+.sheet .tec b{font:600 13px/1.35 var(--display)} .sheet .tec span{color:var(--muted);font-size:13px;line-height:1.4}
+.sheet .prop{color:var(--need);font-size:12.5px}
+.sheet blockquote{margin:0 0 10px;border-left:3px solid var(--water);padding:2px 0 2px 12px}
+.sheet blockquote p{font-style:italic}
+.sheet blockquote .by{font-size:12.5px;color:var(--muted);margin-top:4px;font-style:normal;overflow-wrap:anywhere}
+.gauge{display:grid;gap:7px;font:600 14px var(--display);--f:0}
+.gauge i{display:block;position:relative;overflow:hidden;height:12px;border-radius:6px;background:var(--line)}
+.gauge i::before{content:"";position:absolute;inset:0 auto 0 0;width:calc(var(--f)*100%);background:var(--water)}
+pre{margin:0;background:var(--code-bg);color:var(--code-fg);font:12px/1.55 var(--mono);font-variant-ligatures:none;padding:12px;border-radius:9px;overflow-x:auto;white-space:pre;max-width:100%}
+.lnk{font:inherit;color:var(--water);background:none;border:0;padding:0;margin:0;text-decoration:underline;text-underline-offset:2px;cursor:pointer;text-align:left}
+.dzbox,.lkbox,.nxbox{display:grid;gap:6px;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13.5px;min-width:0}
+.lkbox{border-style:dashed;border-color:var(--need)} .nxbox{border-color:var(--water)}
+.dzo{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;padding:6px 8px;border:1px solid var(--line);border-radius:8px}
+.dzo.rec{border-color:var(--water);background:var(--water-soft)}
+.dzo small{display:block;color:var(--muted);font-size:12.5px;line-height:1.35}
+.tip{position:fixed;z-index:50;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12px;line-height:1.4;padding:7px 9px;border-radius:7px;max-width:260px;white-space:pre-line}
+.foot{font-size:13px;color:var(--muted);display:grid;gap:6px;max-width:80ch;border-top:1.5px solid var(--line);padding-top:16px;min-width:0}
+.foot a{overflow-wrap:anywhere}
+/* the Decisions tab */
+.dc-top{display:grid;gap:10px}
+.dc-sim{border-left:4px solid var(--open);background:var(--open-soft);padding:10px 14px;border-radius:0 10px 10px 0;max-width:80ch}
+.dc-count{font:600 14px/1.3 var(--display)}
+.small{font-size:12.5px}
+.dc-cont{display:grid;gap:26px}
+.dc-group{display:grid;gap:12px;min-width:0}
+.dc{border:1.5px solid var(--line);border-left:6px solid var(--line);border-radius:12px;background:var(--surface);padding:14px 16px;display:grid;gap:8px;max-width:980px;min-width:0}
+.dc-decision{border-left-color:var(--open)} .dc-approve{border-left-color:var(--water)} .dc-task{border-left-color:var(--need)} .dc-accept{border-left-color:var(--merged)}
+.dc h3{font-size:17px;line-height:1.25}
+.dc h4{margin:4px 0 0;font:700 11.5px/1.2 var(--display);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.dc-rec{background:var(--water-soft);padding:8px 12px;border-radius:8px}
+.dc-note,.dc-out{width:100%;max-width:980px;font:14px/1.45 var(--body);color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:8px;padding:10px;resize:vertical}
+.dc-out{font:13px/1.45 var(--mono);background:var(--bg)}
+.dc-ctrl{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.dc-btn{font:600 14px/1.2 var(--display);border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:9px;padding:11px 16px;cursor:pointer;min-height:44px}
+.dc-btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dc-ok[aria-pressed="true"]{background:var(--merged);border-color:var(--merged);color:var(--surface)}
+.dc-att[aria-pressed="true"]{background:var(--open);border-color:var(--open);color:var(--surface)}
+.dc-bad[aria-pressed="true"]{background:var(--need);border-color:var(--need);color:var(--surface)}
+.dc-mute[aria-pressed="true"]{background:var(--muted);border-color:var(--muted);color:var(--surface)}
+.dc label{font:600 12px/1.2 var(--body);color:var(--muted)}
+@media (max-width:860px){
+  .fab{grid-template-columns:1fr}
+  .ruler{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bp{grid-template-columns:104px repeat(var(--n),minmax(172px,1fr));min-width:calc(104px + var(--n) * 172px)}
+  .bp .lab{padding:8px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<script type="application/json" id="data">
+{
+ "schema": 1,
+ "project": {
+  "name": "Crumb & Co. catering orders",
+  "short": "Catering",
+  "customer": "the office manager",
+  "team": "the Crumb & Co. team",
+  "repo": "",
+  "branch": "main",
+  "lang": "en"
+ },
+ "updated": "2026-12-04",
+ "reviewed": "2026-12-04",
+ "published": {
+  "url": "",
+  "d": ""
+ },
+ "sources": [
+  {
+   "kind": "folder",
+   "ref": "catering",
+   "read": "2026-12-04",
+   "note": "PRD draft 3 (Ana, 2026-11-18), ops notes (Bruno, 2026-11-10), 4 wireframe files that are 8x6-pixel images with nothing readable. Copies of the PRD and notes sit in sources/ so the quotes can be checked."
+  },
+  {
+   "kind": "tracker",
+   "ref": "catering/clickup-export.csv (ClickUp export, list Catering v1)",
+   "read": "2026-12-04",
+   "note": "9 tickets. 'blocked' (2 tickets) read as to do: both wait on an owner decision and nothing says work started."
+  }
+ ],
+ "prs": [],
+ "tickets": [
+  {
+   "key": "86b1aa1",
+   "title": "Catering menu page",
+   "status": "review",
+   "stage": "review",
+   "url": "https://app.clickup.com/t/86b1aa1",
+   "tool": "clickup",
+   "updated": "2026-12-02"
+  },
+  {
+   "key": "86b1aa2",
+   "title": "Inquiry form (date - address - people - dietary needs)",
+   "status": "complete",
+   "stage": "done",
+   "url": "https://app.clickup.com/t/86b1aa2",
+   "tool": "clickup",
+   "updated": "2026-11-29"
+  },
+  {
+   "key": "86b1aa3",
+   "title": "Quote page with one-click confirm",
+   "status": "in progress",
+   "stage": "doing",
+   "url": "https://app.clickup.com/t/86b1aa3",
+   "tool": "clickup",
+   "updated": "2026-12-03"
+  },
+  {
+   "key": "86b1aa4",
+   "title": "Kitchen calendar check before quoting",
+   "status": "to do",
+   "stage": "todo",
+   "url": "https://app.clickup.com/t/86b1aa4",
+   "tool": "clickup",
+   "updated": "2026-11-19"
+  },
+  {
+   "key": "86b1aa5",
+   "title": "Corporate account on first confirmation",
+   "status": "to do",
+   "stage": "todo",
+   "url": "https://app.clickup.com/t/86b1aa5",
+   "tool": "clickup",
+   "updated": "2026-11-19"
+  },
+  {
+   "key": "86b1aa6",
+   "title": "Courier booking and tracking link",
+   "status": "blocked",
+   "stage": "todo",
+   "url": "https://app.clickup.com/t/86b1aa6",
+   "tool": "clickup",
+   "updated": "2026-11-27"
+  },
+  {
+   "key": "86b1aa7",
+   "title": "Invoice e-mail after delivery (net 30)",
+   "status": "to do",
+   "stage": "todo",
+   "url": "https://app.clickup.com/t/86b1aa7",
+   "tool": "clickup",
+   "updated": "2026-11-20"
+  },
+  {
+   "key": "86b1aa8",
+   "title": "Order this again from the account page",
+   "status": "to do",
+   "stage": "todo",
+   "url": "https://app.clickup.com/t/86b1aa8",
+   "tool": "clickup",
+   "updated": "2026-11-20"
+  },
+  {
+   "key": "86b1aa9",
+   "title": "Choose invoicing tool (Stripe Invoicing or QuickBooks)",
+   "status": "blocked",
+   "stage": "todo",
+   "url": "https://app.clickup.com/t/86b1aa9",
+   "tool": "clickup",
+   "updated": "2026-11-30"
+  }
+ ],
+ "columns": [
+  {
+   "k": "find",
+   "name": "Find the menu",
+   "action": "Finds the catering menu from the website footer or from a flyer left at the office.",
+   "evidence": "Catering menu page (ClickUp: in review); a printed flyer. Wireframe 01 is an unreadable placeholder."
+  },
+  {
+   "k": "inquire",
+   "name": "Send an inquiry",
+   "action": "Fills in date, time, address, number of people and dietary needs, and sends it.",
+   "evidence": "Inquiry form (ClickUp: complete). Today: a phone call and the paper pad by the register."
+  },
+  {
+   "k": "quote",
+   "name": "Get a quote",
+   "action": "Opens the quote from a link within 4 working hours of the inquiry.",
+   "evidence": "A message with a link; the quote page (ClickUp: in progress)."
+  },
+  {
+   "k": "confirm",
+   "name": "Confirm the order",
+   "action": "Confirms with one click on the quote page; the first time, the company gets an account.",
+   "evidence": "Confirm button on the quote page (same ticket as the quote page)."
+  },
+  {
+   "k": "deliver",
+   "name": "Receive the trays",
+   "action": "Follows the courier's tracking link on the day and receives the trays at the office.",
+   "evidence": "Courier tracking link; the trays. ClickUp: blocked, no courier contract yet."
+  },
+  {
+   "k": "pay",
+   "name": "Pay the invoice",
+   "action": "Receives the invoice by e-mail after delivery and pays within 30 days.",
+   "evidence": "Invoice e-mail (ClickUp: to do; the invoicing tool is not chosen)."
+  },
+  {
+   "k": "reorder",
+   "name": "Order again",
+   "action": "From the account page, orders the same again with a new date.",
+   "evidence": "Account page with 'order this again' (ClickUp: to do). No wireframe."
+  }
+ ],
+ "pieces": [
+  {
+   "prs": [],
+   "files": [],
+   "deps": [
+    "price-list"
+   ],
+   "tickets": [
+    "86b1aa1"
+   ],
+   "id": "menu-page",
+   "col": "find",
+   "lane": "front",
+   "name": "Catering menu page",
+   "level": 2,
+   "what": "Shows office managers which trays the shop makes for meetings and leads them to the inquiry form.",
+   "how": "Per PRD step 1 the office manager reaches this page from a link in the website footer or from a flyer left at the office, and goes on from it to the inquiry form (step 2). Wireframe 01 should show it, but the file is an 8x6-pixel image with nothing readable. ClickUp 86b1aa1 (Leo) is in review (last updated 2026-12-02) and due 2026-12-05. Whether it shows prices, pieces per tray or dietary labels was not seen.",
+   "tech": [
+    [
+     "Shop website (stack not seen)",
+     "where this lives; Leo's repo is private, so the framework is unknown"
+    ]
+   ],
+   "why": [
+    "A page an office can read without calling: the orders lost this autumn were phone calls nobody wrote down during the morning rush.",
+    "Weak point: only Leo has seen it; 'review' is a status he set, not a page anyone else opened."
+   ],
+   "who": "Ana's PRD draft 3 (2026-11-18); built by Leo under ClickUp 86b1aa1.",
+   "said": [
+    {
+     "q": "From the website footer or a flyer we leave at offices.",
+     "who": "Ana, owner (PRD draft 3, 2026-11-18)",
+     "src": "sources/PRD-catering-orders.md"
+    }
+   ],
+   "missing": "Finish the review and publish it. No ticket covers the footer link, or the address the flyer prints.",
+   "unverified": "Code not read (Leo keeps the repo private) and the page not opened: this level is Leo's ClickUp status, not something anyone else saw. Wireframe 01 holds no readable content."
+  },
+  {
+   "prs": [],
+   "files": [],
+   "deps": [
+    "menu-page"
+   ],
+   "id": "flyers",
+   "col": "find",
+   "lane": "back",
+   "name": "Flyers left at nearby offices",
+   "level": 1,
+   "plan": "PRD draft 3 by Ana, 2026-11-18 (catering/PRD-catering-orders.md), step 1; read as the approved plan because the ClickUp list Catering v1 was built from it and work has started.",
+   "what": "The team leaves a printed flyer at offices near the shop so office managers learn that catering exists.",
+   "how": "PRD step 1 names the flyer as one of the two ways in, next to the website footer. Today, per the ops notes, offices simply call the shop. Nothing in the folder says who prints and drops the flyers, whether one exists yet, or whether it prints the menu page's address or a QR code, which is what would send the reader to the form instead of the phone.",
+   "tech": [
+    [
+     "Printed flyer",
+     "the paper way into the menu page"
+    ]
+   ],
+   "why": [
+    "Offices around the shop are the customers the PRD names; a flyer reaches them without paying for ads.",
+    "Weak point: a flyer that prints the shop's phone number keeps orders coming by phone, where they get lost."
+   ],
+   "who": "Ana's PRD draft 3 (2026-11-18). No ClickUp ticket.",
+   "missing": "An owner and a ticket for the flyer, and the address or QR code it carries.",
+   "unverified": "Whether a catering flyer exists today was not seen."
+  },
+  {
+   "prs": [],
+   "files": [],
+   "deps": [],
+   "id": "price-list",
+   "col": "find",
+   "lane": "data",
+   "name": "Trays and prices written down in one place",
+   "level": 0,
+   "proposal": true,
+   "what": "One written list of trays, what is in each, pieces per tray and price, read by the menu page and by Bruno when he quotes.",
+   "how": "Proposed. Today Bruno prices each order from memory: trays are 18 pieces and he rounds up (ops notes, 2026-11-10). The menu page (step 1) and the quote (step 3) need the same numbers, so they would be written once: tray name, contents, 18 pieces, price, and which dietary needs it serves. Where the list would live depends on Leo's code, which was not seen.",
+   "tech": [
+    [
+     "To be chosen with Leo",
+     "a table or a file in the site; proposal, not chosen"
+    ]
+   ],
+   "why": [
+    "A price that comes from memory changes with who quotes; a written list keeps the 4-hour promise when Bruno is at the counter.",
+    "Weak point: someone has to keep it current when prices change."
+   ],
+   "who": "Proposal of this map (2026-12-04); not in the PRD or ClickUp.",
+   "said": [
+    {
+     "q": "I price it from memory. Trays are 18 pieces; I round up.",
+     "who": "Bruno (ops notes, 2026-11-10)",
+     "src": "sources/ops-today.md"
+    }
+   ],
+   "missing": "Everything: the list, its prices, and who keeps it current.",
+   "unverified": "Leo's menu page may already hold a list of trays; the code was not read."
+  },
+  {
+   "prs": [],
+   "files": [],
+   "deps": [
+    "inquiry-save"
+   ],
+   "tickets": [
+    "86b1aa2"
+   ],
+   "id": "inquiry-form",
+   "col": "inquire",
+   "lane": "front",
+   "name": "Inquiry form",
+   "level": 3,
+   "what": "The office manager sends date, time, address, number of people and dietary needs without calling the shop.",
+   "how": "PRD step 2 asks for date, time, address, number of people and dietary needs; wireframe 02 should show the form but is an 8x6-pixel image with nothing readable. ClickUp 86b1aa2 (Leo) is marked complete (last updated 2026-11-29, its due date); its title lists date, address, people and dietary needs, but not the time of day. Neither the PRD nor the ticket names the company or a contact e-mail, which Bruno needs to send the quote link back (today's spreadsheet keeps company and contact). What happens after Send was not seen.",
+   "tech": [
+    [
+     "Shop website (stack not seen)",
+     "where this lives; Leo's repo is private, so the framework is unknown"
+    ]
+   ],
+   "why": [
+    "It replaces the phone call that gets lost at the counter, the first reason the PRD gives.",
+    "Weak point: a form is only as good as where its answers go, and that part was not seen (see 'A sent inquiry is kept')."
+   ],
+   "who": "Ana's PRD draft 3 (2026-11-18); built by Leo under ClickUp 86b1aa2, marked complete (last updated 2026-11-29).",
+   "said": [
+    {
+     "q": "Date, time, address, number of people, dietary needs.",
+     "who": "Ana, owner (PRD draft 3, 2026-11-18)",
+     "src": "sources/PRD-catering-orders.md"
+    }
+   ],
+   "missing": "Customers can reach it only once the menu page is published (still in review). To confirm with Leo: the time field, the company name and the contact e-mail.",
+   "unverified": "Code not read (Leo keeps the repo private) and the page not opened: this level is Leo's ClickUp status, not something anyone else saw. Not checked: the time field, the company and contact fields, what the person sees after Send, and where the answers go."
+  },
+  {
+   "prs": [],
+   "files": [],
+   "deps": [
+    "orders-store"
+   ],
+   "id": "inquiry-save",
+   "col": "inquire",
+   "lane": "api",
+   "name": "A sent inquiry is kept and never lost",
+   "level": 0,
+   "proposal": true,
+   "what": "Every inquiry sent from the form is stored before the person sees 'thank you', so none disappears the way phone calls did.",
+   "how": "Proposed, or perhaps already in Leo's code: the form's Send goes to a route on the server that saves the inquiry (company, contact, date, time, address, people, dietary needs) in the orders store, then tells Bruno. Nothing in the PRD or in ClickUp says where a sent inquiry goes; ticket 86b1aa2 may include it, but its title names only the form fields.",
+   "tech": [
+    [
+     "To be confirmed with Leo",
+     "a server route that saves the form; not seen"
+    ]
+   ],
+   "why": [
+    "The PRD's first measure of success is that no catering order is lost; a form whose answers go nowhere repeats the problem online.",
+    "Weak point: until someone looks at Leo's code, a 'complete' form may be sending its answers to an inbox nobody watches."
+   ],
+   "who": "Proposal of this map (2026-12-04).",
+   "said": [
+    {
+     "q": "no catering order lost",
+     "who": "Ana, owner (PRD draft 3, 2026-11-18)",
+     "src": "sources/PRD-catering-orders.md"
+    }
+   ],
+   "missing": "Confirm with Leo where the form sends its answers; if nowhere durable, build it.",
+   "unverified": "May already exist inside ClickUp 86b1aa2; the code was not read, so it stays at 0 until someone sees it."
+  },
+  {
+   "prs": [],
+   "files": [],
+   "deps": [],
+   "id": "orders-store",
+   "col": "inquire",
+   "lane": "data",
+   "name": "Every inquiry and order kept in one place",
+   "level": 0,
+   "proposal": true,
+   "what": "One record per company order, from inquiry to quote, confirmation, delivery and invoice, in place of the pad and the 'Catering 2026' spreadsheet.",
+   "how": "Today: whoever answers the phone writes the order on the paper pad by the register, and at night Bruno copies the pad into the 'Catering 2026' spreadsheet (company, contact, date, items, price). Proposed: the form writes the inquiry once, and the same record gains its quote, its confirmation, its delivery and its invoice. Where Leo's code keeps data was not seen.",
+   "tech": [
+    [
+     "To be confirmed with Leo",
+     "the site's database; not seen"
+    ]
+   ],
+   "why": [
+    "One record from start to end lets anyone answer 'where is this order?' without asking Bruno.",
+    "Weak point: company contacts are customer data; if Leo's code keeps them in a new service, where that data lives is Ana's call."
+   ],
+   "who": "Proposal of this map (2026-12-04).",
+   "said": [
+    {
+     "q": "At night I copy the pad into the \"Catering 2026\" spreadsheet: company, contact, date, items, price.",
+     "who": "Bruno (ops notes, 2026-11-10)",
+     "src": "sources/ops-today.md"
+    }
+   ],
+   "missing": "Confirm with Leo. Decide whether the 2026 spreadsheet is imported or kept as an archive.",
+   "unverified": "Leo's code may already store inquiries; it was not read."
+  },
+  {
+   "prs": [],
+   "files": [],
+   "deps": [
+    "inquiry-save"
+   ],
+   "id": "inquiry-alert",
+   "col": "inquire",
+   "lane": "back",
+   "name": "Bruno is told of every new inquiry",
+   "level": 0,
+   "proposal": true,
+   "what": "Bruno learns of a new inquiry soon enough to quote within 4 working hours, even on a busy morning at the counter.",
+   "how": "Today the phone rings at the counter and the order lives or dies on the paper pad; at least three were lost this autumn. Proposed: when the form saves an inquiry, Bruno gets a notice (an e-mail or a message on his phone) and sees a list of the inquiries still waiting for a quote, oldest first, with the hours left on the 4-hour promise.",
+   "tech": [
+    [
+     "To be chosen",
+     "a notice plus a list of waiting inquiries; proposal"
+    ]
+   ],
+   "why": [
+    "The 4-hour promise starts when the inquiry arrives, not when Bruno happens to look.",
+    "Weak point: a notice alone is easy to miss in a rush; the waiting list is the safety net."
+   ],
+   "who": "Proposal of this map (2026-12-04); the PRD implies it in step 3 but names no way.",
+   "said": [
+    {
+     "q": "Lost orders: at least three this autumn, all calls nobody wrote down during the morning rush.",
+     "who": "Bruno (ops notes, 2026-11-10)",
+     "src": "sources/ops-today.md"
+    },
+    {
+     "q": "We lose orders when Bruno is busy at the counter, and invoices go out late.",
+     "who": "Ana, owner (PRD draft 3, 2026-11-18)",
+     "src": "sources/PRD-catering-orders.md"
+    }
+   ],
+   "missing": "Everything; first confirm what Leo's form does after Send.",
+   "unverified": "Not known whether Leo's form already notifies anyone."
+  },
+  {
+   "prs": [],
+   "files": [],
+   "deps": [
+    "quote-page",
+    "quote-api"
+   ],
+   "id": "quote-link",
+   "col": "quote",
+   "lane": "front",
+   "name": "Quote link sent to the office manager",
+   "level": 1,
+   "plan": "PRD draft 3 by Ana, 2026-11-18 (catering/PRD-catering-orders.md), step 3; read as the approved plan because the ClickUp list Catering v1 was built from it and work has started.",
+   "what": "The office manager receives a message with a link to the quote within 4 working hours of the inquiry.",
+   "how": "PRD step 3: Bruno sends the quote and the office manager opens it from a link. The PRD does not say how the link travels; an e-mail to the contact from the inquiry is the likely way, and it needs that e-mail address on the form (see the inquiry form). The quote page is ClickUp 86b1aa3; no ticket covers sending the link.",
+   "tech": [
+    [
+     "E-mail (assumed)",
+     "carries the link; the sending service is not named"
+    ]
+   ],
+   "why": [
+    "A link keeps the quote and the confirm button on one page, so the office manager answers with one click instead of a reply e-mail.",
+    "Weak point: no ticket covers sending it, and the 4-hour promise is measured here."
+   ],
+   "who": "Ana's PRD draft 3 (2026-11-18).",
+   "missing": "A ticket for sending the link, and the e-mail field on the inquiry form.",
+   "unverified": "Whether the quote page work (86b1aa3) already sends the link was not seen."
+  },
+  {
+   "prs": [],
+   "files": [],
+   "deps": [
+    "quote-api",
+    "quote-pricing"
+   ],
+   "tickets": [
+    "86b1aa3"
+   ],
+   "id": "quote-page",
+   "col": "quote",
+   "lane": "front",
+   "name": "Quote page",
+   "level": 2,
+   "what": "The office manager opens the quote from the link and sees what they will get, for how many people, when, and the price.",
+   "how": "PRD step 3 and wireframe 03 (an 8x6-pixel image, nothing readable). ClickUp 86b1aa3 (Leo, 'Quote page with one-click confirm') is in progress, updated 2026-12-03 and due 2026-12-10; the same ticket carries the confirm of step 4. What the page shows (items, dietary notes, price, delivery fee, net-30 terms) was not seen.",
+   "tech": [
+    [
+     "Shop website (stack not seen)",
+     "where this lives; Leo's repo is private, so the framework is unknown"
+    ]
+   ],
+   "why": [
+    "One page to read and accept replaces the back-and-forth of phone quotes.",
+    "Weak point: the quote rules (minimum order, rounding to trays) are still open, so the price on this page has no written rule behind it."
+   ],
+   "who": "Ana's PRD draft 3; Leo under ClickUp 86b1aa3.",
+   "missing": "Finish 86b1aa3. It needs the quote rules decided and a way for Bruno to write a quote, which no ticket names.",
+   "unverified": "Code not read (Leo keeps the repo private) and the page not opened: this level is Leo's ClickUp status, not something anyone else saw."
+  },
+  {
+   "prs": [],
+   "files": [],
+   "deps": [
+    "orders-store",
+    "price-list"
+   ],
+   "id": "quote-api",
+   "col": "quote",
+   "lane": "api",
+   "name": "Bruno writes a quote and gets its private link",
+   "level": 0,
+   "proposal": true,
+   "what": "From an inquiry, Bruno enters the trays and the price, and the site makes a private link to the quote page.",
+   "how": "Proposed, perhaps already part of ClickUp 86b1aa3: Bruno opens the inquiry, enters the trays and the price, and the server saves the quote on the order and makes a link that only whoever has it can open. No ticket names the screen where Bruno writes a quote, and the quote page has nothing to show without it.",
+   "tech": [
+    [
+     "To be confirmed with Leo",
+     "a server route and a small staff screen; not seen"
+    ]
+   ],
+   "why": [
+    "The quote page cannot show anything until someone can put a quote into the system.",
+    "Weak point: a private link can be forwarded, so whoever has it sees the price; acceptable for a quote, worth knowing."
+   ],
+   "who": "Proposal of this map (2026-12-04).",
+   "missing": "Confirm with Leo; if absent, it is the missing half of 86b1aa3.",
+   "unverified": "The code was not read."
+  },
+  {
+   "prs": [],
+   "files": [],
+   "deps": [],
+   "tickets": [
+    "86b1aa4"
+   ],
+   "id": "kitchen-calendar",
+   "col": "quote",
+   "lane": "back",
+   "name": "Kitchen calendar checked before quoting",
+   "level": 1,
+   "plan": "ClickUp 86b1aa4 (to do, list Catering v1, Bruno, due 2026-12-12) and PRD draft 3 step 3.",
+   "what": "Before quoting, Bruno checks that the kitchen can make the order on that date.",
+   "how": "PRD step 3: Bruno checks the kitchen calendar, then sends the quote. ClickUp 86b1aa4 is assigned to Bruno, to do, due 2026-12-12. The ops notes of 2026-11-10 mention no kitchen calendar: today the only records are the paper pad and the 'Catering 2026' spreadsheet. Not said: whether the calendar is a paper board, a shared calendar or a screen in Leo's site, and what makes a day full.",
+   "tech": [
+    [
+     "Not chosen",
+     "a calendar of what the kitchen can make each day; the ticket does not say which"
+    ]
+   ],
+   "why": [
+    "A quote for a day the kitchen cannot make turns into a broken promise once the office manager confirms.",
+    "Weak point: the PRD and the ops notes disagree on whether this calendar exists today."
+   ],
+   "who": "Ana's PRD draft 3; ClickUp 86b1aa4 assigned to Bruno.",
+   "said": [
+    {
+     "q": "Bruno checks the kitchen calendar and sends a quote within 4 working hours.",
+     "who": "Ana, owner (PRD draft 3, 2026-11-18)",
+     "src": "sources/PRD-catering-orders.md"
+    }
+   ],
+   "missing": "Say what the calendar is and how a full day is measured.",
+   "unverified": "Whether a kitchen calendar exists today was not seen; the ops notes do not mention one."
+  },
+  {
+   "prs": [],
+   "files": [],
+   "deps": [
+    "price-list"
+   ],
+   "id": "quote-pricing",
+   "col": "quote",
+   "lane": "back",
+   "name": "Quote rules: minimum order and rounding to trays",
+   "level": 0,
+   "what": "The rule that turns a number of people into trays and a price, the same whoever quotes.",
+   "how": "Today Bruno prices from memory; trays are 18 pieces and he rounds up. The PRD says offices order 20 to 200 pieces and leaves the minimum open. With trays of 18, a 20-piece minimum rounded up becomes 2 trays, 36 pieces: the rule decides whether the quote says so.",
+   "tech": [],
+   "why": [
+    "Open until Ana decides; the options say what each one costs the office manager and Bruno."
+   ],
+   "who": "Open: Ana decides; Bruno proposes 20 pieces (PRD open questions).",
+   "said": [
+    {
+     "q": "Quote rules: is there a minimum order? Bruno says 20 pieces.",
+     "who": "Ana, owner (PRD draft 3, 2026-11-18)",
+     "src": "sources/PRD-catering-orders.md"
+    },
+    {
+     "q": "I price it from memory. Trays are 18 pieces; I round up.",
+     "who": "Bruno (ops notes, 2026-11-10)",
+     "src": "sources/ops-today.md"
+    }
+   ],
+   "missing": "The decision.",
+   "decision": {
+    "question": "What is the minimum catering order, and how is it rounded to trays of 18?",
+    "options": [
+     {
+      "k": "A",
+      "name": "Minimum 20 pieces, rounded up to whole trays, shown on the quote",
+      "gain": "keeps what Bruno does today; the quote shows why 20 pieces became 36",
+      "cost": "an office asking for 20 pays for 36, and some may balk"
+     },
+     {
+      "k": "B",
+      "name": "Sell by the tray: minimum 2 trays (36 pieces)",
+      "gain": "what the office orders is what it pays; the form can ask for trays",
+      "cost": "menu and form speak in trays while offices think in people"
+     },
+     {
+      "k": "C",
+      "name": "No written rule; Bruno prices each one by hand",
+      "gain": "nothing to write or build",
+      "cost": "every quote waits on Bruno, and the 4-hour promise rests on his mornings"
+     }
+    ],
+    "recommended": "A",
+    "who": "owner",
+    "state": "open",
+    "undo": "Easy to change before launch; after launch a new rule applies only to new quotes."
+   }
+  },
+  {
+   "prs": [],
+   "files": [],
+   "deps": [
+    "confirm-api"
+   ],
+   "tickets": [
+    "86b1aa3"
+   ],
+   "id": "confirm-button",
+   "col": "confirm",
+   "lane": "front",
+   "name": "One-click confirm on the quote",
+   "level": 2,
+   "what": "The office manager confirms the order with one click on the quote page.",
+   "how": "PRD step 4: one click on the quote page confirms the order, and the first confirmation creates the company's account. The confirm is part of ClickUp 86b1aa3 (in progress, Leo, due 2026-12-10). What the person sees after the click (a confirmation screen, an e-mail with the order) is not said in the PRD or the tickets.",
+   "tech": [
+    [
+     "Shop website (stack not seen)",
+     "where this lives; Leo's repo is private, so the framework is unknown"
+    ]
+   ],
+   "why": [
+    "One click is the shortest path from quote to order; payment comes later by invoice, so there is no card step.",
+    "Weak point: with no confirmation message, the office manager keeps no written record that the order is on."
+   ],
+   "who": "Ana's PRD draft 3; Leo under ClickUp 86b1aa3.",
+   "missing": "Finish 86b1aa3; decide what confirms the order to the person (a screen, an e-mail).",
+   "unverified": "Code not read (Leo keeps the repo private) and the page not opened: this level is Leo's ClickUp status, not something anyone else saw."
+  },
+  {
+   "prs": [],
+   "files": [],
+   "deps": [
+    "orders-store",
+    "corporate-account"
+   ],
+   "tickets": [
+    "86b1aa3"
+   ],
+   "id": "confirm-api",
+   "col": "confirm",
+   "lane": "api",
+   "name": "A confirmed quote becomes an order",
+   "level": 2,
+   "what": "The click marks the quote accepted and turns it into an order for that date; on the first one it opens the company's account.",
+   "how": "Part of ClickUp 86b1aa3 (in progress): a one-click confirm needs a server rule that records the acceptance. Expected: the order moves from quoted to confirmed, the kitchen sees it, and a company with no account gets one (ClickUp 86b1aa5, to do). What the rule actually does, and whether a second click confirms twice, was not seen.",
+   "tech": [
+    [
+     "Shop website server (stack not seen)",
+     "records the confirmation; the framework is unknown"
+    ]
+   ],
+   "why": [
+    "The order must exist the moment the office manager confirms, not when Bruno copies it at night.",
+    "Weak point: a double click or a forwarded link could confirm twice; worth asking Leo."
+   ],
+   "who": "Leo under ClickUp 86b1aa3.",
+   "missing": "Finish 86b1aa3; the account itself is a separate ticket (86b1aa5).",
+   "unverified": "Code not read. Tied to 86b1aa3 because the ticket's title includes the confirm; this level is Leo's ClickUp status."
+  },
+  {
+   "prs": [],
+   "files": [],
+   "deps": [
+    "orders-store"
+   ],
+   "tickets": [
+    "86b1aa5"
+   ],
+   "id": "corporate-account",
+   "col": "confirm",
+   "lane": "data",
+   "name": "Company account opened on the first confirmation",
+   "level": 1,
+   "plan": "ClickUp 86b1aa5 (to do, list Catering v1, Leo, no due date) and PRD draft 3 step 4.",
+   "what": "The first confirmed order creates an account for the company, so the next order starts from what is already known.",
+   "how": "PRD step 4: a corporate account is created on the first confirmation so the next order is faster. ClickUp 86b1aa5 (Leo) is to do with no due date. Expected to hold the company, its contacts, delivery addresses and past orders, and to be what the reorder (step 7) reads. How the office manager gets back into it is not said anywhere (see 'Sign in to the company account').",
+   "tech": [
+    [
+     "To be confirmed with Leo",
+     "where company accounts are kept; not seen"
+    ]
+   ],
+   "why": [
+    "Offices order again; not retyping the address and contacts is what makes the second order faster.",
+    "Weak point: one company can have several office managers, and the PRD speaks of one."
+   ],
+   "who": "Ana's PRD draft 3; ClickUp 86b1aa5 (Leo).",
+   "said": [
+    {
+     "q": "A corporate account is created on the first confirmation so the next order is faster.",
+     "who": "Ana, owner (PRD draft 3, 2026-11-18)",
+     "src": "sources/PRD-catering-orders.md"
+    }
+   ],
+   "missing": "A due date; how sign-in works; whether several people of one company share the account.",
+   "unverified": "The code was not read."
+  },
+  {
+   "prs": [],
+   "files": [],
+   "deps": [
+    "orders-store"
+   ],
+   "id": "kitchen-list",
+   "col": "confirm",
+   "lane": "back",
+   "name": "Kitchen sees confirmed orders by day",
+   "level": 0,
+   "proposal": true,
+   "what": "Bruno and the kitchen see every confirmed order for each day, so nothing is baked from memory or from a pad.",
+   "how": "Today Bruno copies the paper pad into the 'Catering 2026' spreadsheet at night and works from it. Proposed: confirmed orders show up in one list by delivery day, with trays, dietary needs, address and delivery time; the same list feeds the kitchen calendar (step 3) and the courier booking (step 5). No ticket or PRD line names it.",
+   "tech": [
+    [
+     "To be chosen",
+     "a staff screen or a daily e-mail; proposal"
+    ]
+   ],
+   "why": [
+    "Once orders come from the site nobody copies a pad, so the kitchen needs another place to see them.",
+    "Weak point: without it, Bruno goes back to copying, now from e-mails."
+   ],
+   "who": "Proposal of this map (2026-12-04).",
+   "missing": "Everything.",
+   "unverified": "Leo's code may have a staff view; it was not read."
+  },
+  {
+   "prs": [],
+   "files": [],
+   "deps": [
+    "courier"
+   ],
+   "tickets": [
+    "86b1aa6"
+   ],
+   "id": "tracking-link",
+   "col": "deliver",
+   "lane": "front",
+   "name": "Courier tracking link on delivery day",
+   "level": 1,
+   "plan": "ClickUp 86b1aa6 (blocked, list Catering v1, Leo) and PRD draft 3 step 5.",
+   "what": "On the day, the office manager gets the courier's link to see when the trays will arrive.",
+   "how": "PRD step 5: the office manager gets the courier's tracking link on the day. ClickUp 86b1aa6 (Leo, 'Courier booking and tracking link') is blocked (last updated 2026-11-27), read here as to do: the PRD says there is no contract with either courier company yet. How the link reaches the person (e-mail, text message) is not said.",
+   "tech": [
+    [
+     "Courier tracking page (courier not chosen)",
+     "the link comes from whichever courier is booked"
+    ]
+   ],
+   "why": [
+    "An office waiting for breakfast for 60 people wants to see it coming instead of calling the shop.",
+    "Weak point: with phone bookings, there is a tracking link only if that courier gives one."
+   ],
+   "who": "Ana's PRD draft 3; ClickUp 86b1aa6 (Leo).",
+   "missing": "Waits on the courier decision.",
+   "unverified": "Whether Leo started anything before the block was not seen."
+  },
+  {
+   "prs": [],
+   "files": [],
+   "deps": [
+    "courier",
+    "kitchen-list"
+   ],
+   "tickets": [
+    "86b1aa6"
+   ],
+   "id": "courier-booking",
+   "col": "deliver",
+   "lane": "back",
+   "name": "Courier booked for each delivery",
+   "level": 1,
+   "plan": "PRD draft 3 by Ana, 2026-11-18 (catering/PRD-catering-orders.md), step 5; read as the approved plan because the ClickUp list Catering v1 was built from it and work has started.",
+   "what": "Each confirmed order gets a courier booked for its date, time and address.",
+   "how": "Today, on the day of the order Bruno calls a courier: two companies, whoever answers first. PRD step 5 says the shop delivers with a courier company and keeps its own drivers out of scope. Whether booking stays a phone call or moves into the site is the open courier decision; ClickUp 86b1aa6 puts it on Leo, so the team expects it in the site.",
+   "tech": [
+    [
+     "Phone, today",
+     "Bruno calls whichever courier answers; what replaces it waits on the decision"
+    ]
+   ],
+   "why": [
+    "Booking from the day's list of orders means no delivery waits for someone to remember the courier.",
+    "Weak point: two companies and no contract means no agreed price and no promise they answer on a busy morning."
+   ],
+   "who": "Ana's PRD draft 3; ClickUp 86b1aa6 (Leo).",
+   "said": [
+    {
+     "q": "Day of the order I call a courier. Two companies, whoever answers first.",
+     "who": "Bruno (ops notes, 2026-11-10)",
+     "src": "sources/ops-today.md"
+    }
+   ],
+   "missing": "Waits on the courier decision.",
+   "unverified": "Not seen whether Leo started on it before the block."
+  },
+  {
+   "prs": [],
+   "files": [],
+   "deps": [
+    "kitchen-list"
+   ],
+   "id": "mark-delivered",
+   "col": "deliver",
+   "lane": "back",
+   "name": "Order marked delivered",
+   "level": 0,
+   "proposal": true,
+   "what": "Someone, or the courier's status, marks the order delivered, and that is what starts the invoice.",
+   "how": "Proposed. The PRD sends the invoice after delivery and wants it out the day after, but neither the PRD nor ClickUp says what tells the system a delivery happened. Simplest: Bruno taps 'delivered' on the kitchen list; with a courier under contract, its delivery status could do it instead.",
+   "tech": [
+    [
+     "To be chosen",
+     "a button on the staff list, or the courier's status; proposal"
+    ]
+   ],
+   "why": [
+    "Invoices went out three weeks late because nothing reminded Ana; the delivered mark is that reminder.",
+    "Weak point: a button Bruno forgets has the same problem as Ana's memory."
+   ],
+   "who": "Proposal of this map (2026-12-04).",
+   "missing": "Everything.",
+   "unverified": "Not known whether Leo planned it."
+  },
+  {
+   "prs": [],
+   "files": [],
+   "deps": [],
+   "tickets": [
+    "86b1aa6"
+   ],
+   "id": "courier",
+   "col": "deliver",
+   "lane": "external",
+   "name": "Courier company",
+   "level": 0,
+   "what": "The company that carries the trays to the office and gives the tracking link.",
+   "how": "Today two companies are called by phone, whoever answers first, and the PRD says there is no contract with either. ClickUp 86b1aa6 is blocked, most likely on this, though the export does not say why. The choice decides whether booking and the tracking link can be done by the site or stay with Bruno's phone.",
+   "tech": [],
+   "why": [
+    "Open until Ana decides; option B unblocks the ticket without a contract."
+   ],
+   "who": "Open: Ana.",
+   "said": [
+    {
+     "q": "Courier: we have used two companies by phone. No contract yet with either.",
+     "who": "Ana, owner (PRD draft 3, 2026-11-18)",
+     "src": "sources/PRD-catering-orders.md"
+    }
+   ],
+   "missing": "The decision.",
+   "unverified": "Prices, and whether either company offers tracking links or booking from software, were not checked.",
+   "decision": {
+    "question": "How do we book the courier for catering deliveries?",
+    "options": [
+     {
+      "k": "A",
+      "name": "Contract with one of the two companies, booked from the site",
+      "gain": "the tracking link reaches the office manager on its own; one agreed price",
+      "cost": "a contract and its price (not checked); the booking is tied to that company's system, so switching means rebuilding it"
+     },
+     {
+      "k": "B",
+      "name": "Keep booking by phone; Bruno pastes the tracking link into the order",
+      "gain": "no contract and nothing new to pay; ticket 86b1aa6 shrinks to one field and a message",
+      "cost": "Bruno's time every delivery morning; a link only when the courier gives one"
+     },
+     {
+      "k": "C",
+      "name": "A delivery platform that books several couriers",
+      "gain": "not tied to one company; tracking included",
+      "cost": "a fee on each delivery (not checked) and one more account to run"
+     }
+    ],
+    "recommended": "B",
+    "who": "owner",
+    "state": "open",
+    "undo": "B is easy to undo: moving to A later loses nothing. A is harder to undo once the site talks to that courier's system."
+   }
+  },
+  {
+   "prs": [],
+   "files": [],
+   "deps": [
+    "invoicing-tool",
+    "mark-delivered"
+   ],
+   "tickets": [
+    "86b1aa7"
+   ],
+   "id": "invoice-email",
+   "col": "pay",
+   "lane": "front",
+   "name": "Invoice e-mail after delivery, net 30",
+   "level": 1,
+   "plan": "ClickUp 86b1aa7 (to do, list Catering v1, Ana) and PRD draft 3 step 6.",
+   "what": "After delivery the office manager receives the invoice by e-mail, payable within 30 days.",
+   "how": "PRD step 6 and wireframe 04 (an 8x6-pixel image, nothing readable). ClickUp 86b1aa7 is to do and assigned to Ana, not Leo: Stripe Invoicing and QuickBooks can each send invoice e-mails on their own, so this may become a setting in the chosen tool rather than code. It cannot start before the tool is chosen (ClickUp 86b1aa9, blocked).",
+   "tech": [
+    [
+     "Invoicing tool (not chosen)",
+     "sends the e-mail: Stripe Invoicing or QuickBooks"
+    ]
+   ],
+   "why": [
+    "The office manager pays by invoice, not by card (PRD, 'Who').",
+    "Weak point: until the tool is chosen, invoices keep leaving Ana's laptop when she remembers."
+   ],
+   "who": "Ana's PRD draft 3; ClickUp 86b1aa7 (Ana).",
+   "missing": "The invoicing tool decision, then the e-mail and what triggers it (see 'Order marked delivered').",
+   "unverified": "Wireframe 04 holds no readable content."
+  },
+  {
+   "prs": [],
+   "files": [],
+   "deps": [],
+   "tickets": [
+    "86b1aa9"
+   ],
+   "id": "invoicing-tool",
+   "col": "pay",
+   "lane": "external",
+   "name": "Invoicing tool",
+   "level": 0,
+   "what": "The service that sends each catering invoice and tracks who has paid.",
+   "how": "The PRD leaves it open: Stripe Invoicing, since the shop already has Stripe, or the accountant's QuickBooks; Ana decides and the accountant has an opinion. ClickUp 86b1aa9 ('Choose invoicing tool', Ana) is itself marked blocked, without a reason in the export, and the invoice e-mail (86b1aa7) waits behind it.",
+   "tech": [],
+   "why": [
+    "Open until Ana decides with the accountant."
+   ],
+   "who": "Open: Ana, with the accountant.",
+   "said": [
+    {
+     "q": "Which tool sends the invoices and tracks who paid: Stripe Invoicing (we already have Stripe) or the accountant's QuickBooks?",
+     "who": "Ana, owner (PRD draft 3, 2026-11-18)",
+     "src": "sources/PRD-catering-orders.md"
+    }
+   ],
+   "missing": "The decision.",
+   "unverified": "Prices of both tools and the accountant's opinion were not checked.",
+   "decision": {
+    "question": "Which tool sends catering invoices and tracks who paid?",
+    "options": [
+     {
+      "k": "A",
+      "name": "Stripe Invoicing",
+      "gain": "the shop already has a Stripe account, so nothing new to open; invoices and paid state in one place",
+      "cost": "a fee per paid invoice (price not checked); the accountant works from a Stripe export, not her own books"
+     },
+     {
+      "k": "B",
+      "name": "The accountant's QuickBooks",
+      "gain": "invoices land where the books are kept",
+      "cost": "depends on her QuickBooks plan (price not checked); someone creates each invoice there, or Leo's site connects to it"
+     },
+     {
+      "k": "C",
+      "name": "Keep sending from Ana's laptop, reminded by the delivered mark",
+      "gain": "nothing to buy or connect",
+      "cost": "invoices stay manual; they leave on time only as far as Ana acts on the reminder"
+     }
+    ],
+    "recommended": "A",
+    "who": "owner",
+    "state": "open",
+    "undo": "Can be undone, but invoices already sent and their paid state stay in the first tool; a switch means two places for a while."
+   }
+  },
+  {
+   "prs": [],
+   "files": [],
+   "deps": [
+    "invoicing-tool"
+   ],
+   "id": "paid-tracking",
+   "col": "pay",
+   "lane": "back",
+   "name": "Ana sees who has paid and who is late",
+   "level": 1,
+   "plan": "PRD draft 3 by Ana, 2026-11-18 (catering/PRD-catering-orders.md), step 6; read as the approved plan because the ClickUp list Catering v1 was built from it and work has started.",
+   "what": "Ana sees each invoice's state (sent, paid, past 30 days) without a spreadsheet.",
+   "how": "Today Ana sends invoices from her laptop when she remembers; last month two went out three weeks late, and nothing in the folder says how payments are matched to invoices. The PRD asks for a tool that sends the invoices and tracks who paid, so tracking arrives with the invoicing tool once it is chosen.",
+   "tech": [
+    [
+     "Invoicing tool (not chosen)",
+     "holds the paid and unpaid state"
+    ]
+   ],
+   "why": [
+    "Net 30 means the money arrives a month later; without tracking, a missed payment is found by chance.",
+    "Weak point: it depends entirely on the tool decision, and no ticket covers chasing late payers."
+   ],
+   "who": "Ana's PRD draft 3 (open questions).",
+   "said": [
+    {
+     "q": "Ana sends the invoice from her laptop when she remembers. Last month two invoices went out three weeks late.",
+     "who": "Bruno (ops notes, 2026-11-10)",
+     "src": "sources/ops-today.md"
+    }
+   ],
+   "missing": "The invoicing tool decision; a ticket for following up late payers."
+  },
+  {
+   "prs": [],
+   "files": [],
+   "deps": [
+    "corporate-account",
+    "account-signin"
+   ],
+   "tickets": [
+    "86b1aa8"
+   ],
+   "id": "account-page",
+   "col": "reorder",
+   "lane": "front",
+   "name": "Account page with past orders",
+   "level": 1,
+   "plan": "PRD draft 3 by Ana, 2026-11-18 (catering/PRD-catering-orders.md), step 7; read as the approved plan because the ClickUp list Catering v1 was built from it and work has started.",
+   "what": "The office manager sees the company's past catering orders in one place.",
+   "how": "PRD step 7: from the account page, the office manager orders again. The page has no ticket of its own: ClickUp 86b1aa8 ('Order this again from the account page', to do) assumes it exists, and 86b1aa5 creates the account. No wireframe covers it.",
+   "tech": [
+    [
+     "Shop website (stack not seen)",
+     "where this lives; Leo's repo is private, so the framework is unknown"
+    ]
+   ],
+   "why": [
+    "Offices order the same trays for recurring meetings.",
+    "Weak point: no ticket and no wireframe for the page the reorder button sits on."
+   ],
+   "who": "Ana's PRD draft 3.",
+   "missing": "A ticket and a wireframe for the page; a way to sign in.",
+   "unverified": "The code was not read."
+  },
+  {
+   "prs": [],
+   "files": [],
+   "deps": [
+    "account-page",
+    "quote-api"
+   ],
+   "tickets": [
+    "86b1aa8"
+   ],
+   "id": "reorder-button",
+   "col": "reorder",
+   "lane": "front",
+   "name": "Order this again, with a new date",
+   "level": 1,
+   "plan": "ClickUp 86b1aa8 (to do, list Catering v1, Leo, no due date) and PRD draft 3 step 7.",
+   "what": "One button copies a past order with a new date.",
+   "how": "PRD step 7 and ClickUp 86b1aa8 (Leo, to do, no due date). Not said: whether the copy goes back to Bruno for a new quote and a kitchen calendar check, or is confirmed straight away at the old price.",
+   "tech": [
+    [
+     "Shop website (stack not seen)",
+     "where this lives; Leo's repo is private, so the framework is unknown"
+    ]
+   ],
+   "why": [
+    "The second order is the reason the PRD gives for the account: so the next order is faster.",
+    "Weak point: a reorder at the old price skips the quote rules and the kitchen calendar."
+   ],
+   "who": "Ana's PRD draft 3; ClickUp 86b1aa8 (Leo).",
+   "missing": "Say whether a reorder is quoted again.",
+   "unverified": "The code was not read."
+  },
+  {
+   "prs": [],
+   "files": [],
+   "deps": [
+    "corporate-account"
+   ],
+   "id": "account-signin",
+   "col": "reorder",
+   "lane": "api",
+   "name": "Sign in to the company account",
+   "level": 0,
+   "proposal": true,
+   "what": "The office manager gets back into the company's account, and only that company's people see its orders.",
+   "how": "Proposed. The PRD creates an account on the first confirmation and reorders from the account page, but no line or ticket says how the person gets back in. A link e-mailed to the contact address, with no password to remember, fits an office manager who orders a few times a year.",
+   "tech": [
+    [
+     "To be chosen with Leo",
+     "sign-in by an e-mailed link; proposal"
+    ]
+   ],
+   "why": [
+    "An account page without sign-in is either unreachable or open to anyone.",
+    "Weak point: with a shared office inbox, whoever reads it can order."
+   ],
+   "who": "Proposal of this map (2026-12-04).",
+   "missing": "Everything.",
+   "unverified": "Leo's site may already have sign-in; it was not read."
+  },
+  {
+   "prs": [],
+   "files": [],
+   "deps": [],
+   "id": "test-address",
+   "col": "foundation",
+   "lane": "tool",
+   "name": "A test address the team can open",
+   "level": 0,
+   "ceiling": 3,
+   "proposal": true,
+   "what": "A private copy of the site where Ana and Bruno can try each piece before it goes live.",
+   "how": "Proposed. Leo keeps the repo private, so today nobody but Leo can tell whether a ClickUp status matches the site. A test address, updated with each change, lets Ana open the menu page, send an inquiry and see where it lands without reading code. Whether Leo already has one was not seen.",
+   "tech": [
+    [
+     "To be confirmed with Leo",
+     "the hosting's preview or staging address"
+    ]
+   ],
+   "why": [
+    "It is how a ticket marked complete becomes something the owner has seen.",
+    "Weak point: a test copy holding real customer data needs the same care as the live site."
+   ],
+   "who": "Proposal of this map (2026-12-04).",
+   "missing": "Ask Leo.",
+   "unverified": "Leo's setup was not seen."
+  }
+ ],
+ "notes": {
+  "find": {
+   "api": "No server rule known at this step; whether the menu page reads its trays from a database or has them written into the page was not seen.",
+   "ai": "No AI at this step: nothing in the PRD or ClickUp calls a model.",
+   "external": "The shop's website and its hosting already exist (the footer link lives there); the provider is not named in the folder."
+  },
+  "inquire": {
+   "ai": "No AI at this step: nothing in the PRD or ClickUp calls a model.",
+   "external": "No outside service is named for the inquiry. If Bruno is told by e-mail or text message, the service that sends it belongs here."
+  },
+  "quote": {
+   "data": "The quote is kept on the same record as its inquiry (see 'Every inquiry and order kept in one place', step 2).",
+   "ai": "No AI at this step: nothing in the PRD or ClickUp calls a model.",
+   "external": "If the quote link goes out by e-mail from the site, an e-mail sending service is needed; none is named. It may be the invoicing tool's (step 6)."
+  },
+  "confirm": {
+   "ai": "No AI at this step: nothing in the PRD or ClickUp calls a model.",
+   "external": "No outside service here: card payment is out of scope for the first version (PRD); the office manager pays by invoice."
+  },
+  "deliver": {
+   "api": "Booking from the site would need a connection to the courier's system; it waits on the courier decision (see 'Courier company').",
+   "data": "Date, time and address are on the order from step 2; the tracking link would be saved on it once there is a courier.",
+   "ai": "No AI at this step: nothing in the PRD or ClickUp calls a model."
+  },
+  "pay": {
+   "api": "Sending the invoice from the site needs a connection to the chosen tool; it waits on the invoicing decision (none with option C).",
+   "data": "Invoices and their paid state live in the invoicing tool once chosen; the order keeps a reference to its invoice.",
+   "ai": "No AI at this step: nothing in the PRD or ClickUp calls a model."
+  },
+  "reorder": {
+   "back": "Not said whether a reorder goes back to Bruno for a new quote and the kitchen calendar check (step 3); see 'Order this again'.",
+   "data": "A reorder copies a past order from the store of step 2 with a new date.",
+   "ai": "No AI at this step: nothing in the PRD or ClickUp calls a model.",
+   "external": "No outside service at this step, other than the sign-in e-mail if that way is chosen."
+  }
+ },
+ "flows": [],
+ "next": [
+  {
+   "n": 1,
+   "kind": "decide",
+   "size": "small",
+   "title": "Get a look at what Leo built",
+   "who": "Ana, with Leo",
+   "why": "Five pieces stand only on Leo's ClickUp statuses, and the PRD's first goal, no order lost, depends on where a sent inquiry goes, which nobody but Leo has seen.",
+   "pieces": [
+    "inquiry-form",
+    "inquiry-save",
+    "menu-page",
+    "quote-page",
+    "test-address"
+   ],
+   "here": {
+    "inquiry-form": "Ana sends a test inquiry and sees where it lands; seen working on a published address, it can be marked Live.",
+    "inquiry-save": "If the code already saves inquiries, it gets its proof; if not, it is the first thing to build.",
+    "menu-page": "Opened on a test address instead of trusted from ClickUp.",
+    "quote-page": "Checked against the code while it is still in progress, before 2026-12-10.",
+    "test-address": "Leo shares a test address, or read access to the repo for the map."
+   }
+  },
+  {
+   "n": 2,
+   "kind": "decide",
+   "size": "small",
+   "title": "Choose the invoicing tool",
+   "who": "Ana, with the accountant",
+   "why": "It is ticket 86b1aa9 itself, it holds up the invoice e-mail (86b1aa7), and late invoices are the second problem in the ops notes.",
+   "pieces": [
+    "invoicing-tool"
+   ],
+   "here": {
+    "invoicing-tool": "Ana picks A, B or C; the invoice e-mail and paid tracking can then be scheduled."
+   }
+  },
+  {
+   "n": 3,
+   "kind": "decide",
+   "size": "small",
+   "title": "Choose how the courier is booked",
+   "who": "Ana",
+   "why": "ClickUp 86b1aa6 is blocked, most likely on this; option B needs no contract and would unblock it this week.",
+   "pieces": [
+    "courier"
+   ],
+   "here": {
+    "courier": "Ana picks A, B or C; the tracking link ticket can then move."
+   }
+  },
+  {
+   "n": 4,
+   "kind": "decide",
+   "size": "small",
+   "title": "Set the quote rules: minimum order and rounding",
+   "who": "Ana, with Bruno",
+   "why": "The quote page is being built now (due 2026-12-10) with no written rule for the minimum order or the rounding to trays of 18.",
+   "pieces": [
+    "quote-pricing"
+   ],
+   "here": {
+    "quote-pricing": "Ana picks A, B or C; Leo shows it on the quote page."
+   }
+  },
+  {
+   "n": 5,
+   "kind": "raise",
+   "size": "small",
+   "title": "Publish the menu page and open it",
+   "who": "Leo, then Ana",
+   "why": "It is in review and due 2026-12-05; until it is published, the finished inquiry form has no front door.",
+   "pieces": [
+    "menu-page"
+   ],
+   "here": {
+    "menu-page": "Review closed and published, then opened by Ana: rises to Built, then Live."
+   }
+  },
+  {
+   "n": 6,
+   "kind": "new",
+   "size": "medium",
+   "title": "Make sure every inquiry is kept and Bruno is told",
+   "who": "Leo",
+   "why": "It is the PRD's first measure of success; skip what step 1 shows the code already does.",
+   "pieces": [
+    "inquiry-save",
+    "inquiry-alert",
+    "orders-store"
+   ],
+   "here": {
+    "inquiry-save": "The form's answers are saved before the thank-you.",
+    "inquiry-alert": "Bruno gets a notice and a list of inquiries waiting for a quote.",
+    "orders-store": "One record per order replaces the pad and the spreadsheet."
+   }
+  },
+  {
+   "n": 7,
+   "kind": "new",
+   "size": "medium",
+   "title": "Mark orders delivered so the invoice goes out the next day",
+   "who": "Leo, after the invoicing decision",
+   "why": "The PRD wants invoices out the day after delivery, and nothing yet tells the system that a delivery happened.",
+   "pieces": [
+    "mark-delivered",
+    "kitchen-list"
+   ],
+   "here": {
+    "mark-delivered": "Bruno taps delivered; the invoice is sent the next day.",
+    "kitchen-list": "The daily list of confirmed orders where the delivered mark lives."
+   }
+  }
+ ],
+ "asks": [
+  {
+   "id": "look-at-code",
+   "kind": "task",
+   "title": "Get Leo to show the work: a test address or read access to the repo",
+   "why": "Leo keeps the repo private, so every level above Planned on this map is Leo's own ClickUp status; nobody else has opened the form or the pages.",
+   "recommend": "Ask Leo for a test address you can open, or read-only access for the map, and ten minutes on where a sent inquiry goes.",
+   "effect": "Pieces proven only by ClickUp get checked; what is wrong becomes a leak with a fix, and what works can be marked Live.",
+   "pieces": [
+    "inquiry-form",
+    "menu-page",
+    "quote-page",
+    "confirm-button",
+    "confirm-api",
+    "test-address"
+   ]
+  },
+  {
+   "id": "prd-is-plan",
+   "kind": "approve",
+   "title": "Confirm that PRD draft 3 is the plan",
+   "why": "The map reads draft 3 (2026-11-18) as approved because the ClickUp list was built from it; ten pieces stand at Planned on that reading.",
+   "recommend": "Confirm it, or say what draft 4 changes.",
+   "effect": "Those pieces stay Planned; if the PRD is not approved, they go back to proposals.",
+   "pieces": [
+    "flyers",
+    "quote-link",
+    "kitchen-calendar",
+    "corporate-account",
+    "tracking-link",
+    "courier-booking",
+    "invoice-email",
+    "paid-tracking",
+    "account-page",
+    "reorder-button"
+   ]
+  },
+  {
+   "id": "approve-additions",
+   "kind": "approve",
+   "title": "Approve or remove the nine pieces this map adds to the PRD",
+   "why": "The PRD does not name them, but the journey breaks without some of them: where a sent inquiry goes, how Bruno hears of it, and what marks an order delivered.",
+   "recommend": "Approve inquiry saving, Bruno's notice and the delivered mark first; the others can wait.",
+   "effect": "Approved pieces become Planned and can go to ClickUp as tickets.",
+   "pieces": [
+    "price-list",
+    "inquiry-save",
+    "orders-store",
+    "inquiry-alert",
+    "quote-api",
+    "kitchen-list",
+    "mark-delivered",
+    "account-signin",
+    "test-address"
+   ]
+  }
+ ],
+ "footer": [
+  "Demo of journey-mapper, an open-source agent skill: https://github.com/haroldsneto07/journey-mapper. Crumb & Co., Bread Club and the catering project are invented for the demo.",
+  "Columns follow the journey of PRD draft 3 (Ana, 2026-11-18), in its order.",
+  "Leo keeps the repo private: no code was read. Levels 2 and 3 stand on ClickUp statuses alone.",
+  "The four wireframes are 8x6-pixel images with nothing readable; screen contents come from the PRD's words.",
+  "ClickUp 'blocked' (2 tickets) was read as to do: both wait on an owner decision and nothing says work started.",
+  "Out of scope for the first version (PRD): card payment for catering, the shop's own drivers, custom-printed cakes. Do not add them back.",
+  "This map follows the office manager. Walk-in customers of the shop are not on it."
+ ]
+}
+</script>
+
+<div class="wrap" id="app"></div>
+
+<dialog id="sheet" aria-labelledby="sheet-t"><div class="sheet" id="sheet-c"></div></dialog>
+<div class="tip" id="tip" role="tooltip" hidden></div>
+
+<script>
+(function(){
+  'use strict';
+  // ---- data -------------------------------------------------------------
+  let D = {};
+  try { D = JSON.parse(document.getElementById('data').textContent || '{}') || {}; } catch (e) { D = {}; }
+  if (typeof D !== 'object' || Array.isArray(D)) D = {};
+  const arr = x => Array.isArray(x) ? x : [];
+  const obj = x => (x && typeof x === 'object' && !Array.isArray(x)) ? x : {};
+  const str = x => x == null ? '' : String(x);
+  const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+  const P = obj(D.project);
+  const pieces = arr(D.pieces).filter(p => p && typeof p === 'object' && p.id != null);
+  const columns = arr(D.columns).filter(c => c && typeof c === 'object');
+  const prs = arr(D.prs).filter(p => p && typeof p === 'object');
+  const tickets = arr(D.tickets).filter(k => k && typeof k === 'object' && k.key != null);
+  const flows = arr(D.flows).filter(f => f && typeof f === 'object');
+  const notes = obj(D.notes);
+  const sources = arr(D.sources).filter(s => s && typeof s === 'object');
+  const asks = arr(D.asks).filter(a => a && typeof a === 'object' && a.id != null);
+  const steps = arr(D.next).filter(s => s && typeof s === 'object').slice().sort((a, b) => (+a.n || 0) - (+b.n || 0));
+  const isHttps = u => typeof u === 'string' && /^https:\/\/[^\s"'<>]+$/i.test(u.trim());
+  const repo = isHttps(P.repo) ? P.repo.trim().replace(/\/+$/, '').replace(/\.git$/i, '') : '';
+  const branch = str(P.branch) || 'main';
+  const prBy = {}; prs.forEach(p => { prBy[str(p.n)] = p; });
+  const tkBy = {}; tickets.forEach(k => { tkBy[str(k.key)] = k; });
+  const pcBy = {}; pieces.forEach(p => { pcBy[str(p.id)] = p; });
+  const colBy = {}; columns.forEach(c => { colBy[str(c.k)] = c; });
+  const lvl = p => { const n = Math.round(+p.level); return n >= 0 && n <= 4 ? n : 0; };
+  const ceil = p => { const c = Math.round(+p.ceiling); return c >= 1 && c <= 4 ? c : 4; };
+  const fill = p => Math.min(1, lvl(p) / ceil(p));
+  const stepsOf = id => steps.filter(s => arr(s.pieces).map(str).indexOf(str(id)) >= 0);
+  const GLYPH = {raise:'\u2191', new:'+', fix:'!', decide:'?'};
+  const glyph = k => has(GLYPH, str(k)) ? GLYPH[k] : '\u2192';
+  const prClass = n => { const p = prBy[str(n)], s = p ? str(p.state) : ''; return s === 'open' ? 'open' : s === 'merged' ? 'merged' : 'closed'; };
+  const tkClass = k => { const r = tkBy[str(k)], s = r ? str(r.stage) : ''; return (s === 'doing' || s === 'review') ? 'open' : (s === 'done' || s === 'released') ? 'merged' : 'muted'; };
+
+  // ---- storage: every access may fail (private window, blocked site data) --
+  const store = {
+    get(k){ try { return window.localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v){ try { window.localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+  };
+  const storageOk = (function(){ try { const k = '__journey_map_probe'; window.localStorage.setItem(k, '1'); window.localStorage.removeItem(k); return true; } catch (e) { return false; } })();
+
+  // ---- words ------------------------------------------------------------
+  // PT: "de o cliente" reads "do cliente": the article of the name contracts with the preposition
+  const de = x => { const m = /^(o|a|os|as)\s+(.+)$/i.exec(x); return m ? ({o:'do', a:'da', os:'dos', as:'das'})[m[1].toLowerCase()] + ' ' + m[2] : 'de ' + x; };
+  const T = {
+    en: {
+      language:'Language', h1:'Journey map', updated:'updated', reviewed:'reviewed',
+      lede:'Each box is a piece of the product, placed on the step of the journey it serves. Like a water tank, it fills as the piece moves up a level: plan approved, code in progress, merged on the main branch, live. Hover a box to see its pull requests and tickets; click it to open its card, with how it works, technologies, reasons, files and a piece of the code.',
+      rulerLabel:'How many pieces are at each level',
+      levels:[['Not started', 'Nothing built yet.'], ['Planned', 'The owner approved a plan or design.'], ['In progress', 'Code being written or waiting for review.'], ['Built', 'Merged on the main branch.'], ['Live', 'Published and looked at.']],
+      filterLabel:'Highlight the boxes of one step, pull request or ticket', moreFilters:'More filters', fewerFilters:'Fewer filters', all:'Everything', inCode:'in code', inCodeChip:'In code, no trail', step:'Step', stepLower:'step',
+      tabsLabel:'Views', tabJourney:'Journey', tabNext:'Next steps', tabDecisions:'Decisions', tabGraph:'Graph', tabSources:'Sources', aiFlow:'AI flow',
+      tabDecisionsN:n => 'Decisions (' + n + ')',
+      waiting:n => n === 0 ? 'Everything is answered: copy your answers' : n === 1 ? '1 item waits for you' : n + ' items wait for you',
+      defCustomer:'the customer', defTeam:'the team',
+      journeyText:(c, tm) => 'Service blueprint. The columns are the steps ' + c + ' takes. In each step every lane is filled: the screen ' + c + ' sees (frontstage), what ' + tm + ' does behind it (backstage) and, in the support processes, the API, the data, the AI and the outside services. Each box shows its main technology and file. Where there is nothing, a note says why.',
+      noColumns:'This map has no steps yet.',
+      scrollHint:n => 'There are ' + n + ' steps and not all of them fit on the screen: scroll the table sideways.',
+      bpLabel:'Service blueprint, scrolls sideways', graphLabel:'Dependency graph, scrolls sideways', srcLabel:'Sources table',
+      subEvidence:c => 'what ' + c + ' touches', subAction:c => 'what ' + c + ' does', subFront:c => 'the screen ' + c + ' sees', subBack:tm => 'what ' + tm + ' does behind it',
+      subApi:'server: routes and rules', subData:'database: tables', subAi:'calls to AI models', subExternal:'outside services',
+      foundation:'Foundation', foundationText:c => 'Working tools. They are not part of the service ' + c + ' receives, but everything above depends on them.',
+      prState:{open:'open', merged:'merged', closed:'closed'},
+      stages:{backlog:'backlog', todo:'to do', doing:'doing', review:'in review', done:'done', released:'released', canceled:'canceled'},
+      leak:'leak', decisionBadge:'? decision', nextBadge:(n, title) => 'Next step ' + n + ': ' + title,
+      tipExisting:'Already in the code, with no PR or ticket trail', tipNone:'No pull request or ticket yet',
+      kinds:{trigger:'Trigger', code:'Code', ai:'AI call', judge:'Judge', person:'Person'},
+      flowBanner:'Proposed design, not approved yet.', onfail:'If it fails: ',
+      nextIntro:'What comes next, in the order that unblocks the most. Click a step to see on the journey the boxes it touches. A full box means delivered, not flawless: when a defect shows up, the box gets a leak mark and a fix box is born beside it.',
+      nextKinds:{raise:'Raise the level', new:'New capability', fix:'Fix a defect', decide:'Waits for the owner'},
+      sizes:{small:'small', medium:'medium', large:'large'},
+      graphIntro:'Each line links a piece to what it needs in order to work. Hover or focus a piece to light up its lines.',
+      sourcesIntro:'What was read to draw this map, and when.', srcCols:['Kind', 'Reference', 'Read on', 'Note'],
+      srcKinds:{repo:'repository', folder:'folder', transcript:'transcript', tracker:'tracker export'},
+      countPrs:(n, d) => (n === 1 ? '1 pull request in the map' : n + ' pull requests in the map') + d + '.',
+      countTickets:(n, d) => (n === 1 ? '1 ticket in the map' : n + ' tickets in the map') + d + '.',
+      aliveTitle:'How this map stays alive.',
+      alive1:'The data lives in docs/journey-map/journey-map.json, next to the code. Whoever delivers a change, person or agent, updates there the level, the pull request or ticket, the technologies and the reasons of each piece it touched, and this page is built again from it.',
+      alive2:'Levels come from pull requests, tickets and recorded checks, never from impressions. A piece shows as Live only with proof that someone looked at the published product.',
+      repoLine:'The links open the repository, only for whoever has access to it:',
+      published:d => 'Published copy' + (d ? ' (' + d + ')' : '') + ': ',
+      close:'Close', proposal:'Proposal: not built and not approved yet.',
+      what:'What it is', how:'How it works', howProposal:'How it would work (proposal)', tech:'Technologies', techProposal:'Proposed technologies',
+      why:'Why these choices', who:'Who chose', plan:'Approved plan', live:'Proof that it is live', liveProof:(d, h) => 'Checked on ' + d + ': ' + h, openLink:'open',
+      lastCommit:'Last commit of the main file', commitMeta:(d, r) => ' \u00b7 ' + d + ' \u00b7 branch ' + r,
+      prs:'Pull requests', existingLine:'Already in the code, with no PR or ticket trail (inherited code, direct commits or a plain folder).', none:'None yet.',
+      filesN:n => n === 1 ? '1 file' : n + ' files',
+      tickets:'Tickets', files:'Files', filesRepo:'Files in the repository', branchOf:b => ' (branch ' + b + ')',
+      snippet:'Snippet of the code', said:'What people said', missing:'What is missing', unverified:'Not verified',
+      links:'Connections', needs:'needs: ', usedBy:'used by: ', gauge:(name, n, c) => name + ' \u00b7 level ' + n + ' of ' + c,
+      decOpen:'Open decision: ', decTaken:'Decision taken: ', recommended:' (recommended)', chosen:' (chosen)', gains:'Gains: ', costs:'Costs: ',
+      decidedBy:(d, by) => 'Decided on ' + d + (by ? ' by ' + by : '') + '.',
+      whoOwner:'Who decides: you, in the Decisions tab.', whoTeam:'Who decides: the team, inside this lane.', goDecisions:'Go to Decisions', undo:'Undo: ',
+      leakTitle:'Known leak', fixedBy:'Fixed by: ', nextBox:(n, k, title) => 'Next step ' + n + ' (' + k + '): ' + title,
+      lanes:{front:'Frontstage', back:'Backstage', api:'Support processes \u00b7 API', data:'Support processes \u00b7 Data', ai:'Support processes \u00b7 AI', external:'Support processes \u00b7 External services', tool:'Working tool'},
+      dcTitle:'What waits for you',
+      dcIntro:'Each card is a choice or a request that only you can answer. Mark an answer and write anything you want in the comment. When you are done, build your answers, copy them and paste them into the conversation.',
+      dcNote:'A click on this page never authorizes anything by itself: nothing happens until you paste your answers into the conversation.',
+      dcCount:(a, w) => a + ' answered \u00b7 ' + w + ' waiting',
+      dcSaved:'Your marks are kept in this browser only.', dcNoStorage:'This browser does not keep your marks: build and copy your answers before you close the page.',
+      dcGroupDecisions:'Decisions only you take', dcGroupDecisionsText:'Each one changes what you pay, where data lives, which vendor you depend on or what was promised.',
+      dcGroupAsks:'Requests', dcGroupAsksText:'Designs to approve, things only you can do, and delivered slices to accept.',
+      dcDecisionEyebrow:'Decision', openPiece:'Open the card of this piece',
+      askKinds:{approve:'To approve', task:'Only you can do it', accept:'To accept'},
+      dcWhy:'Why it waits for you', dcRecommend:'I recommend: ',
+      dcEffect:{approve:'What happens when you approve', task:'What it is for', accept:'What happens when you accept'},
+      dcPieces:'Pieces it touches: ', dcAnswerLabel:'Your answer',
+      choices:{decision:{yes:'Approve recommended', other:'Choose another', later:'Not now'}, approve:{yes:'Approve', adjust:'Adjust', no:'Reject'}, task:{done:'Done', help:'Need help', wont:'Won\'t do'}, accept:{yes:'Accept', adjust:'Adjust', no:'Reject'}},
+      commentPh:'Comment: what to adjust, which option and why, or anything else', commentLabel:'Comment',
+      dcSend:'Send your answers', dcSendText:'Build the text, copy it and paste it into the conversation. That is how your answers reach whoever builds.',
+      build:'Build my answers', copy:'Copy', copied:'Copied', copyFail:'Select and copy by hand',
+      outLabel:'Your answers, ready to paste into the conversation',
+      txtHead:(name, d) => 'My answers on the journey map' + (name ? ' of ' + name : '') + (d ? ' (map updated ' + d + ')' : ''),
+      txtDecisions:'Decisions', txtAsks:'Requests', txtAnswer:'Answer: ', txtComment:'Comment: ', txtNone:'(no answer yet)', txtRec:(k, n) => ' (' + k + ': ' + n + ')', txtPiece:'piece', txtAsk:'ask'
+    },
+    pt: {
+      language:'Idioma', h1:'Mapa da jornada', updated:'atualizado em', reviewed:'revisto em',
+      lede:'Cada caixa \u00e9 uma pe\u00e7a do produto, posta no passo da jornada que ela serve. Como uma caixa d\'\u00e1gua, ela enche conforme a pe\u00e7a sobe de n\u00edvel: plano aprovado, c\u00f3digo em andamento, mesclado no ramo principal, no ar. Passe o mouse numa caixa para ver os PRs e tickets; clique para abrir a ficha, com como funciona, tecnologias, porqu\u00eas, arquivos e um trecho do c\u00f3digo.',
+      rulerLabel:'Quantas pe\u00e7as est\u00e3o em cada n\u00edvel',
+      levels:[['N\u00e3o come\u00e7ou', 'Nada constru\u00eddo ainda.'], ['Planejado', 'O dono aprovou um plano ou desenho.'], ['Em andamento', 'C\u00f3digo sendo escrito ou esperando revis\u00e3o.'], ['Constru\u00eddo', 'Mesclado no ramo principal.'], ['No ar', 'Publicado e conferido.']],
+      filterLabel:'Destacar as caixas de um passo, PR ou ticket', moreFilters:'Mais filtros', fewerFilters:'Menos filtros', all:'Tudo', inCode:'no c\u00f3digo', inCodeChip:'No c\u00f3digo, sem rastro', step:'Passo', stepLower:'passo',
+      tabsLabel:'Vis\u00f5es', tabJourney:'Jornada', tabNext:'Pr\u00f3ximos passos', tabDecisions:'Decis\u00f5es', tabGraph:'Grafo', tabSources:'Fontes', aiFlow:'Fluxo de IA',
+      tabDecisionsN:n => 'Decis\u00f5es (' + n + ')',
+      waiting:n => n === 0 ? 'Tudo respondido: copie suas respostas' : n === 1 ? '1 item espera voc\u00ea' : n + ' itens esperam voc\u00ea',
+      defCustomer:'o cliente', defTeam:'a equipe',
+      journeyText:(c, tm) => 'Service blueprint. As colunas s\u00e3o os passos ' + de(c) + '. Em cada passo, toda raia est\u00e1 preenchida: a tela que ' + c + ' v\u00ea (frontstage), o que ' + tm + ' faz por tr\u00e1s (backstage) e, nos support processes, a API, os dados, a IA e os servi\u00e7os de fora. Cada caixa mostra a tecnologia e o arquivo principal. Onde n\u00e3o h\u00e1 nada, uma nota diz por qu\u00ea.',
+      noColumns:'Este mapa ainda n\u00e3o tem passos.',
+      scrollHint:n => 'S\u00e3o ' + n + ' passos e nem todos cabem na tela: role a tabela para o lado.',
+      bpLabel:'Service blueprint, rola para o lado', graphLabel:'Grafo de depend\u00eancias, rola para o lado', srcLabel:'Tabela de fontes',
+      subEvidence:c => 'o que ' + c + ' toca', subAction:c => 'o que ' + c + ' faz', subFront:c => 'a tela que ' + c + ' v\u00ea', subBack:tm => 'o que ' + tm + ' faz por tr\u00e1s',
+      subApi:'servidor: rotas e regras', subData:'banco de dados: tabelas', subAi:'chamadas a modelos de IA', subExternal:'servi\u00e7os de fora',
+      foundation:'Funda\u00e7\u00e3o', foundationText:c => 'Ferramentas de trabalho. N\u00e3o fazem parte do servi\u00e7o que ' + c + ' recebe, mas tudo acima depende delas.',
+      prState:{open:'aberto', merged:'mesclado', closed:'fechado'},
+      stages:{backlog:'backlog', todo:'a fazer', doing:'fazendo', review:'em revis\u00e3o', done:'feito', released:'lan\u00e7ado', canceled:'cancelado'},
+      leak:'vazamento', decisionBadge:'? decis\u00e3o', nextBadge:(n, title) => 'Pr\u00f3ximo passo ' + n + ': ' + title,
+      tipExisting:'J\u00e1 est\u00e1 no c\u00f3digo, sem rastro de PR ou ticket', tipNone:'Nenhum PR ou ticket ainda',
+      kinds:{trigger:'Gatilho', code:'C\u00f3digo', ai:'Chamada de IA', judge:'Juiz', person:'Pessoa'},
+      flowBanner:'Desenho proposto, ainda sem aprova\u00e7\u00e3o.', onfail:'Se falhar: ',
+      nextIntro:'O que vem depois, na ordem que mais destrava. Clique num passo para ver na jornada as caixas que ele toca. Uma caixa cheia quer dizer entregue, n\u00e3o quer dizer sem defeito: quando aparece um defeito, a caixa ganha a marca de vazamento e nasce uma caixa de corre\u00e7\u00e3o ao lado.',
+      nextKinds:{raise:'Subir o n\u00edvel', new:'Capacidade nova', fix:'Corrigir um defeito', decide:'Espera o dono'},
+      sizes:{small:'pequeno', medium:'m\u00e9dio', large:'grande'},
+      graphIntro:'Cada linha liga uma pe\u00e7a \u00e0quilo de que ela precisa para funcionar. Passe o mouse ou d\u00ea foco numa pe\u00e7a para acender as liga\u00e7\u00f5es dela.',
+      sourcesIntro:'O que foi lido para desenhar este mapa, e quando.', srcCols:['Tipo', 'Refer\u00eancia', 'Lido em', 'Nota'],
+      srcKinds:{repo:'reposit\u00f3rio', folder:'pasta', transcript:'transcri\u00e7\u00e3o', tracker:'exporta\u00e7\u00e3o de tarefas'},
+      countPrs:(n, d) => (n === 1 ? '1 pull request no mapa' : n + ' pull requests no mapa') + d + '.',
+      countTickets:(n, d) => (n === 1 ? '1 ticket no mapa' : n + ' tickets no mapa') + d + '.',
+      aliveTitle:'Como este mapa se mant\u00e9m vivo.',
+      alive1:'Os dados ficam em docs/journey-map/journey-map.json, junto do c\u00f3digo. Quem entrega uma mudan\u00e7a, pessoa ou agente, atualiza ali o n\u00edvel, o PR ou ticket, as tecnologias e os porqu\u00eas de cada pe\u00e7a que tocou, e esta p\u00e1gina \u00e9 gerada de novo a partir deles.',
+      alive2:'Os n\u00edveis v\u00eam de pull requests, tickets e confer\u00eancias registradas, nunca de impress\u00e3o. Uma pe\u00e7a s\u00f3 aparece como No ar com a prova de que algu\u00e9m olhou o produto publicado.',
+      repoLine:'Os links abrem o reposit\u00f3rio, s\u00f3 para quem tem acesso a ele:',
+      published:d => 'C\u00f3pia publicada' + (d ? ' (' + d + ')' : '') + ': ',
+      close:'Fechar', proposal:'Proposta: ainda n\u00e3o foi constru\u00edda nem aprovada.',
+      what:'O que \u00e9', how:'Como funciona', howProposal:'Como vai funcionar (proposta)', tech:'Tecnologias', techProposal:'Tecnologias propostas',
+      why:'Por que essas escolhas', who:'Quem escolheu', plan:'Plano aprovado', live:'Prova de que est\u00e1 no ar', liveProof:(d, h) => 'Conferido em ' + d + ': ' + h, openLink:'abrir',
+      lastCommit:'\u00daltimo commit do arquivo principal', commitMeta:(d, r) => ' \u00b7 ' + d + ' \u00b7 ramo ' + r,
+      prs:'Pull requests', existingLine:'J\u00e1 est\u00e1 no c\u00f3digo, sem rastro de PR ou ticket (c\u00f3digo herdado, commits diretos ou uma pasta solta).', none:'Nenhum ainda.',
+      filesN:n => n === 1 ? '1 arquivo' : n + ' arquivos',
+      tickets:'Tickets', files:'Arquivos', filesRepo:'Arquivos no reposit\u00f3rio', branchOf:b => ' (ramo ' + b + ')',
+      snippet:'Trecho do c\u00f3digo', said:'O que disseram', missing:'O que falta', unverified:'N\u00e3o conferido',
+      links:'Liga\u00e7\u00f5es', needs:'precisa de: ', usedBy:'\u00e9 usado por: ', gauge:(name, n, c) => name + ' \u00b7 n\u00edvel ' + n + ' de ' + c,
+      decOpen:'Decis\u00e3o em aberto: ', decTaken:'Decis\u00e3o tomada: ', recommended:' (recomendada)', chosen:' (escolhida)', gains:'Ganha: ', costs:'Custa: ',
+      decidedBy:(d, by) => 'Decidido em ' + d + (by ? ' por ' + by : '') + '.',
+      whoOwner:'Quem decide: voc\u00ea, na aba Decis\u00f5es.', whoTeam:'Quem decide: a equipe, dentro desta raia.', goDecisions:'Ir para Decis\u00f5es', undo:'Para desfazer: ',
+      leakTitle:'Vazamento conhecido', fixedBy:'Corrigido por: ', nextBox:(n, k, title) => 'Pr\u00f3ximo passo ' + n + ' (' + k + '): ' + title,
+      lanes:{front:'Frontstage', back:'Backstage', api:'Support processes \u00b7 API', data:'Support processes \u00b7 Data', ai:'Support processes \u00b7 AI', external:'Support processes \u00b7 External services', tool:'Ferramenta de trabalho'},
+      dcTitle:'O que espera voc\u00ea',
+      dcIntro:'Cada cart\u00e3o \u00e9 uma escolha ou um pedido que s\u00f3 voc\u00ea responde. Marque uma resposta e escreva o que quiser no coment\u00e1rio. Quando terminar, monte suas respostas, copie e cole na conversa.',
+      dcNote:'Um clique nesta p\u00e1gina nunca autoriza nada sozinho: nada acontece at\u00e9 voc\u00ea colar suas respostas na conversa.',
+      dcCount:(a, w) => a + (a === 1 ? ' respondido' : ' respondidos') + ' \u00b7 ' + w + ' esperando',
+      dcSaved:'Suas marcas ficam guardadas s\u00f3 neste navegador.', dcNoStorage:'Este navegador n\u00e3o guarda as suas marcas: monte e copie as respostas antes de fechar a p\u00e1gina.',
+      dcGroupDecisions:'Decis\u00f5es que s\u00f3 voc\u00ea toma', dcGroupDecisionsText:'Cada uma muda o que voc\u00ea paga, onde ficam os dados, de qual fornecedor voc\u00ea depende ou o que foi prometido.',
+      dcGroupAsks:'Pedidos', dcGroupAsksText:'Desenhos para aprovar, coisas que s\u00f3 voc\u00ea pode fazer e entregas para aceitar.',
+      dcDecisionEyebrow:'Decis\u00e3o', openPiece:'Abrir a ficha desta pe\u00e7a',
+      askKinds:{approve:'Para aprovar', task:'S\u00f3 voc\u00ea pode fazer', accept:'Para aceitar'},
+      dcWhy:'Por que espera voc\u00ea', dcRecommend:'Eu recomendo: ',
+      dcEffect:{approve:'O que acontece se voc\u00ea aprovar', task:'Para que serve', accept:'O que acontece se voc\u00ea aceitar'},
+      dcPieces:'Pe\u00e7as que toca: ', dcAnswerLabel:'Sua resposta',
+      choices:{decision:{yes:'Aprovar a recomendada', other:'Escolher outra', later:'Agora n\u00e3o'}, approve:{yes:'Aprovar', adjust:'Ajustar', no:'Reprovar'}, task:{done:'Feito', help:'Preciso de ajuda', wont:'N\u00e3o vou fazer'}, accept:{yes:'Aceitar', adjust:'Ajustar', no:'Recusar'}},
+      commentPh:'Coment\u00e1rio: o que ajustar, qual op\u00e7\u00e3o e por qu\u00ea, ou o que mais quiser', commentLabel:'Coment\u00e1rio',
+      dcSend:'Mandar as respostas', dcSendText:'Monte o texto, copie e cole na conversa. \u00c9 assim que as respostas chegam a quem constr\u00f3i.',
+      build:'Montar minhas respostas', copy:'Copiar', copied:'Copiado', copyFail:'Selecione e copie \u00e0 m\u00e3o',
+      outLabel:'Suas respostas, prontas para colar na conversa',
+      txtHead:(name, d) => 'Minhas respostas no mapa da jornada' + (name ? ' de ' + name : '') + (d ? ' (mapa atualizado em ' + d + ')' : ''),
+      txtDecisions:'Decis\u00f5es', txtAsks:'Pedidos', txtAnswer:'Resposta: ', txtComment:'Coment\u00e1rio: ', txtNone:'(sem resposta ainda)', txtRec:(k, n) => ' (' + k + ': ' + n + ')', txtPiece:'pe\u00e7a', txtAsk:'pedido'
+    }
+  };
+  const LANGS = ['en', 'pt'];
+  const LANG_KEY = 'journey-map-lang';
+  const pickLang = () => {
+    let q = '';
+    try { q = (new URLSearchParams(window.location.search).get('lang') || '').toLowerCase().slice(0, 2); } catch (e) { q = ''; }
+    if (LANGS.indexOf(q) >= 0) return q;
+    const s = str(store.get(LANG_KEY)).toLowerCase().slice(0, 2);
+    if (LANGS.indexOf(s) >= 0) return s;
+    const pl = str(P.lang).toLowerCase().slice(0, 2);
+    if (LANGS.indexOf(pl) >= 0) return pl;
+    let nav = '';
+    try { nav = str(navigator.language).toLowerCase(); } catch (e) { nav = ''; }
+    return nav.indexOf('pt') === 0 ? 'pt' : 'en';
+  };
+  let lang = pickLang();
+  function t(k){
+    const args = Array.prototype.slice.call(arguments, 1);
+    let v = has(T[lang], k) ? T[lang][k] : undefined;
+    if (v === undefined) v = has(T.en, k) ? T.en[k] : undefined;
+    if (v === undefined) return k;
+    return typeof v === 'function' ? v.apply(null, args) : v;
+  }
+  const tm = (group, k, fb) => { const g = t(group); const key = str(k); if (g && typeof g === 'object' && has(g, key)) return g[key]; return fb === undefined ? key : fb; };
+  const cust = () => str(P.customer) || t('defCustomer');
+  const team = () => str(P.team) || t('defTeam');
+  const levelName = n => (t('levels')[n] || t('levels')[0])[0];
+  const fmtDate = d => { const s = str(d), m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s); if (!m) return s; return lang === 'pt' ? m[3] + '/' + m[2] + '/' + m[1] : m[1] + '-' + m[2] + '-' + m[3]; };
+  const colName = k => k === 'foundation' ? t('foundation') : (colBy[str(k)] ? str(colBy[str(k)].name) : str(k));
+  const laneName = l => tm('lanes', l, str(l));
+
+  // ---- DOM helpers ------------------------------------------------------
+  const $ = id => document.getElementById(id);
+  function el(tag, props, kids){
+    const e = document.createElement(tag);
+    if (props) Object.keys(props).forEach(k => {
+      const v = props[k];
+      if (v === undefined || v === null) return;
+      if (k === 'class') e.className = v;
+      else if (k === 'text') e.textContent = v;
+      else if (k === 'role' || k.indexOf('aria-') === 0 || k.indexOf('data-') === 0) e.setAttribute(k, String(v));
+      else e[k] = v;
+    });
+    (kids || []).forEach(c => { if (c === null || c === undefined || c === false || c === '') return; e.append(c.nodeType ? c : String(c)); });
+    return e;
+  }
+  const ext = (href, text) => isHttps(href) ? el('a', {href:href.trim(), target:'_blank', rel:'noopener noreferrer', text:text}) : el('span', {text:text});
+  const repoLink = (path, text) => repo ? ext(repo + path, text) : el('span', {text:text});
+  const list = xs => { const u = el('ul'); xs.forEach(x => u.append(el('li', {text:str(x)}))); return u; };
+  const asList = x => Array.isArray(x) ? x : (x ? [x] : []);
+  function pieceLink(p){ const b = el('button', {type:'button', class:'lnk', text:str(p.name) || str(p.id)}); b.addEventListener('click', () => openSheet(p)); return b; }
+
+  // ---- state that survives a re-render (language switch) ----------------
+  let filter = 'all', current = 'journey', views = [], panels = {};
+  let G = null, svg = null, gTanks = {}, edges = [], bpScroll = null, hintEl = null;
+  const tip = $('tip'), sheet = $('sheet');
+
+  // ---- filter -----------------------------------------------------------
+  function matches(p){
+    if (!p || filter === 'all') return true;
+    if (filter === 'existing') return !!p.existing;
+    const i = filter.indexOf(':'), kind = filter.slice(0, i), v = filter.slice(i + 1);
+    if (kind === 's') return stepsOf(p.id).some(s => str(s.n) === v);
+    if (kind === 'pr') return arr(p.prs).some(n => str(n) === v);
+    if (kind === 'tk') return arr(p.tickets).some(k => str(k) === v);
+    return true;
+  }
+  function filterOptions(){
+    const o = [['all', t('all')]];
+    if (pieces.some(p => p.existing)) o.push(['existing', t('inCodeChip')]);
+    steps.forEach(s => o.push(['s:' + str(s.n), glyph(s.kind) + ' ' + t('step') + ' ' + str(s.n)]));
+    prs.slice().sort((a, b) => (+b.n || 0) - (+a.n || 0)).slice(0, 12).reverse().forEach(p => o.push(['pr:' + str(p.n), 'PR ' + str(p.n) + ' \u00b7 ' + tm('prState', p.state, str(p.state))]));
+    tickets.filter(k => pieces.some(p => arr(p.tickets).map(str).indexOf(str(k.key)) >= 0)).slice(0, 12)
+      .forEach(k => o.push(['tk:' + str(k.key), str(k.key) + ' \u00b7 ' + (str(k.status) || tm('stages', k.stage, str(k.stage)))]));
+    return o;
+  }
+  function setFilter(k){
+    filter = k;
+    document.querySelectorAll('#filter .chip').forEach(c => c.setAttribute('aria-pressed', String(c.getAttribute('data-k') === k)));
+    document.querySelectorAll('#app .tank[data-id]').forEach(tk => tk.classList.toggle('dim', !matches(pcBy[tk.getAttribute('data-id')])));
+  }
+
+  // ---- tooltip ----------------------------------------------------------
+  function moveTip(e){ tip.style.left = Math.max(8, Math.min(e.clientX + 14, window.innerWidth - 276)) + 'px'; tip.style.top = Math.min(e.clientY + 16, window.innerHeight - 40) + 'px'; }
+  function hideTip(){ tip.hidden = true; }
+  function showTip(e, p){
+    const lines = [];
+    if (p.existing) lines.push(t('tipExisting'));
+    arr(p.prs).forEach(n => { const r = prBy[str(n)]; lines.push('PR ' + str(n) + ' (' + (r ? tm('prState', r.state, str(r.state)) : '?') + ')' + (r && r.title ? ': ' + str(r.title) : '')); });
+    arr(p.tickets).forEach(k => { const r = tkBy[str(k)]; lines.push(str(k) + (r ? ' (' + (str(r.status) || tm('stages', r.stage, str(r.stage))) + ')' + (r.title ? ': ' + str(r.title) : '') : '')); });
+    if (!lines.length) lines.push(t('tipNone'));
+    tip.textContent = lines.join('\n'); tip.hidden = false; moveTip(e);
+  }
+
+  // ---- the water tank ---------------------------------------------------
+  function tank(p){
+    const n = lvl(p);
+    const b = el('button', {type:'button', class:'tank' + (p.leak ? ' leak' : '') + (matches(p) ? '' : ' dim'), 'data-id':str(p.id), 'data-n':n});
+    b.style.setProperty('--f', fill(p));
+    b.append(el('span', {class:'nm', text:str(p.name) || str(p.id)}));
+    const f0 = arr(p.files)[0], t0 = arr(p.tech)[0];
+    const file = f0 ? str(Array.isArray(f0) ? f0[0] : f0).split('/').pop() : '';
+    const tech = t0 ? str(Array.isArray(t0) ? t0[0] : t0) : '';
+    const tl = [tech, file].filter(Boolean).join(' \u00b7 ');
+    if (tl) b.append(el('span', {class:'tl', text:tl}));
+    const meta = el('span', {class:'meta'});
+    const dz = obj(p.decision);
+    if (dz.state === 'open') meta.append(el('span', {class:'qb', text:t('decisionBadge')}));
+    if (p.leak) meta.append(el('span', {class:'lkb', text:t('leak')}));
+    stepsOf(p.id).forEach(s => meta.append(el('span', {class:'nxb', text:glyph(s.kind) + ' ' + str(s.n), title:t('nextBadge', str(s.n), str(s.title))})));
+    meta.append(el('span', {text:levelName(n)}));
+    if (p.existing) meta.append(el('span', {class:'pr muted', text:t('inCode')}));
+    arr(p.prs).forEach(x => meta.append(el('span', {class:'pr ' + prClass(x), text:'PR ' + str(x)})));
+    arr(p.tickets).forEach(k => meta.append(el('span', {class:'pr ' + tkClass(k), text:str(k)})));
+    if (p.commit && p.commit.h) meta.append(el('span', {class:'cm', text:str(p.commit.h).slice(0, 7)}));
+    b.append(meta);
+    b.addEventListener('click', () => openSheet(p));
+    b.addEventListener('mouseenter', e => showTip(e, p));
+    b.addEventListener('mousemove', moveTip);
+    b.addEventListener('mouseleave', hideTip);
+    return b;
+  }
+
+  // ---- views ------------------------------------------------------------
+  function view(k){ const s = el('section', {class:'view', id:'v-' + k, role:'tabpanel', 'aria-labelledby':'t-' + k, hidden:true, tabIndex:-1}); panels[k] = s; return s; }
+
+  function buildHeader(opts){
+    const top = el('header', {class:'top'});
+    const parts = [];
+    if (P.name) parts.push(str(P.name));
+    if (D.updated) parts.push(t('updated') + ' ' + fmtDate(D.updated));
+    if (D.reviewed) parts.push(t('reviewed') + ' ' + fmtDate(D.reviewed));
+    const lg = el('div', {class:'lang', role:'group', 'aria-label':t('language')});
+    LANGS.forEach(L => {
+      const b = el('button', {type:'button', class:'chip', text:L.toUpperCase(), title:L === 'pt' ? 'Portugu\u00eas' : 'English', lang:L, 'aria-pressed':L === lang, 'data-lang':L});
+      b.addEventListener('click', () => setLang(L));
+      lg.append(b);
+    });
+    top.append(el('div', {class:'toprow'}, [el('p', {class:'eyebrow', text:parts.join(' \u00b7 ')}), lg]));
+    top.append(el('h1', {text:t('h1')}), el('p', {class:'lede', text:t('lede')}));
+    if (cards.length) top.append(el('a', {class:'waiting', id:'waiting', href:'#decisions'}));
+    const ruler = el('div', {class:'ruler', role:'list', 'aria-label':t('rulerLabel')});
+    t('levels').forEach((L, n) => {
+      const q = pieces.filter(p => lvl(p) === n).length;
+      const box = el('div', {class:'lv', role:'listitem', 'data-n':n}, [el('b', {text:String(q)}), el('span', {text:L[0]}), el('small', {text:L[1]})]);
+      box.style.setProperty('--f', n / 4);
+      ruler.append(box);
+    });
+    top.append(ruler);
+    if (opts.length > 1) {
+      const bar = el('div', {class:'bar', id:'filter', role:'group', 'aria-label':t('filterLabel')});
+      // A long list of PR and ticket chips would push the blueprint below the fold: past the steps, they wait behind a toggle.
+      const SHOWN = 9, extra = [];
+      opts.forEach(([k, label], i) => {
+        const c = el('button', {type:'button', class:'chip', text:label, 'aria-pressed':k === filter, 'data-k':k});
+        c.addEventListener('click', () => setFilter(k));
+        if (opts.length > SHOWN + 2 && i >= SHOWN && !/^s:/.test(k) && k !== filter) { c.hidden = true; extra.push(c); }
+        bar.append(c);
+      });
+      if (extra.length) {
+        const more = el('button', {type:'button', class:'chip', text:t('moreFilters') + ' (' + extra.length + ')', 'aria-expanded':'false'});
+        more.addEventListener('click', () => {
+          const open = more.getAttribute('aria-expanded') !== 'true';
+          extra.forEach(c => { c.hidden = !open; });
+          more.setAttribute('aria-expanded', String(open));
+          more.textContent = open ? t('fewerFilters') : t('moreFilters') + ' (' + extra.length + ')';
+        });
+        bar.append(more);
+      }
+      top.append(bar);
+    }
+    return top;
+  }
+
+  function buildTabs(){
+    const nav = el('div', {class:'tabs', id:'tabs', role:'tablist', 'aria-label':t('tabsLabel')});
+    views.forEach(([k, label]) => {
+      const b = el('button', {type:'button', class:'tab', id:'t-' + k, role:'tab', 'aria-controls':'v-' + k, 'aria-selected':'false', text:label, tabIndex:-1});
+      b.addEventListener('click', () => go(k));
+      nav.append(b);
+    });
+    nav.addEventListener('keydown', e => {
+      const tabs = Array.prototype.slice.call(nav.querySelectorAll('[role=tab]')), i = tabs.indexOf(document.activeElement);
+      if (i < 0) return;
+      let j = null;
+      if (e.key === 'ArrowRight') j = (i + 1) % tabs.length;
+      else if (e.key === 'ArrowLeft') j = (i - 1 + tabs.length) % tabs.length;
+      else if (e.key === 'Home') j = 0;
+      else if (e.key === 'End') j = tabs.length - 1;
+      if (j === null) return;
+      e.preventDefault(); tabs[j].focus(); go(tabs[j].id.slice(2));
+    });
+    return nav;
+  }
+
+  function buildJourney(){
+    const sec = view('journey'), c = cust(), tmn = team();
+    sec.append(el('p', {class:'intro', text:t('journeyText', c, tmn)}));
+    hintEl = el('p', {class:'hint', hidden:true}); sec.append(hintEl);
+    bpScroll = null;
+    if (!columns.length) sec.append(el('p', {class:'empty', text:t('noColumns')}));
+    else {
+      const bp = el('div', {class:'bp'}); bp.style.setProperty('--n', columns.length);
+      const rows = [
+        {head:true},
+        {k:'evidence', name:'Physical evidence', sub:t('subEvidence', c), text:true},
+        {k:'action', name:'Customer actions', sub:t('subAction', c), text:true},
+        {sep:'Line of interaction'},
+        {k:'front', name:'Frontstage', sub:t('subFront', c)},
+        {sep:'Line of visibility', strong:true},
+        {k:'back', name:'Backstage', sub:t('subBack', tmn)},
+        {sep:'Line of internal interaction'},
+        {k:'api', name:'Support processes \u00b7 API', sub:t('subApi')},
+        {k:'data', name:'Support processes \u00b7 Data', sub:t('subData')},
+        {k:'ai', name:'Support processes \u00b7 AI', sub:t('subAi')},
+        {k:'external', name:'Support processes \u00b7 External services', sub:t('subExternal')}
+      ];
+      rows.forEach(L => {
+        if (L.sep) { bp.append(el('div', {class:'sep' + (L.strong ? ' strong' : ''), role:'separator'}, [el('span', {text:L.sep})])); return; }
+        if (L.head) {
+          bp.append(el('div', {class:'lab'}));
+          columns.forEach((col, i) => bp.append(el('div', {class:'head'}, [el('b', {text:String(i + 1).padStart(2, '0')}), str(col.name) || str(col.k)])));
+          return;
+        }
+        bp.append(el('div', {class:'lab'}, [el('b', {text:L.name}), el('small', {text:L.sub})]));
+        columns.forEach(col => {
+          const cell = el('div', {class:'cell'});
+          if (L.text) { if (col[L.k]) cell.append(el('p', {class:'txt', text:str(col[L.k])})); }
+          else {
+            pieces.filter(p => str(p.col) === str(col.k) && p.lane === L.k).forEach(p => cell.append(tank(p)));
+            const note = obj(notes[str(col.k)])[L.k];
+            if (note) cell.append(el('p', {class:'note', text:str(note)}));
+          }
+          bp.append(cell);
+        });
+      });
+      bpScroll = el('div', {class:'scroll', tabIndex:0, role:'region', 'aria-label':t('bpLabel')}, [bp]);
+      bpScroll.addEventListener('scroll', () => { hideTip(); }, {passive:true});
+      sec.append(bpScroll);
+    }
+    const base = pieces.filter(p => p.col === 'foundation');
+    if (base.length) {
+      const strip = el('div', {class:'strip'});
+      base.forEach(p => strip.append(tank(p)));
+      sec.append(el('div', {class:'block'}, [el('h2', {text:t('foundation')}), el('p', {text:t('foundationText', c)}), strip]));
+    }
+  }
+
+  function buildFlow(f, idx){
+    const sec = view('flow-' + (idx + 1));
+    const left = el('div', {class:'flow-left'});
+    if (f.approved !== true) left.append(el('p', {class:'banner', text:t('flowBanner')}));
+    const fl = el('div', {class:'flow'});
+    const st = arr(f.steps).filter(s => s && typeof s === 'object');
+    const arrow = txt => el('div', {class:'arrow', text:txt ? t('onfail') + str(txt) : ''});
+    st.forEach((s, j) => {
+      if (j) fl.append(arrow(st[j - 1].onfail));
+      const p = pcBy[str(s.id)];
+      let box;
+      if (p) {
+        box = tank(p);
+        box.querySelector('.nm').textContent = str(s.name) || str(p.name);
+        if (s.text) box.insertBefore(el('span', {class:'st-txt', text:str(s.text)}), box.querySelector('.meta'));
+      } else {
+        box = el('div', {class:'tank ghost'}, [el('span', {class:'nm', text:str(s.name) || str(s.id)}), s.text ? el('span', {class:'st-txt', text:str(s.text)}) : null]);
+      }
+      fl.append(el('div', {class:'step'}, [el('span', {class:'kind k-' + str(s.kind), text:tm('kinds', s.kind, str(s.kind))}), box]));
+    });
+    const last = st[st.length - 1];
+    if (last && last.onfail) fl.append(arrow(last.onfail));
+    left.append(fl);
+    const side = el('div', {class:'side'});
+    arr(f.notes).filter(n => n && typeof n === 'object').forEach(n => {
+      const b = el('div', {class:'block' + (n.alert ? ' need' : '')}, [el('h2', {text:str(n.title)})]);
+      if (n.text) b.append(el('p', {text:str(n.text)}));
+      if (arr(n.list).length) { const ol = el('ol', {class:'how'}); n.list.forEach(x => ol.append(el('li', {text:str(x)}))); b.append(ol); }
+      const tb = obj(n.table);
+      if (arr(tb.head).length) {
+        const table = el('table'), hr = el('tr');
+        tb.head.forEach(x => hr.append(el('th', {text:str(x), scope:'col'})));
+        const body = el('tbody');
+        arr(tb.rows).forEach(r => { const tr = el('tr'); arr(r).forEach(x => tr.append(el('td', {text:str(x)}))); body.append(tr); });
+        table.append(el('thead', {}, [hr]), body);
+        b.append(el('div', {class:'tscroll'}, [table]));
+      }
+      if (n.snippet) b.append(el('pre', {text:str(n.snippet)}));
+      side.append(b);
+    });
+    sec.append(el('div', {class:'fab'}, [left, side]));
+  }
+
+  function buildNext(){
+    const sec = view('next');
+    sec.append(el('p', {class:'intro', text:t('nextIntro')}));
+    const lg = el('div', {class:'legend'});
+    ['raise', 'new', 'fix', 'decide'].forEach(k => lg.append(el('span', {}, [el('b', {text:GLYPH[k]}), ' ' + tm('nextKinds', k)])));
+    sec.append(lg);
+    const ol = el('ol', {class:'nx-list'});
+    steps.forEach(s => {
+      const names = arr(s.pieces).map(x => pcBy[str(x)] ? str(pcBy[str(x)].name) : str(x)).join(' \u00b7 ');
+      const b = el('button', {type:'button', class:'nx k-' + str(s.kind)}, [
+        el('span', {class:'nx-n', text:glyph(s.kind) + ' ' + t('stepLower') + ' ' + str(s.n)}),
+        el('b', {text:str(s.title)}),
+        el('span', {class:'nx-meta', text:[tm('nextKinds', s.kind, str(s.kind)), tm('sizes', s.size, str(s.size)), str(s.who)].filter(Boolean).join(' \u00b7 ')}),
+        s.why ? el('span', {class:'nx-why', text:str(s.why)}) : null,
+        names ? el('span', {class:'nx-it', text:names}) : null
+      ]);
+      b.addEventListener('click', () => { setFilter('s:' + str(s.n)); go('journey'); const tabs = $('tabs'); if (tabs && tabs.scrollIntoView) tabs.scrollIntoView({block:'start'}); });
+      ol.append(el('li', {}, [b]));
+    });
+    sec.append(ol);
+  }
+
+  function buildGraph(){
+    const sec = view('graph');
+    sec.append(el('p', {class:'intro', text:t('graphIntro')}));
+    G = el('div', {class:'graph'}); gTanks = {};
+    svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('aria-hidden', 'true'); G.append(svg);
+    const keys = [];
+    if (pieces.some(p => p.col === 'foundation')) keys.push('foundation');
+    columns.forEach(c => keys.push(str(c.k)));
+    pieces.forEach(p => { if (p.col != null && keys.indexOf(str(p.col)) < 0) keys.push(str(p.col)); });
+    keys.forEach(k => {
+      const col = el('div', {class:'gcol'}, [el('h3', {text:colName(k)})]);
+      pieces.filter(p => str(p.col) === k).forEach(p => {
+        const tk = tank(p); gTanks[str(p.id)] = tk;
+        tk.addEventListener('mouseenter', () => light(str(p.id))); tk.addEventListener('focus', () => light(str(p.id)));
+        tk.addEventListener('mouseleave', () => light(null)); tk.addEventListener('blur', () => light(null));
+        col.append(tk);
+      });
+      G.append(col);
+    });
+    edges = [];
+    pieces.forEach(p => arr(p.deps).forEach(d => { if (pcBy[str(d)] && str(d) !== str(p.id)) edges.push([str(d), str(p.id)]); }));
+    const sc = el('div', {class:'scroll', tabIndex:0, role:'region', 'aria-label':t('graphLabel')}, [G]);
+    sc.addEventListener('scroll', hideTip, {passive:true});
+    sec.append(sc);
+  }
+  function drawGraph(){
+    if (!G || !svg || current !== 'graph') return;
+    svg.replaceChildren();
+    const b0 = G.getBoundingClientRect();
+    const pos = id => { const n = gTanks[id]; if (!n) return null; const r = n.getBoundingClientRect(); return {l:r.left - b0.left, r:r.right - b0.left, y:r.top - b0.top + r.height / 2}; };
+    edges.forEach(([a, b]) => {
+      const A = pos(a), B = pos(b); if (!A || !B) return;
+      let d;
+      if (Math.abs(A.l - B.l) < 4) d = 'M' + A.l + ',' + A.y + ' C' + (A.l - 22) + ',' + A.y + ' ' + (B.l - 22) + ',' + B.y + ' ' + B.l + ',' + B.y;
+      else if (A.l < B.l) { const m = (A.r + B.l) / 2; d = 'M' + A.r + ',' + A.y + ' C' + m + ',' + A.y + ' ' + m + ',' + B.y + ' ' + B.l + ',' + B.y; }
+      else { const m = (B.r + A.l) / 2; d = 'M' + A.l + ',' + A.y + ' C' + m + ',' + A.y + ' ' + m + ',' + B.y + ' ' + B.r + ',' + B.y; }
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('d', d); path.setAttribute('data-a', a); path.setAttribute('data-b', b);
+      svg.append(path);
+    });
+  }
+  function light(id){
+    if (!svg) return;
+    const near = {};
+    if (id) near[id] = true;
+    svg.querySelectorAll('path').forEach(p => {
+      const a = p.getAttribute('data-a'), b = p.getAttribute('data-b'), on = !!id && (a === id || b === id);
+      p.classList.toggle('on', on); p.style.opacity = id && !on ? .18 : 1;
+      if (on) { near[a] = true; near[b] = true; }
+    });
+    Object.keys(gTanks).forEach(k => gTanks[k].classList.toggle('dim', id ? !near[k] : !matches(pcBy[k])));
+  }
+
+  // a reference that starts with an https address links that address and keeps the rest ("https://... @ 652c14c") as text
+  function refCell(ref){
+    const m = /^(https:\/\/[^\s"'<>]+)(.*)$/i.exec(ref);
+    return m ? [ext(m[1], m[1]), m[2]] : [ref];
+  }
+  function buildSources(){
+    const sec = view('sources');
+    sec.append(el('p', {class:'intro', text:t('sourcesIntro')}));
+    const table = el('table', {class:'src'}), hr = el('tr');
+    t('srcCols').forEach(x => hr.append(el('th', {text:x, scope:'col'})));
+    const body = el('tbody');
+    sources.forEach(s => {
+      const ref = str(s.ref);
+      body.append(el('tr', {}, [
+        el('td', {text:tm('srcKinds', s.kind, str(s.kind))}),
+        el('td', {}, refCell(ref)),
+        el('td', {text:fmtDate(s.read)}),
+        el('td', {text:str(s.note)})
+      ]));
+    });
+    table.append(el('thead', {}, [hr]), body);
+    sec.append(el('div', {class:'tscroll', tabIndex:0, role:'region', 'aria-label':t('srcLabel')}, [table]));
+    const detail = (xs, key, group) => {
+      const n = {}, order = [];
+      xs.forEach(x => { const k = str(x[key]) || '?'; if (!has(n, k)) { n[k] = 0; order.push(k); } n[k] += 1; });
+      return order.length ? ' (' + order.map(k => n[k] + ' ' + tm(group, k, k)).join(', ') + ')' : '';
+    };
+    sec.append(el('p', {class:'muted', text:t('countPrs', prs.length, detail(prs, 'state', 'prState'))}));
+    sec.append(el('p', {class:'muted', text:t('countTickets', tickets.length, detail(tickets, 'stage', 'stages'))}));
+  }
+
+  function buildFooter(){
+    const f = el('footer', {class:'foot'});
+    f.append(el('p', {}, [el('b', {text:t('aliveTitle')}), ' ' + t('alive1')]), el('p', {text:t('alive2')}));
+    arr(D.footer).forEach(x => f.append(el('p', {text:str(x)})));
+    const pub = obj(D.published);
+    if (isHttps(pub.url)) f.append(el('p', {}, [t('published', pub.d ? fmtDate(pub.d) : ''), ext(pub.url, str(pub.url))]));
+    if (repo) f.append(el('p', {}, [t('repoLine') + ' ', ext(repo, repo.replace(/^https:\/\//i, ''))]));
+    return f;
+  }
+
+  // ---- the Decisions tab: owner decisions and asks ----------------------
+  const CHOICES = {decision:['yes', 'other', 'later'], approve:['yes', 'adjust', 'no'], task:['done', 'help', 'wont'], accept:['yes', 'adjust', 'no']};
+  const STYLE = {yes:'ok', done:'ok', other:'att', adjust:'att', help:'att', no:'bad', wont:'bad', later:'mute'};
+  const cards = pieces.filter(p => { const dz = obj(p.decision); return dz.state === 'open' && dz.who === 'owner'; })
+    .map(p => ({id:'d:' + str(p.id), type:'decision', kind:'decision', piece:p}))
+    .concat(asks.map(a => ({id:'a:' + str(a.id), type:'ask', kind:has(CHOICES, str(a.kind)) && a.kind !== 'decision' ? str(a.kind) : 'approve', ask:a})));
+  const DKEY = 'journey-map-answers:' + (str(P.short) || str(P.name) || 'map');
+  let marks = {};
+  (function(){
+    const raw = store.get(DKEY);
+    if (!raw) return;
+    try { const g = JSON.parse(raw); if (g && typeof g === 'object' && g.marks && typeof g.marks === 'object') marks = g.marks; } catch (e) { marks = {}; }
+  })();
+  let cardRefs = {};
+  const saveMarks = () => store.set(DKEY, JSON.stringify({v:1, marks:marks}));
+  const choiceLabel = (c, k) => { const g = obj(tm('choices', c.kind, {})); return has(g, k) ? g[k] : k; };
+  const cardTitle = c => c.type === 'decision' ? str(obj(c.piece.decision).question) : str(c.ask.title);
+  function mark(c, k){
+    const m = obj(marks[c.id]);
+    marks[c.id] = {choice:m.choice === k ? null : k, note:str(m.note), updated:new Date().toISOString()};
+    saveMarks(); paintDecisions();
+  }
+  function noteOn(c, v){
+    const m = obj(marks[c.id]);
+    marks[c.id] = {choice:m.choice || null, note:v, updated:new Date().toISOString()};
+    saveMarks();
+  }
+  function optionRow(o, dz){
+    o = obj(o);
+    const taken = dz.state === 'taken', hi = taken ? o.k === dz.chosen : o.k === dz.recommended;
+    const tag = taken && o.k === dz.chosen ? t('chosen') : o.k === dz.recommended ? t('recommended') : '';
+    return el('div', {class:'dzo' + (hi ? ' rec' : '')}, [el('b', {text:str(o.k)}), el('span', {}, [
+      str(o.name) + tag,
+      o.gain ? el('small', {text:t('gains') + str(o.gain)}) : null,
+      o.cost ? el('small', {text:t('costs') + str(o.cost)}) : null
+    ])]);
+  }
+  function card(c, i){
+    const hid = 'dc-h-' + i, m = obj(marks[c.id]);
+    const art = el('article', {class:'dc dc-' + c.kind, 'aria-labelledby':hid});
+    if (c.type === 'decision') {
+      const p = c.piece, dz = obj(p.decision);
+      art.append(el('p', {class:'eyebrow', text:t('dcDecisionEyebrow') + ' \u00b7 ' + (str(p.name) || str(p.id)) + ' \u00b7 ' + colName(p.col)}));
+      art.append(el('h3', {id:hid, text:str(dz.question)}));
+      arr(dz.options).forEach(o => art.append(optionRow(o, dz)));
+      if (dz.undo) art.append(el('p', {class:'muted', text:t('undo') + str(dz.undo)}));
+      art.append(el('p', {}, [pieceLinkLabel(p, t('openPiece'))]));
+    } else {
+      const a = c.ask;
+      art.append(el('p', {class:'eyebrow', text:tm('askKinds', c.kind)}));
+      art.append(el('h3', {id:hid, text:str(a.title)}));
+      if (a.why) art.append(el('h4', {text:t('dcWhy')}), el('p', {text:str(a.why)}));
+      if (a.effect) art.append(el('h4', {text:tm('dcEffect', c.kind)}), el('p', {text:str(a.effect)}));
+      if (a.recommend) art.append(el('p', {class:'dc-rec'}, [el('b', {text:t('dcRecommend')}), str(a.recommend)]));
+      const ps = arr(a.pieces).map(str).filter(x => pcBy[x]);
+      if (ps.length) { const pp = el('p', {class:'small'}, [t('dcPieces')]); ps.forEach((x, j) => { if (j) pp.append(' \u00b7 '); pp.append(pieceLink(pcBy[x])); }); art.append(pp); }
+    }
+    const ctrl = el('div', {class:'dc-ctrl', role:'group', 'aria-label':t('dcAnswerLabel') + ': ' + cardTitle(c)});
+    const buttons = CHOICES[c.kind].map(k => {
+      const b = el('button', {type:'button', class:'dc-btn dc-' + STYLE[k], text:choiceLabel(c, k), 'aria-pressed':m.choice === k, 'data-choice':k});
+      b.addEventListener('click', () => mark(c, k));
+      ctrl.append(b);
+      return b;
+    });
+    const tid = 'dc-n-' + i;
+    const ta = el('textarea', {class:'dc-note', id:tid, rows:2, placeholder:t('commentPh'), value:str(m.note), 'aria-label':t('commentLabel') + ': ' + cardTitle(c)});
+    ta.addEventListener('input', () => noteOn(c, ta.value));
+    art.append(ctrl, el('label', {htmlFor:tid, text:t('commentLabel')}), ta);
+    cardRefs[c.id] = {buttons:buttons};
+    return art;
+  }
+  function pieceLinkLabel(p, label){ const b = el('button', {type:'button', class:'lnk', text:label}); b.addEventListener('click', () => openSheet(p)); return b; }
+  function buildDecisions(){
+    const sec = view('decisions');
+    cardRefs = {};
+    sec.append(el('div', {class:'dc-top'}, [
+      el('h2', {text:t('dcTitle')}),
+      el('p', {class:'intro', text:t('dcIntro')}),
+      el('p', {class:'dc-sim', text:t('dcNote')}),
+      el('p', {class:'dc-count', id:'dc-count', role:'status'}),
+      el('p', {class:'muted small', text:storageOk ? t('dcSaved') : t('dcNoStorage')})
+    ]));
+    const cont = el('div', {class:'dc-cont'});
+    let i = 0;
+    [['decision', t('dcGroupDecisions'), t('dcGroupDecisionsText')], ['ask', t('dcGroupAsks'), t('dcGroupAsksText')]].forEach(([type, title, text]) => {
+      const mine = cards.filter(c => c.type === type);
+      if (!mine.length) return;
+      const g = el('section', {class:'dc-group'}, [el('h2', {text:title}), el('p', {class:'muted', text:text})]);
+      mine.forEach(c => { g.append(card(c, i)); i += 1; });
+      cont.append(g);
+    });
+    const out = el('textarea', {class:'dc-out', id:'dc-out', readOnly:true, rows:10});
+    const bBuild = el('button', {type:'button', class:'dc-btn primary', text:t('build')});
+    const bCopy = el('button', {type:'button', class:'dc-btn', text:t('copy')});
+    bBuild.addEventListener('click', () => { out.value = answersText(); });
+    bCopy.addEventListener('click', () => { if (!out.value) out.value = answersText(); copyText(out, bCopy); });
+    cont.append(el('section', {class:'dc-group'}, [
+      el('h2', {text:t('dcSend')}), el('p', {class:'muted', text:t('dcSendText')}),
+      el('div', {class:'dc-ctrl'}, [bBuild, bCopy]),
+      el('label', {htmlFor:'dc-out', class:'small muted', text:t('outLabel')}), out
+    ]));
+    sec.append(cont);
+  }
+  function answersText(){
+    const L = [t('txtHead', str(P.name), D.updated ? fmtDate(D.updated) : ''), ''];
+    let i = 0;
+    const one = c => {
+      i += 1;
+      const m = obj(marks[c.id]);
+      const ref = c.type === 'decision' ? t('txtPiece') + ': ' + str(c.piece.id) : t('txtAsk') + ': ' + str(c.ask.id);
+      L.push(i + '. ' + cardTitle(c) + ' [' + ref + ']');
+      let ans = m.choice ? choiceLabel(c, m.choice) : t('txtNone');
+      if (c.type === 'decision' && m.choice === 'yes') {
+        const dz = obj(c.piece.decision), o = arr(dz.options).filter(x => x && x.k === dz.recommended)[0];
+        if (o) ans += t('txtRec', str(o.k), str(o.name));
+      }
+      L.push('   ' + t('txtAnswer') + ans);
+      const note = str(m.note).trim();
+      if (note) L.push('   ' + t('txtComment') + note.replace(/\s*\n\s*/g, ' / '));
+    };
+    const dec = cards.filter(c => c.type === 'decision'), ak = cards.filter(c => c.type === 'ask');
+    if (dec.length) { L.push(t('txtDecisions')); dec.forEach(one); L.push(''); }
+    if (ak.length) { L.push(t('txtAsks')); ak.forEach(one); L.push(''); }
+    return L.join('\n').trim();
+  }
+  function copyText(area, btn){
+    const label = t('copy');
+    const done = txt => { btn.textContent = txt; setTimeout(() => { btn.textContent = label; }, 2200); };
+    const fallback = () => {
+      area.focus(); area.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      done(ok ? t('copied') : t('copyFail'));
+    };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(area.value).then(() => done(t('copied')), fallback); return; }
+    } catch (e) { /* falls back to selection */ }
+    fallback();
+  }
+  function paintDecisions(){
+    if (!cards.length) return;
+    let answered = 0;
+    cards.forEach(c => {
+      const m = obj(marks[c.id]);
+      if (m.choice) answered += 1;
+      const r = cardRefs[c.id];
+      if (r) r.buttons.forEach(b => b.setAttribute('aria-pressed', String(m.choice === b.getAttribute('data-choice'))));
+    });
+    const waiting = cards.length - answered;
+    const cnt = $('dc-count'); if (cnt) cnt.textContent = t('dcCount', answered, waiting);
+    const tab = $('t-decisions'); if (tab) tab.textContent = t('tabDecisionsN', waiting);
+    const w = $('waiting'); if (w) { w.textContent = t('waiting', waiting); w.classList.toggle('done', waiting === 0); }
+  }
+
+  // ---- the sheet of one piece -------------------------------------------
+  function openSheet(p){
+    if (!p) return;
+    hideTip();
+    const c = $('sheet-c'); c.replaceChildren();
+    const close = el('button', {type:'button', class:'x', text:t('close')});
+    close.addEventListener('click', closeSheet);
+    const n = lvl(p), cl = ceil(p);
+    const head = [close, el('p', {class:'eyebrow', text:colName(p.col) + ' \u00b7 ' + laneName(p.lane)}), el('h2', {id:'sheet-t', text:str(p.name) || str(p.id)})];
+    if (p.proposal) head.push(el('p', {class:'prop', text:t('proposal')}));
+    const dz = obj(p.decision);
+    if (p.decision) {
+      const taken = dz.state === 'taken';
+      const bx = el('div', {class:'dzbox'}, [el('b', {text:(taken ? t('decTaken') : t('decOpen')) + str(dz.question)})]);
+      arr(dz.options).forEach(o => bx.append(optionRow(o, dz)));
+      if (taken) bx.append(el('span', {class:'muted', text:t('decidedBy', fmtDate(dz.d), str(dz.by))}));
+      else if (dz.who === 'owner') {
+        const go2 = el('a', {href:'#decisions', text:t('goDecisions')}); go2.addEventListener('click', closeSheet);
+        bx.append(el('span', {class:'muted'}, [t('whoOwner') + ' ', cards.length ? go2 : null]));
+      } else bx.append(el('span', {class:'muted', text:t('whoTeam')}));
+      if (dz.undo) bx.append(el('span', {class:'muted', text:t('undo') + str(dz.undo)}));
+      head.push(bx);
+    }
+    if (p.leak) {
+      const lk = obj(p.leak), fx = pcBy[str(lk.fixed_by)];
+      const bx = el('div', {class:'lkbox'}, [el('b', {text:t('leakTitle')}), el('span', {text:str(lk.text)})]);
+      if (fx) bx.append(el('span', {class:'muted'}, [t('fixedBy'), pieceLink(fx), ' (' + levelName(lvl(fx)) + ')']));
+      else if (lk.fixed_by) bx.append(el('span', {class:'muted', text:t('fixedBy') + str(lk.fixed_by)}));
+      head.push(bx);
+    }
+    stepsOf(p.id).forEach(s => head.push(el('div', {class:'nxbox'}, [
+      el('b', {text:t('nextBox', str(s.n), str(tm('nextKinds', s.kind, str(s.kind))).toLowerCase(), str(s.title))}),
+      obj(s.here)[str(p.id)] ? el('span', {text:str(obj(s.here)[str(p.id)])}) : null
+    ])));
+    const g = el('div', {class:'gauge'}, [el('span', {text:t('gauge', levelName(n), n, cl)}), el('i')]);
+    g.style.setProperty('--f', fill(p));
+    const dl = el('dl');
+    const row = (label, body) => { if (body === null || body === undefined || body === '') return; dl.append(el('div', {}, [el('dt', {text:label}), el('dd', {}, [body])])); };
+    row(t('what'), str(p.what));
+    row(p.proposal ? t('howProposal') : t('how'), str(p.how));
+    const techs = arr(p.tech);
+    if (techs.length) {
+      const ul = el('ul', {class:'tec'});
+      techs.forEach(x => { const pair = Array.isArray(x) ? x : [x, '']; ul.append(el('li', {}, [el('b', {text:str(pair[0])}), el('span', {text:str(pair[1])})])); });
+      row(p.proposal ? t('techProposal') : t('tech'), ul);
+    }
+    const why = asList(p.why);
+    if (why.length) row(t('why'), list(why));
+    row(t('who'), str(p.who));
+    if (p.plan) row(t('plan'), isHttps(str(p.plan)) ? ext(str(p.plan), str(p.plan)) : str(p.plan));
+    if (p.live && typeof p.live === 'object') {
+      const lv = p.live, proof = el('span', {text:t('liveProof', fmtDate(lv.d), str(lv.how))});
+      if (isHttps(lv.url)) proof.append(' ', ext(lv.url, t('openLink')));
+      row(t('live'), proof);
+    }
+    if (p.commit && p.commit.h) row(t('lastCommit'), el('span', {}, [repoLink('/commit/' + encodeURIComponent(str(p.commit.h)), str(p.commit.h)), t('commitMeta', fmtDate(p.commit.d), str(p.commit.ref) || branch)]));
+    const lp = el('ul');
+    if (p.existing) lp.append(el('li', {text:t('existingLine')}));
+    arr(p.prs).forEach(x => {
+      const r = prBy[str(x)];
+      const bits = [r ? tm('prState', r.state, str(r.state)) : '?'];
+      if (r && r.files != null) bits.push(t('filesN', r.files));
+      if (r && (r.add != null || r.del != null)) bits.push('+' + str(r.add == null ? 0 : r.add) + ' \u2212' + str(r.del == null ? 0 : r.del));
+      lp.append(el('li', {}, [repoLink('/pull/' + encodeURIComponent(str(x)), 'PR ' + str(x) + (r && r.title ? ': ' + str(r.title) : '')), ' (' + bits.join(' \u00b7 ') + ')']));
+    });
+    if (!lp.children.length) lp.append(el('li', {text:t('none')}));
+    row(t('prs'), lp);
+    if (arr(p.tickets).length) {
+      const lt = el('ul');
+      arr(p.tickets).forEach(k => {
+        const r = tkBy[str(k)];
+        const label = str(k) + (r && r.title ? ': ' + str(r.title) : '');
+        const bits = r ? [str(r.status) || tm('stages', r.stage, str(r.stage)), str(r.tool), r.updated ? fmtDate(r.updated) : ''].filter(Boolean) : [];
+        lt.append(el('li', {}, [r && isHttps(r.url) ? ext(r.url, label) : label, bits.length ? ' (' + bits.join(' \u00b7 ') + ')' : '']));
+      });
+      row(t('tickets'), lt);
+    }
+    const files = arr(p.files);
+    if (files.length) {
+      const la = el('ul');
+      files.forEach(x => {
+        const pair = Array.isArray(x) ? x : [x, ''], path = str(pair[0]), ref = str(pair[1]) || branch;
+        la.append(el('li', {}, [repoLink('/blob/' + encodeURI(ref) + '/' + encodeURI(path.replace(/^\/+/, '')), path), t('branchOf', ref)]));
+      });
+      row(repo ? t('filesRepo') : t('files'), la);
+    }
+    if (p.snippet) row(t('snippet'), el('pre', {text:str(p.snippet)}));
+    const said = arr(p.said).filter(q => q && typeof q === 'object' && q.q);
+    if (said.length) {
+      const box = el('div');
+      said.forEach(q => box.append(el('blockquote', {}, [el('p', {text:'\u201c' + str(q.q) + '\u201d'}), el('p', {class:'by', text:'\u2014 ' + [str(q.who), str(q.src)].filter(Boolean).join(' \u00b7 ')})])));
+      row(t('said'), box);
+    }
+    row(t('missing'), str(p.missing));
+    if (p.unverified) row(t('unverified'), str(p.unverified));
+    const links = el('ul');
+    arr(p.deps).forEach(d => { const o = pcBy[str(d)]; if (o) links.append(el('li', {}, [t('needs'), pieceLink(o)])); });
+    pieces.filter(o => arr(o.deps).map(str).indexOf(str(p.id)) >= 0).forEach(o => links.append(el('li', {}, [t('usedBy'), pieceLink(o)])));
+    if (links.children.length) row(t('links'), links);
+    c.append.apply(c, head.concat([g, dl]));
+    if (!sheet.open) { try { sheet.showModal(); } catch (e) { sheet.setAttribute('open', ''); } }
+    sheet.scrollTop = 0;
+    close.focus();
+  }
+  function closeSheet(){ try { sheet.close(); } catch (e) { sheet.removeAttribute('open'); } }
+  sheet.addEventListener('click', e => { if (e.target === sheet) closeSheet(); });
+
+  // ---- tabs and rendering -----------------------------------------------
+  function scrollHint(){
+    if (!hintEl) return;
+    const fits = !bpScroll || bpScroll.scrollWidth <= bpScroll.clientWidth + 4;
+    hintEl.hidden = fits || current !== 'journey';
+    if (!fits) hintEl.textContent = t('scrollHint', columns.length);
+  }
+  function show(){
+    let h = '';
+    try { h = decodeURIComponent(window.location.hash.slice(1)); } catch (e) { h = ''; }
+    const names = views.map(v => v[0]);
+    // #card/<piece id> opens that piece's card over the journey: a link to one card can be shared
+    const deep = h.indexOf('card/') === 0 ? pieces.find(p => String(p.id) === h.slice(5)) : null;
+    const v = names.indexOf(h) >= 0 ? h : 'journey';
+    if (deep) setTimeout(() => openSheet(deep), 0);
+    current = v;
+    names.forEach(k => {
+      if (panels[k]) panels[k].hidden = k !== v;
+      const tb = $('t-' + k);
+      if (tb) { tb.setAttribute('aria-selected', String(k === v)); tb.tabIndex = k === v ? 0 : -1; }
+    });
+    hideTip();
+    scrollHint();
+    drawGraph();
+  }
+  function go(k){
+    if (window.location.hash.slice(1) !== k) window.location.hash = k;
+    show();
+  }
+  function setLang(L){
+    if (LANGS.indexOf(L) < 0 || L === lang) return;
+    lang = L;
+    store.set(LANG_KEY, L);
+    try {
+      const u = new URL(window.location.href);
+      if (u.searchParams.has('lang')) { u.searchParams.set('lang', L); window.history.replaceState(null, '', u.href); }
+    } catch (e) { /* the address stays as it was */ }
+    render();
+    const b = document.querySelector('.lang button[data-lang="' + L + '"]');
+    if (b) b.focus();
+  }
+  function render(){
+    try { document.documentElement.lang = lang === 'pt' ? 'pt-BR' : 'en'; } catch (e) { /* ignore */ }
+    hideTip();
+    if (sheet.open) closeSheet();
+    const app = $('app');
+    app.replaceChildren();
+    panels = {}; G = null; svg = null; gTanks = {}; bpScroll = null; hintEl = null;
+    views = [];
+    if (cards.length) views.push(['decisions', t('tabDecisions')]);
+    views.push(['journey', t('tabJourney')]);
+    flows.forEach((f, i) => views.push(['flow-' + (i + 1), str(f.name) || t('aiFlow')]));
+    if (steps.length) views.push(['next', t('tabNext')]);
+    views.push(['graph', t('tabGraph')]);
+    if (sources.length) views.push(['sources', t('tabSources')]);
+    const opts = filterOptions();
+    if (!opts.some(o => o[0] === filter)) filter = 'all';
+    app.append(buildHeader(opts), buildTabs());
+    if (cards.length) buildDecisions();
+    buildJourney();
+    flows.forEach(buildFlow);
+    if (steps.length) buildNext();
+    buildGraph();
+    if (sources.length) buildSources();
+    views.forEach(v => { if (panels[v[0]]) app.append(panels[v[0]]); });
+    app.append(buildFooter());
+    paintDecisions();
+    show();
+  }
+
+  window.addEventListener('hashchange', show);
+  window.addEventListener('resize', () => { scrollHint(); drawGraph(); });
+  window.addEventListener('scroll', hideTip, {passive:true});
+  render();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { scrollHint(); drawGraph(); });
+})();
+</script>
+</body>
+</html>

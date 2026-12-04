@@ -1,0 +1,11 @@
+[
+ {"number": 9, "title": "Try Supabase sign-in for customers", "state": "CLOSED", "additions": 6, "deletions": 1, "changedFiles": 2},
+ {"number": 8, "title": "Admin order board: list orders, mark ready and picked up", "state": "OPEN", "additions": 58, "deletions": 0, "changedFiles": 4},
+ {"number": 7, "title": "Pickup time slots", "state": "OPEN", "additions": 41, "deletions": 2, "changedFiles": 5},
+ {"number": 6, "title": "AI suggests cake messages", "state": "MERGED", "additions": 74, "deletions": 1, "changedFiles": 7},
+ {"number": 5, "title": "Order confirmation e-mail", "state": "MERGED", "additions": 27, "deletions": 2, "changedFiles": 4},
+ {"number": 4, "title": "Stripe webhook marks the order paid", "state": "MERGED", "additions": 49, "deletions": 1, "changedFiles": 5},
+ {"number": 3, "title": "Pay with Stripe Checkout", "state": "MERGED", "additions": 45, "deletions": 6, "changedFiles": 5},
+ {"number": 2, "title": "Orders: tables, API, checkout form and status page", "state": "MERGED", "additions": 112, "deletions": 1, "changedFiles": 6},
+ {"number": 1, "title": "Cake page with a message on the cake", "state": "MERGED", "additions": 47, "deletions": 0, "changedFiles": 3}
+]
