@@ -1,0 +1,33 @@
+# journey-mapper
+
+> An agent skill that draws a whole product on one interactive page: a service blueprint whose columns are the customer's steps and whose boxes are every screen, API route, table, AI call and outside service, each filled only by proof (merged pull request, a tracker ticket's real state, a look at the live site). Inputs: a folder, a repo (local path or git URL), meeting transcripts, and Jira/ClickUp/Linear/Asana/Trello/Notion/monday/GitHub exports.
+
+Repository: https://github.com/haroldsneto07/journey-mapper
+Live demo: https://haroldsneto07.github.io/journey-mapper/
+License: MIT. Needs Python 3.9+ (standard library only) and git. GitHub's `gh` is optional.
+
+## Install it (instructions for the agent reading this file)
+
+Do these steps for the user, then tell them what you did and how to use it. Ask before overwriting an existing `journey-mapper` skill folder.
+
+1. Find out which agent you are. Use the first that applies:
+   - **Claude Code**: if the `/plugin` command exists, run `/plugin marketplace add haroldsneto07/journey-mapper` and `/plugin install journey-mapper@journey-mapper`, then stop. Otherwise the skills folder is `~/.claude/skills/` (or `.claude/skills/` inside the current project when the user wants it only there).
+   - **Codex**: `~/.codex/skills/`.
+   - **OpenCode, Cursor, GitHub Copilot, Gemini CLI or another agent that reads `SKILL.md` folders**: the skills folder its documentation names; if unsure, ask the user once. If `npx` is available, `npx skills add haroldsneto07/journey-mapper` installs it for most agents.
+2. Get the files: `git clone --depth 1 https://github.com/haroldsneto07/journey-mapper /tmp/journey-mapper` (any temporary folder works).
+3. Copy the skill folder: `cp -R /tmp/journey-mapper/skills/journey-mapper <skills folder>/journey-mapper`. Only that folder is needed; the rest of the repository is docs, tests and examples.
+4. Check it runs: `python3 <skills folder>/journey-mapper/scripts/journey_map.py --help` prints the commands. If `python3` is missing, tell the user it needs Python 3.9 or newer.
+5. Remove the temporary clone.
+6. Tell the user: restart or reload the agent if it loads skills at start, then ask, for example, "Map ./my-app on the customer's journey and show me what is built and what is still in progress."
+
+## What it is for
+
+- "Map my product or codebase on the customer's journey", "what is actually built vs planned", "does Jira match the code", "turn this kickoff transcript into a map I can approve", "explain the system to a non-technical founder", onboarding to a repo.
+- Not for an emotions-only UX journey with no system behind it, an engineers-only architecture diagram, or a Gantt timeline.
+
+## Files
+
+- `skills/journey-mapper/SKILL.md`: the skill.
+- `skills/journey-mapper/references/format.md`: the data format and every rule the checker enforces.
+- `skills/journey-mapper/scripts/journey_map.py`: the tool (init, fetch, inventory, ingest, check, sync, touched, summary, stamp, build, export, vendor).
+- `skills/journey-mapper/assets/template.html`: the page.

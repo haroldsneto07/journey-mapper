@@ -5,15 +5,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Catering &#183; journey map</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: a header with the level ruler, the views (service blueprint, one tab per AI flow, next steps, decisions, graph, sources) and one side sheet per piece. Colour is kept for the water (level) and for the state of a PR or ticket. */
+/* Layout: one screen. A header row (title, views, what waits for the owner), then the open view filling the rest of the
+   viewport and scrolling inside its own panel. The Journey view is a toolbar, one suggested next step and the service
+   blueprint. Colour is kept for the water (level) and for the state of a PR or ticket. Two families: Inter and JetBrains Mono. */
 :root{
   --bg:#f1f4f7; --surface:#ffffff; --ink:#12253a; --muted:#55687d; --line:#d3dbe4;
   --water:#1f86c2; --water-soft:rgba(42,147,207,.20);
   --open:#9a5a06; --open-soft:rgba(190,120,20,.14); --merged:#1c7d55; --merged-soft:rgba(28,125,85,.13);
   --need:#9a3412; --need-soft:rgba(154,52,18,.10); --code-bg:#0f2033; --code-fg:#dbe7f3; --shadow:0 12px 40px rgba(18,37,58,.18);
-  --display:"Space Grotesk","Avenir Next","Segoe UI",sans-serif; --body:"Inter","Segoe UI",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --body:"Inter","Segoe UI",system-ui,sans-serif; --display:var(--body); --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
   color-scheme:light;
 }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
@@ -28,43 +30,84 @@
   --need:#f59e6b; --need-soft:rgba(245,158,107,.12); --code-bg:#0a121c; --code-fg:#d6e3f0; --shadow:0 12px 40px rgba(0,0,0,.5); color-scheme:dark }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--body);overflow-wrap:break-word}
-.wrap{max-width:1280px;margin:0 auto;padding-block:28px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
-h1,h2,h3,h4{font-family:var(--display);margin:0;text-wrap:balance;letter-spacing:-.01em}
-h1{font-size:clamp(26px,4vw,38px);line-height:1.08}
-h2{font-size:19px} h3{font-size:15px}
-p{margin:0} a{color:var(--water)} .muted{color:var(--muted)}
+html{-webkit-text-size-adjust:100%;font:15px/1.5 var(--body);color:var(--ink);background:var(--bg)}
+/* the page never scrolls: the body is one full-viewport column and each view scrolls inside its own panel */
+body{margin:0;background:var(--bg);color:var(--ink);overflow-wrap:break-word;height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column}
+button,select,textarea,input,option,optgroup{font-family:inherit}
+#app{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+h1,h2,h3,h4{font-family:var(--display);font-weight:700;margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:17px;line-height:1.15}
+h2{font-size:18px;line-height:1.25} h3{font-size:15px}
+p{margin:0} a{color:var(--water)} .muted{color:var(--muted)} .small{font-size:12.5px}
 .eyebrow{font:600 11px/1.4 var(--body);letter-spacing:.09em;text-transform:uppercase;color:var(--muted);overflow-wrap:anywhere}
-header.top{display:grid;gap:14px;min-width:0}
-.toprow{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
-.lang{display:flex;gap:6px}
-.lang .chip{padding:7px 11px;font:600 12px/1 var(--body);letter-spacing:.04em}
-.lede,.intro{max-width:72ch;color:var(--muted)}
-.hint{font-size:13px;color:var(--muted)}
-.ruler{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
-.lv{position:relative;overflow:hidden;isolation:isolate;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);padding:9px 10px 9px 17px;min-height:66px;display:grid;align-content:space-between;gap:2px}
-.lv b{font:700 20px/1 var(--display);font-variant-numeric:tabular-nums}
-.lv span{font-size:12px;line-height:1.25;font-weight:600}
-.lv small{font-size:11px;color:var(--muted);line-height:1.25}
-.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.chip{font:500 13px/1 var(--body);border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 13px;cursor:pointer}
-.chip[aria-pressed="true"],.tab[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1.5px solid var(--line);padding-bottom:10px;scroll-margin-top:12px}
-.tab{font:600 14px/1 var(--display);border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:9px;padding:10px 16px;cursor:pointer}
-button:focus-visible,a:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2.5px solid var(--water);outline-offset:2px}
-.view{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0}
-.view:focus-visible{outline-offset:6px}
-.waiting{justify-self:start;width:fit-content;max-width:100%;font:600 14px/1.3 var(--display);color:var(--open);background:var(--open-soft);border:1.5px solid var(--open);border-radius:10px;padding:9px 14px;text-decoration:none}
-.waiting.done{color:var(--merged);background:var(--merged-soft);border-color:var(--merged)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+button:focus-visible,a:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2.5px solid var(--water);outline-offset:2px}
+/* one header row: name, the views (Journey first), what waits for the owner, language, print */
+header.top{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:calc(10px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));min-width:0}
+.brand{display:grid;gap:1px;min-width:0}
+.brand .eyebrow{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10.5px}
+.seg{display:flex;align-items:center;gap:2px;padding:3px;border:1.5px solid var(--line);border-radius:11px;background:var(--surface);overflow-x:auto;max-width:100%;scrollbar-width:none}
+.seg::-webkit-scrollbar{display:none}
+.seg a{font:600 13.5px/1 var(--display);color:var(--muted);text-decoration:none;padding:8px 13px;border-radius:8px;white-space:nowrap}
+.seg a:first-child{font-weight:700;color:var(--ink)}
+.seg a:hover{background:var(--bg);color:var(--ink)}
+.seg a[aria-current="page"]{background:var(--ink);color:var(--bg)}
+.seg select{border:0;background:transparent;font:600 13.5px/1 var(--display);color:var(--muted);padding:7px 6px;min-height:0;border-radius:8px;max-width:200px}
+.seg select.on{background:var(--ink);color:var(--bg)}
+.acoes{display:flex;align-items:center;gap:6px;margin-left:auto}
+.acao{display:inline-flex;align-items:center;gap:7px;font:600 13.5px/1 var(--display);text-decoration:none;color:var(--ink);border:1.5px solid var(--line);background:var(--surface);border-radius:9px;padding:8px 12px;min-height:36px;white-space:nowrap}
+.acao .n{font:700 11.5px/1 var(--mono);background:var(--line);color:var(--ink);border-radius:999px;padding:3px 7px}
+.acao.hot{border-color:var(--open);color:var(--open);background:var(--open-soft)}
+.acao.hot .n{background:var(--open);color:var(--surface)}
+.acao[aria-current="page"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.acao[aria-current="page"] .n{background:var(--bg);color:var(--ink)}
+.quiet{font:600 12.5px/1 var(--body);color:var(--muted);background:none;border:1.5px solid transparent;border-radius:8px;padding:8px 9px;min-height:34px;cursor:pointer;white-space:nowrap}
+.quiet:hover{color:var(--ink);border-color:var(--line)}
+.lang{display:flex;border:1.5px solid var(--line);border-radius:8px;overflow:hidden}
+.lang button{font:600 11.5px/1 var(--body);letter-spacing:.04em;border:0;background:transparent;color:var(--muted);padding:8px 9px;min-height:31px;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--bg);color:var(--ink)}
+/* the views */
+.view{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:8px;padding:0 max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));min-width:0}
+.pane{flex:1 1 auto;min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain}
+.pane.box{border:1.5px solid var(--line);border-radius:12px;background:var(--surface)}
+.pane.text{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:16px;padding:4px 2px 16px}
+.intro{max-width:72ch;color:var(--muted);font-size:14px}
+/* the toolbar over the map: one dropdown, a count, the legend, how to read */
+.ferr{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;min-width:0;position:relative}
+.ferr label{font:600 11px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+select{font:500 14px/1.2 var(--body);color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:9px;padding:7px 10px;min-height:36px;max-width:min(360px,100%)}
+.dest-n{font:600 13px/1 var(--body);color:var(--water);font-variant-numeric:tabular-nums;white-space:nowrap}
+.leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--muted);align-items:center}
+.leg>span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.leg b{font:700 13px/1 var(--display);color:var(--ink);font-variant-numeric:tabular-nums}
+i.tk{--f:0;display:inline-block;flex:none;width:12px;height:15px;border:1.5px solid var(--line);border-radius:3px;background:linear-gradient(to top,var(--water) calc(var(--f)*100%),transparent 0)}
+i.tk[data-n="2"]{background:linear-gradient(to top,transparent calc(var(--f)*100%),var(--surface) 0),repeating-linear-gradient(0deg,var(--water) 0 2px,transparent 2px 4px)}
+.como{margin-left:auto;position:relative;font-size:13px}
+.como summary{cursor:pointer;color:var(--water);font-weight:600;list-style:none;padding:6px 2px;white-space:nowrap}
+.como summary::-webkit-details-marker{display:none}
+.como>div{position:absolute;right:0;top:calc(100% + 4px);z-index:20;width:min(460px,calc(100vw - 32px));max-height:calc(100vh - 170px);max-height:calc(100dvh - 170px);overflow:auto;background:var(--surface);border:1.5px solid var(--line);border-radius:10px;box-shadow:var(--shadow);padding:14px 16px;display:grid;gap:10px;color:var(--ink);line-height:1.45}
+.como .scale{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.como .scale li{display:grid;grid-template-columns:14px minmax(0,1fr);gap:8px;align-items:start}
+.como .scale i.tk{margin-top:2px}
+.como a{overflow-wrap:anywhere}
+/* one suggested next step: a slim line, not a card */
+.nba{flex:none;display:flex;align-items:center;gap:10px;min-width:0;border-left:3px solid var(--water);padding:3px 0 3px 10px}
+.nba-k{font:600 11.5px/1 var(--mono);color:var(--muted);white-space:nowrap}
+.nba-t{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13.5px;line-height:1.35}
+.nba-t b{font-weight:600}
+.nba-t span{color:var(--muted)}
+.bd{border-color:var(--line);color:var(--ink)}
+.bd[aria-pressed="true"]{background:var(--water-soft);border-color:var(--water)}
+.nba-x{font:500 18px/1 var(--body);color:var(--muted);background:none;border:0;border-radius:8px;width:34px;height:34px;cursor:pointer;flex:none}
+.nba-x:hover{color:var(--ink);background:var(--surface)}
 /* the water tank */
-.tank,.lv{--f:0}
+.tank,i.tk{--f:0}
 .tank{position:relative;overflow:hidden;isolation:isolate;width:100%;text-align:left;font:inherit;color:var(--ink);border:1.5px solid var(--line);border-radius:10px;background:var(--surface);padding:9px 10px 9px 17px;min-height:70px;display:grid;gap:6px;align-content:space-between;cursor:pointer;transition:opacity .2s,border-color .2s}
-.tank::before,.lv::before{content:"";position:absolute;inset:auto 0 0 0;height:calc(var(--f)*100%);background:var(--water-soft);z-index:-1;transition:height .5s ease}
-.tank::after,.lv::after{content:"";position:absolute;left:0;bottom:0;width:7px;height:calc(var(--f)*100%);background:var(--water);z-index:-1;transition:height .5s ease}
-.tank[data-n="2"]::before,.lv[data-n="2"]::before{background:repeating-linear-gradient(135deg,var(--water-soft) 0 6px,transparent 6px 13px)}
-.tank[data-n="2"]::after,.lv[data-n="2"]::after{background:repeating-linear-gradient(0deg,var(--water) 0 5px,transparent 5px 9px)}
-.tank .nm,.tank .meta,.tank .st-txt,.lv b,.lv span,.lv small{text-shadow:0 0 4px var(--surface),0 0 2px var(--surface)}
+.tank::before{content:"";position:absolute;inset:auto 0 0 0;height:calc(var(--f)*100%);background:var(--water-soft);z-index:-1;transition:height .5s ease}
+.tank::after{content:"";position:absolute;left:0;bottom:0;width:7px;height:calc(var(--f)*100%);background:var(--water);z-index:-1;transition:height .5s ease}
+.tank[data-n="2"]::before{background:repeating-linear-gradient(135deg,var(--water-soft) 0 6px,transparent 6px 13px)}
+.tank[data-n="2"]::after{background:repeating-linear-gradient(0deg,var(--water) 0 5px,transparent 5px 9px)}
+.tank .nm,.tank .meta,.tank .st-txt{text-shadow:0 0 4px var(--surface),0 0 2px var(--surface)}
 .tank:hover{border-color:var(--water)}
 .tank.ghost{cursor:default}
 .tank .nm{font:600 13.5px/1.25 var(--display)}
@@ -80,13 +123,13 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,[tabindex]:focus-vis
 .nxb,.lkb,.qb{font:600 10.5px/1 var(--mono);border-radius:5px;padding:3px 5px;white-space:nowrap}
 .nxb{background:var(--water-soft);color:var(--ink)} .lkb{background:var(--need-soft);color:var(--need)} .qb{background:var(--open-soft);color:var(--open)}
 .tank.leak{border-style:dashed;border-color:var(--need)}
-/* the service blueprint */
-.scroll{overflow-x:auto;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);min-width:0}
+/* the service blueprint: it fills the rest of the screen and scrolls both ways, steps pinned on top, lanes pinned on the left */
 .bp{display:grid;grid-template-columns:150px repeat(var(--n),minmax(236px,1fr));min-width:calc(150px + var(--n) * 236px)}
 .bp .lab{position:sticky;left:0;z-index:2;background:var(--surface);border-right:1.5px solid var(--line);padding:10px;display:grid;gap:2px;align-content:start}
 .bp .lab b{font:600 12.5px/1.2 var(--display)} .bp .lab small{font-size:11px;color:var(--muted);line-height:1.25}
+.bp .lab.corner{top:0;z-index:3;border-bottom:1.5px solid var(--ink)}
 .bp .cell{padding:8px;display:grid;gap:8px;align-content:start;border-right:1px dashed var(--line);min-width:0}
-.bp .head{font:600 13px/1.2 var(--display);padding:12px 8px 10px;border-bottom:1.5px solid var(--ink);border-right:1px dashed var(--line)}
+.bp .head{position:sticky;top:0;z-index:1;background:var(--surface);font:600 13px/1.2 var(--display);padding:10px 8px 9px;border-bottom:1.5px solid var(--ink);border-right:1px dashed var(--line)}
 .bp .head b{font:500 11px var(--mono);color:var(--muted);display:block;margin-bottom:3px}
 .bp .txt{font-size:12.5px;color:var(--muted);line-height:1.4}
 .bp .note{font-size:12px;line-height:1.4;color:var(--muted);border:1px dashed var(--line);border-radius:8px;padding:8px 9px}
@@ -94,8 +137,11 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,[tabindex]:focus-vis
 .bp .sep.strong{border-top:2.5px solid var(--ink)}
 .bp .sep span{position:sticky;left:10px;display:inline-block;transform:translateY(-58%);background:var(--surface);padding:0 8px;font:600 10.5px/1.6 var(--body);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
 .bp .sep.strong span{color:var(--ink)}
-.empty{font-size:13.5px;color:var(--muted);border:1.5px dashed var(--line);border-radius:10px;padding:12px 14px;max-width:72ch}
+.bp .found{grid-column:2/-1;border-right:0}
+.bp .found>p{font-size:12px;color:var(--muted);line-height:1.4;max-width:80ch}
+.empty{font-size:13.5px;color:var(--muted);border:1.5px dashed var(--line);border-radius:10px;padding:12px 14px;max-width:72ch;margin:12px}
 .strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.empty+.strip{margin:0 12px 12px}
 /* an AI flow */
 .fab{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:start}
 .flow-left{display:grid;gap:14px;min-width:0}
@@ -155,6 +201,13 @@ dialog::backdrop{background:rgba(8,16,26,.45)}
 .gauge{display:grid;gap:7px;font:600 14px var(--display);--f:0}
 .gauge i{display:block;position:relative;overflow:hidden;height:12px;border-radius:6px;background:var(--line)}
 .gauge i::before{content:"";position:absolute;inset:0 auto 0 0;width:calc(var(--f)*100%);background:var(--water)}
+/* ask the agent: the conversation is where decisions happen; the sheet hands it a ready question */
+.ask{display:grid;gap:8px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 0}
+.ask h3{font:600 11px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.ask .qs{display:flex;flex-wrap:wrap;gap:6px}
+.ask .qs button{font:500 13px/1.25 var(--body);text-align:left;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:8px 10px;min-height:36px;cursor:pointer}
+.ask .qs button:hover{border-color:var(--water)}
+.ask textarea{width:100%;font:12.5px/1.45 var(--mono);color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;resize:vertical}
 pre{margin:0;background:var(--code-bg);color:var(--code-fg);font:12px/1.55 var(--mono);font-variant-ligatures:none;padding:12px;border-radius:9px;overflow-x:auto;white-space:pre;max-width:100%}
 .lnk{font:inherit;color:var(--water);background:none;border:0;padding:0;margin:0;text-decoration:underline;text-underline-offset:2px;cursor:pointer;text-align:left}
 .dzbox,.lkbox,.nxbox{display:grid;gap:6px;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13.5px;min-width:0}
@@ -163,13 +216,10 @@ pre{margin:0;background:var(--code-bg);color:var(--code-fg);font:12px/1.55 var(-
 .dzo.rec{border-color:var(--water);background:var(--water-soft)}
 .dzo small{display:block;color:var(--muted);font-size:12.5px;line-height:1.35}
 .tip{position:fixed;z-index:50;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12px;line-height:1.4;padding:7px 9px;border-radius:7px;max-width:260px;white-space:pre-line}
-.foot{font-size:13px;color:var(--muted);display:grid;gap:6px;max-width:80ch;border-top:1.5px solid var(--line);padding-top:16px;min-width:0}
-.foot a{overflow-wrap:anywhere}
-/* the Decisions tab */
+/* the Decisions view */
 .dc-top{display:grid;gap:10px}
 .dc-sim{border-left:4px solid var(--open);background:var(--open-soft);padding:10px 14px;border-radius:0 10px 10px 0;max-width:80ch}
 .dc-count{font:600 14px/1.3 var(--display)}
-.small{font-size:12.5px}
 .dc-cont{display:grid;gap:26px}
 .dc-group{display:grid;gap:12px;min-width:0}
 .dc{border:1.5px solid var(--line);border-left:6px solid var(--line);border-radius:12px;background:var(--surface);padding:14px 16px;display:grid;gap:8px;max-width:980px;min-width:0}
@@ -189,11 +239,50 @@ pre{margin:0;background:var(--code-bg);color:var(--code-fg);font:12px/1.55 var(-
 .dc label{font:600 12px/1.2 var(--body);color:var(--muted)}
 @media (max-width:860px){
   .fab{grid-template-columns:1fr}
-  .ruler{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .bp{grid-template-columns:104px repeat(var(--n),minmax(172px,1fr));min-width:calc(104px + var(--n) * 172px)}
-  .bp .lab{padding:8px}
+  html:not(.export) .bp{grid-template-columns:104px repeat(var(--n),minmax(172px,1fr));min-width:calc(104px + var(--n) * 172px)}
+  html:not(.export) .bp .lab{padding:8px}
+  html:not(.export) .bp .lab small{display:none}
+  header.top{gap:6px 10px}
+  .brand{flex:1 1 0;min-width:0}
+  .seg{order:3;width:100%}
+  .seg a{flex:1 0 auto;text-align:center;padding:8px 10px}
+}
+@media (max-width:600px){
+  .acoes .print{display:none}
+  .ferr{gap:6px 10px}
+  .ferr label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .ferr select{flex:1 1 180px;min-width:0;max-width:100%}
+  .leg{gap:4px 10px}
+  .leg .ln{display:none}
+  .nba{align-items:center}
+  .nba-t{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:13px}
+  .nba .bd{padding:7px 8px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+<style id="xcss" media="print">
+/* Print and export (?export=1): no viewport limits, the whole blueprint laid out, header reduced to title, project and date, light theme. */
+@page{size:landscape;margin:10mm}
+:root:root:root{
+  --bg:#f1f4f7; --surface:#ffffff; --ink:#12253a; --muted:#55687d; --line:#d3dbe4;
+  --water:#1f86c2; --water-soft:rgba(42,147,207,.20);
+  --open:#9a5a06; --open-soft:rgba(190,120,20,.14); --merged:#1c7d55; --merged-soft:rgba(28,125,85,.13);
+  --need:#9a3412; --need-soft:rgba(154,52,18,.10); --code-bg:#0f2033; --code-fg:#dbe7f3; --shadow:none; color-scheme:light }
+*{transition:none!important;animation:none!important}
+html,body{height:auto!important;overflow:visible!important}
+body{display:block;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#app{display:block}
+header.top{padding:16px 16px 10px}
+header.top .seg,header.top .acoes,.ferr,.nba,.tip,.ask{display:none!important}
+.view{display:block;padding:0 16px 16px}
+.view>*+*{margin-top:10px}
+.pane{overflow:visible!important;height:auto;max-height:none}
+.pane.box.mapa{width:max-content;min-width:100%}
+.bp{grid-template-columns:150px repeat(var(--n),236px)!important;min-width:calc(150px + var(--n) * 236px)!important}
+.bp .lab,.bp .head,.bp .sep span{position:static}
+dialog{position:absolute;top:0;right:0;left:auto;margin:0;height:auto;max-height:none;overflow:visible;box-shadow:none;border-left:1.5px solid var(--line);z-index:30}
+dialog::backdrop{background:transparent}
+.sheet .x{display:none}
 </style>
 </head>
 <body>
@@ -1528,7 +1617,7 @@ pre{margin:0;background:var(--code-bg);color:var(--code-fg);font:12px/1.55 var(-
 }
 </script>
 
-<div class="wrap" id="app"></div>
+<div id="app"></div>
 
 <dialog id="sheet" aria-labelledby="sheet-t"><div class="sheet" id="sheet-c"></div></dialog>
 <div class="tip" id="tip" role="tooltip" hidden></div>
@@ -1569,6 +1658,7 @@ pre{margin:0;background:var(--code-bg);color:var(--code-fg);font:12px/1.55 var(-
   const glyph = k => has(GLYPH, str(k)) ? GLYPH[k] : '\u2192';
   const prClass = n => { const p = prBy[str(n)], s = p ? str(p.state) : ''; return s === 'open' ? 'open' : s === 'merged' ? 'merged' : 'closed'; };
   const tkClass = k => { const r = tkBy[str(k)], s = r ? str(r.stage) : ''; return (s === 'doing' || s === 'review') ? 'open' : (s === 'done' || s === 'released') ? 'merged' : 'muted'; };
+  const firstSentence = s => { const x = str(s).trim(), m = /^(.+?[.!?])(\s|$)/.exec(x); return m ? m[1] : x; };
 
   // ---- storage: every access may fail (private window, blocked site data) --
   const store = {
@@ -1576,27 +1666,40 @@ pre{margin:0;background:var(--code-bg);color:var(--code-fg);font:12px/1.55 var(-
     set(k, v){ try { window.localStorage.setItem(k, v); return true; } catch (e) { return false; } }
   };
   const storageOk = (function(){ try { const k = '__journey_map_probe'; window.localStorage.setItem(k, '1'); window.localStorage.removeItem(k); return true; } catch (e) { return false; } })();
+  const MAPKEY = str(P.short) || str(P.name) || 'map';
+
+  // ---- export mode: ?export=1 (and print) lays the whole blueprint out for a capture --
+  const exportMode = (function(){ try { return /^(1|true|yes)$/i.test(new URLSearchParams(window.location.search).get('export') || ''); } catch (e) { return false; } })();
+  if (exportMode) {
+    document.documentElement.classList.add('export');
+    document.documentElement.setAttribute('data-theme', 'light');
+    const xc = document.getElementById('xcss'); if (xc) xc.media = 'all';
+  }
 
   // ---- words ------------------------------------------------------------
   // PT: "de o cliente" reads "do cliente": the article of the name contracts with the preposition
   const de = x => { const m = /^(o|a|os|as)\s+(.+)$/i.exec(x); return m ? ({o:'do', a:'da', os:'dos', as:'das'})[m[1].toLowerCase()] + ' ' + m[2] : 'de ' + x; };
   const T = {
     en: {
-      language:'Language', h1:'Journey map', updated:'updated', reviewed:'reviewed',
+      language:'Language', h1:'Journey map', updated:'updated',
+      reviewedLine:d => 'All the evidence was last read against this map on ' + d + '.',
       lede:'Each box is a piece of the product, placed on the step of the journey it serves. Like a water tank, it fills as the piece moves up a level: plan approved, code in progress, merged on the main branch, live. Hover a box to see its pull requests and tickets; click it to open its card, with how it works, technologies, reasons, files and a piece of the code.',
-      rulerLabel:'How many pieces are at each level',
+      rulerLabel:'How many pieces are at each level', scaleTitle:'The five levels',
       levels:[['Not started', 'Nothing built yet.'], ['Planned', 'The owner approved a plan or design.'], ['In progress', 'Code being written or waiting for review.'], ['Built', 'Merged on the main branch.'], ['Live', 'Published and looked at.']],
-      filterLabel:'Highlight the boxes of one step, pull request or ticket', moreFilters:'More filters', fewerFilters:'Fewer filters', all:'Everything', inCode:'in code', inCodeChip:'In code, no trail', step:'Step', stepLower:'step',
-      tabsLabel:'Views', tabJourney:'Journey', tabNext:'Next steps', tabDecisions:'Decisions', tabGraph:'Graph', tabSources:'Sources', aiFlow:'AI flow',
-      tabDecisionsN:n => 'Decisions (' + n + ')',
-      waiting:n => n === 0 ? 'Everything is answered: copy your answers' : n === 1 ? '1 item waits for you' : n + ' items wait for you',
+      highlight:'Highlight', all:'Everything', inCode:'in code', inCodeChip:'In code, no trail', stepLower:'step',
+      hlSteps:'Next steps', hlPrs:'Pull requests', hlTickets:'Tickets',
+      countAll:n => n + ' pieces', countSome:(n, all) => n + ' of ' + all + ' pieces',
+      howToRead:'How to read',
+      tabsLabel:'Views', tabJourney:'Journey', tabNext:'Next steps', tabDecisions:'Decisions', tabGraph:'Graph', tabSources:'Sources', aiFlow:'AI flow', aiFlows:'AI flows',
+      waitingN:n => n === 1 ? 'waits for you' : 'wait for you', waitingNone:'All answered', waitingTitle:'Decisions: what waits for you',
+      print:'Print',
+      nbaLabel:'Suggested next step', showOnMap:'Show on map', dismiss:'Dismiss this suggestion',
       defCustomer:'the customer', defTeam:'the team',
-      journeyText:(c, tm) => 'Service blueprint. The columns are the steps ' + c + ' takes. In each step every lane is filled: the screen ' + c + ' sees (frontstage), what ' + tm + ' does behind it (backstage) and, in the support processes, the API, the data, the AI and the outside services. Each box shows its main technology and file. Where there is nothing, a note says why.',
+      journeyText:(c, tm) => 'Service blueprint. The columns are the steps ' + c + ' takes. In each step every lane is filled: the screen ' + c + ' sees (frontstage), what ' + tm + ' does behind it (backstage) and, in the support processes, the API, the data, the AI and the outside services. Each box shows its main technology and file. Where there is nothing, a note says why. The map scrolls both ways inside its frame; the steps stay on top and the lanes on the left.',
       noColumns:'This map has no steps yet.',
-      scrollHint:n => 'There are ' + n + ' steps and not all of them fit on the screen: scroll the table sideways.',
-      bpLabel:'Service blueprint, scrolls sideways', graphLabel:'Dependency graph, scrolls sideways', srcLabel:'Sources table',
+      bpLabel:'Service blueprint, scrolls both ways', graphLabel:'Dependency graph, scrolls both ways', srcLabel:'Sources table',
       subEvidence:c => 'what ' + c + ' touches', subAction:c => 'what ' + c + ' does', subFront:c => 'the screen ' + c + ' sees', subBack:tm => 'what ' + tm + ' does behind it',
-      subApi:'server: routes and rules', subData:'database: tables', subAi:'calls to AI models', subExternal:'outside services',
+      subApi:'server: routes and rules', subData:'database: tables', subAi:'calls to AI models', subExternal:'outside services', subFoundation:'working tools',
       foundation:'Foundation', foundationText:c => 'Working tools. They are not part of the service ' + c + ' receives, but everything above depends on them.',
       prState:{open:'open', merged:'merged', closed:'closed'},
       stages:{backlog:'backlog', todo:'to do', doing:'doing', review:'in review', done:'done', released:'released', canceled:'canceled'},
@@ -1628,9 +1731,16 @@ pre{margin:0;background:var(--code-bg);color:var(--code-fg);font:12px/1.55 var(-
       links:'Connections', needs:'needs: ', usedBy:'used by: ', gauge:(name, n, c) => name + ' \u00b7 level ' + n + ' of ' + c,
       decOpen:'Open decision: ', decTaken:'Decision taken: ', recommended:' (recommended)', chosen:' (chosen)', gains:'Gains: ', costs:'Costs: ',
       decidedBy:(d, by) => 'Decided on ' + d + (by ? ' by ' + by : '') + '.',
-      whoOwner:'Who decides: you, in the Decisions tab.', whoTeam:'Who decides: the team, inside this lane.', goDecisions:'Go to Decisions', undo:'Undo: ',
+      whoOwner:'Who decides: you, in Decisions.', whoTeam:'Who decides: the team, inside this lane.', goDecisions:'Go to Decisions', undo:'Undo: ',
       leakTitle:'Known leak', fixedBy:'Fixed by: ', nextBox:(n, k, title) => 'Next step ' + n + ' (' + k + '): ' + title,
       lanes:{front:'Frontstage', back:'Backstage', api:'Support processes \u00b7 API', data:'Support processes \u00b7 Data', ai:'Support processes \u00b7 AI', external:'Support processes \u00b7 External services', tool:'Working tool'},
+      askTitle:'Ask the agent', askHint:'Copies a question about this piece. Paste it into the conversation.', askOut:'The question, ready to paste into the conversation',
+      askWhy:'Why is this at this level?', askLive:'What would make this live?', askBreak:'What breaks if this changes?',
+      askMap:name => name ? 'On the journey map of ' + name : 'On the journey map',
+      askWhyP:(m, ref, n, c, lv) => m + ', the piece ' + ref + ' is at level ' + n + ' of ' + c + ' (' + lv + '). Why is it at this level? Point me to the evidence: pull requests, tickets, files or recorded checks.',
+      askLiveP:(m, ref, lv, top) => m + ', what would it take to bring the piece ' + ref + ' from ' + lv + ' to ' + top + '? List the steps in order and tell me what I have to decide or do myself.',
+      askTopP:(m, ref, lv) => m + ', the piece ' + ref + ' is already at its top level (' + lv + '). What keeps it there, and how do I check that it still works?',
+      askBreakP:(m, ref, cu) => m + ', what breaks if the piece ' + ref + ' changes? Name the pieces that depend on it and what ' + cu + ' would notice.',
       dcTitle:'What waits for you',
       dcIntro:'Each card is a choice or a request that only you can answer. Mark an answer and write anything you want in the comment. When you are done, build your answers, copy them and paste them into the conversation.',
       dcNote:'A click on this page never authorizes anything by itself: nothing happens until you paste your answers into the conversation.',
@@ -1652,21 +1762,25 @@ pre{margin:0;background:var(--code-bg);color:var(--code-fg);font:12px/1.55 var(-
       txtDecisions:'Decisions', txtAsks:'Requests', txtAnswer:'Answer: ', txtComment:'Comment: ', txtNone:'(no answer yet)', txtRec:(k, n) => ' (' + k + ': ' + n + ')', txtPiece:'piece', txtAsk:'ask'
     },
     pt: {
-      language:'Idioma', h1:'Mapa da jornada', updated:'atualizado em', reviewed:'revisto em',
+      language:'Idioma', h1:'Mapa da jornada', updated:'atualizado em',
+      reviewedLine:d => 'Toda a evid\u00eancia foi lida de novo contra este mapa em ' + d + '.',
       lede:'Cada caixa \u00e9 uma pe\u00e7a do produto, posta no passo da jornada que ela serve. Como uma caixa d\'\u00e1gua, ela enche conforme a pe\u00e7a sobe de n\u00edvel: plano aprovado, c\u00f3digo em andamento, mesclado no ramo principal, no ar. Passe o mouse numa caixa para ver os PRs e tickets; clique para abrir a ficha, com como funciona, tecnologias, porqu\u00eas, arquivos e um trecho do c\u00f3digo.',
-      rulerLabel:'Quantas pe\u00e7as est\u00e3o em cada n\u00edvel',
+      rulerLabel:'Quantas pe\u00e7as est\u00e3o em cada n\u00edvel', scaleTitle:'Os cinco n\u00edveis',
       levels:[['N\u00e3o come\u00e7ou', 'Nada constru\u00eddo ainda.'], ['Planejado', 'O dono aprovou um plano ou desenho.'], ['Em andamento', 'C\u00f3digo sendo escrito ou esperando revis\u00e3o.'], ['Constru\u00eddo', 'Mesclado no ramo principal.'], ['No ar', 'Publicado e conferido.']],
-      filterLabel:'Destacar as caixas de um passo, PR ou ticket', moreFilters:'Mais filtros', fewerFilters:'Menos filtros', all:'Tudo', inCode:'no c\u00f3digo', inCodeChip:'No c\u00f3digo, sem rastro', step:'Passo', stepLower:'passo',
-      tabsLabel:'Vis\u00f5es', tabJourney:'Jornada', tabNext:'Pr\u00f3ximos passos', tabDecisions:'Decis\u00f5es', tabGraph:'Grafo', tabSources:'Fontes', aiFlow:'Fluxo de IA',
-      tabDecisionsN:n => 'Decis\u00f5es (' + n + ')',
-      waiting:n => n === 0 ? 'Tudo respondido: copie suas respostas' : n === 1 ? '1 item espera voc\u00ea' : n + ' itens esperam voc\u00ea',
+      highlight:'Destacar', all:'Tudo', inCode:'no c\u00f3digo', inCodeChip:'No c\u00f3digo, sem rastro', stepLower:'passo',
+      hlSteps:'Pr\u00f3ximos passos', hlPrs:'Pull requests', hlTickets:'Tickets',
+      countAll:n => n + ' pe\u00e7as', countSome:(n, all) => n + ' de ' + all + ' pe\u00e7as',
+      howToRead:'Como ler',
+      tabsLabel:'Vis\u00f5es', tabJourney:'Jornada', tabNext:'Pr\u00f3ximos passos', tabDecisions:'Decis\u00f5es', tabGraph:'Grafo', tabSources:'Fontes', aiFlow:'Fluxo de IA', aiFlows:'Fluxos de IA',
+      waitingN:n => n === 1 ? 'espera voc\u00ea' : 'esperam voc\u00ea', waitingNone:'Tudo respondido', waitingTitle:'Decis\u00f5es: o que espera voc\u00ea',
+      print:'Imprimir',
+      nbaLabel:'Pr\u00f3ximo passo sugerido', showOnMap:'Mostrar no mapa', dismiss:'Dispensar esta sugest\u00e3o',
       defCustomer:'o cliente', defTeam:'a equipe',
-      journeyText:(c, tm) => 'Service blueprint. As colunas s\u00e3o os passos ' + de(c) + '. Em cada passo, toda raia est\u00e1 preenchida: a tela que ' + c + ' v\u00ea (frontstage), o que ' + tm + ' faz por tr\u00e1s (backstage) e, nos support processes, a API, os dados, a IA e os servi\u00e7os de fora. Cada caixa mostra a tecnologia e o arquivo principal. Onde n\u00e3o h\u00e1 nada, uma nota diz por qu\u00ea.',
+      journeyText:(c, tm) => 'Service blueprint. As colunas s\u00e3o os passos ' + de(c) + '. Em cada passo, toda raia est\u00e1 preenchida: a tela que ' + c + ' v\u00ea (frontstage), o que ' + tm + ' faz por tr\u00e1s (backstage) e, nos support processes, a API, os dados, a IA e os servi\u00e7os de fora. Cada caixa mostra a tecnologia e o arquivo principal. Onde n\u00e3o h\u00e1 nada, uma nota diz por qu\u00ea. O mapa rola nos dois sentidos dentro da moldura; os passos ficam no alto e as raias \u00e0 esquerda.',
       noColumns:'Este mapa ainda n\u00e3o tem passos.',
-      scrollHint:n => 'S\u00e3o ' + n + ' passos e nem todos cabem na tela: role a tabela para o lado.',
-      bpLabel:'Service blueprint, rola para o lado', graphLabel:'Grafo de depend\u00eancias, rola para o lado', srcLabel:'Tabela de fontes',
+      bpLabel:'Service blueprint, rola nos dois sentidos', graphLabel:'Grafo de depend\u00eancias, rola nos dois sentidos', srcLabel:'Tabela de fontes',
       subEvidence:c => 'o que ' + c + ' toca', subAction:c => 'o que ' + c + ' faz', subFront:c => 'a tela que ' + c + ' v\u00ea', subBack:tm => 'o que ' + tm + ' faz por tr\u00e1s',
-      subApi:'servidor: rotas e regras', subData:'banco de dados: tabelas', subAi:'chamadas a modelos de IA', subExternal:'servi\u00e7os de fora',
+      subApi:'servidor: rotas e regras', subData:'banco de dados: tabelas', subAi:'chamadas a modelos de IA', subExternal:'servi\u00e7os de fora', subFoundation:'ferramentas de trabalho',
       foundation:'Funda\u00e7\u00e3o', foundationText:c => 'Ferramentas de trabalho. N\u00e3o fazem parte do servi\u00e7o que ' + c + ' recebe, mas tudo acima depende delas.',
       prState:{open:'aberto', merged:'mesclado', closed:'fechado'},
       stages:{backlog:'backlog', todo:'a fazer', doing:'fazendo', review:'em revis\u00e3o', done:'feito', released:'lan\u00e7ado', canceled:'cancelado'},
@@ -1698,9 +1812,16 @@ pre{margin:0;background:var(--code-bg);color:var(--code-fg);font:12px/1.55 var(-
       links:'Liga\u00e7\u00f5es', needs:'precisa de: ', usedBy:'\u00e9 usado por: ', gauge:(name, n, c) => name + ' \u00b7 n\u00edvel ' + n + ' de ' + c,
       decOpen:'Decis\u00e3o em aberto: ', decTaken:'Decis\u00e3o tomada: ', recommended:' (recomendada)', chosen:' (escolhida)', gains:'Ganha: ', costs:'Custa: ',
       decidedBy:(d, by) => 'Decidido em ' + d + (by ? ' por ' + by : '') + '.',
-      whoOwner:'Quem decide: voc\u00ea, na aba Decis\u00f5es.', whoTeam:'Quem decide: a equipe, dentro desta raia.', goDecisions:'Ir para Decis\u00f5es', undo:'Para desfazer: ',
+      whoOwner:'Quem decide: voc\u00ea, em Decis\u00f5es.', whoTeam:'Quem decide: a equipe, dentro desta raia.', goDecisions:'Ir para Decis\u00f5es', undo:'Para desfazer: ',
       leakTitle:'Vazamento conhecido', fixedBy:'Corrigido por: ', nextBox:(n, k, title) => 'Pr\u00f3ximo passo ' + n + ' (' + k + '): ' + title,
       lanes:{front:'Frontstage', back:'Backstage', api:'Support processes \u00b7 API', data:'Support processes \u00b7 Data', ai:'Support processes \u00b7 AI', external:'Support processes \u00b7 External services', tool:'Ferramenta de trabalho'},
+      askTitle:'Pergunte ao agente', askHint:'Copia uma pergunta sobre esta pe\u00e7a. Cole na conversa.', askOut:'A pergunta, pronta para colar na conversa',
+      askWhy:'Por que est\u00e1 neste n\u00edvel?', askLive:'O que falta para ir ao ar?', askBreak:'O que quebra se isso mudar?',
+      askMap:name => name ? 'No mapa da jornada ' + de(name) : 'No mapa da jornada',
+      askWhyP:(m, ref, n, c, lv) => m + ', a pe\u00e7a ' + ref + ' est\u00e1 no n\u00edvel ' + n + ' de ' + c + ' (' + lv + '). Por que ela est\u00e1 nesse n\u00edvel? Me mostre a prova: pull requests, tickets, arquivos ou confer\u00eancias registradas.',
+      askLiveP:(m, ref, lv, top) => m + ', o que falta para levar a pe\u00e7a ' + ref + ' de ' + lv + ' at\u00e9 ' + top + '? Liste os passos em ordem e diga o que eu preciso decidir ou fazer.',
+      askTopP:(m, ref, lv) => m + ', a pe\u00e7a ' + ref + ' j\u00e1 est\u00e1 no n\u00edvel mais alto (' + lv + '). O que a mant\u00e9m a\u00ed, e como eu confiro que ela ainda funciona?',
+      askBreakP:(m, ref, cu) => m + ', o que quebra se a pe\u00e7a ' + ref + ' mudar? Diga as pe\u00e7as que dependem dela e o que ' + cu + ' notaria.',
       dcTitle:'O que espera voc\u00ea',
       dcIntro:'Cada cart\u00e3o \u00e9 uma escolha ou um pedido que s\u00f3 voc\u00ea responde. Marque uma resposta e escreva o que quiser no coment\u00e1rio. Quando terminar, monte suas respostas, copie e cole na conversa.',
       dcNote:'Um clique nesta p\u00e1gina nunca autoriza nada sozinho: nada acontece at\u00e9 voc\u00ea colar suas respostas na conversa.',
@@ -1761,7 +1882,7 @@ pre{margin:0;background:var(--code-bg);color:var(--code-fg);font:12px/1.55 var(-
       if (v === undefined || v === null) return;
       if (k === 'class') e.className = v;
       else if (k === 'text') e.textContent = v;
-      else if (k === 'role' || k.indexOf('aria-') === 0 || k.indexOf('data-') === 0) e.setAttribute(k, String(v));
+      else if (k === 'role' || k === 'title' || k.indexOf('aria-') === 0 || k.indexOf('data-') === 0) e.setAttribute(k, String(v));
       else e[k] = v;
     });
     (kids || []).forEach(c => { if (c === null || c === undefined || c === false || c === '') return; e.append(c.nodeType ? c : String(c)); });
@@ -1771,14 +1892,15 @@ pre{margin:0;background:var(--code-bg);color:var(--code-fg);font:12px/1.55 var(-
   const repoLink = (path, text) => repo ? ext(repo + path, text) : el('span', {text:text});
   const list = xs => { const u = el('ul'); xs.forEach(x => u.append(el('li', {text:str(x)}))); return u; };
   const asList = x => Array.isArray(x) ? x : (x ? [x] : []);
+  const tkIcon = (n, f) => { const i = el('i', {class:'tk', 'data-n':n, 'aria-hidden':'true'}); i.style.setProperty('--f', f); return i; };
   function pieceLink(p){ const b = el('button', {type:'button', class:'lnk', text:str(p.name) || str(p.id)}); b.addEventListener('click', () => openSheet(p)); return b; }
 
   // ---- state that survives a re-render (language switch) ----------------
   let filter = 'all', current = 'journey', views = [], panels = {};
-  let G = null, svg = null, gTanks = {}, edges = [], bpScroll = null, hintEl = null;
+  let G = null, svg = null, gTanks = {}, edges = [], bpScroll = null;
   const tip = $('tip'), sheet = $('sheet');
 
-  // ---- filter -----------------------------------------------------------
+  // ---- highlight --------------------------------------------------------
   function matches(p){
     if (!p || filter === 'all') return true;
     if (filter === 'existing') return !!p.existing;
@@ -1788,19 +1910,44 @@ pre{margin:0;background:var(--code-bg);color:var(--code-fg);font:12px/1.55 var(-
     if (kind === 'tk') return arr(p.tickets).some(k => str(k) === v);
     return true;
   }
-  function filterOptions(){
-    const o = [['all', t('all')]];
-    if (pieces.some(p => p.existing)) o.push(['existing', t('inCodeChip')]);
-    steps.forEach(s => o.push(['s:' + str(s.n), glyph(s.kind) + ' ' + t('step') + ' ' + str(s.n)]));
-    prs.slice().sort((a, b) => (+b.n || 0) - (+a.n || 0)).slice(0, 12).reverse().forEach(p => o.push(['pr:' + str(p.n), 'PR ' + str(p.n) + ' \u00b7 ' + tm('prState', p.state, str(p.state))]));
-    tickets.filter(k => pieces.some(p => arr(p.tickets).map(str).indexOf(str(k.key)) >= 0)).slice(0, 12)
-      .forEach(k => o.push(['tk:' + str(k.key), str(k.key) + ' \u00b7 ' + (str(k.status) || tm('stages', k.stage, str(k.stage)))]));
-    return o;
+  // the choices of the Highlight dropdown: everything, code with no trail, then one group per kind
+  function filterGroups(){
+    const top = [['all', t('all')]];
+    if (pieces.some(p => p.existing)) top.push(['existing', t('inCodeChip')]);
+    const g = [{label:'', opts:top}];
+    if (steps.length) g.push({label:t('hlSteps'), opts:steps.map(s => ['s:' + str(s.n), glyph(s.kind) + ' ' + str(s.n) + ' \u00b7 ' + str(s.title)])});
+    const onMap = (key, v) => pieces.some(p => arr(p[key]).map(str).indexOf(str(v)) >= 0);
+    const ps = prs.filter(p => onMap('prs', p.n)).sort((a, b) => (+a.n || 0) - (+b.n || 0));
+    if (ps.length) g.push({label:t('hlPrs'), opts:ps.map(p => ['pr:' + str(p.n), 'PR ' + str(p.n) + ' \u00b7 ' + tm('prState', p.state, str(p.state)) + (p.title ? ' \u00b7 ' + str(p.title) : '')])});
+    const ks = tickets.filter(k => onMap('tickets', k.key));
+    if (ks.length) g.push({label:t('hlTickets'), opts:ks.map(k => ['tk:' + str(k.key), str(k.key) + ' \u00b7 ' + (str(k.status) || tm('stages', k.stage, str(k.stage))) + (k.title ? ' \u00b7 ' + str(k.title) : '')])});
+    return g;
   }
-  function setFilter(k){
+  function paintCount(){
+    const c = $('hl-n'); if (!c) return;
+    c.textContent = filter === 'all' ? t('countAll', pieces.length) : t('countSome', pieces.filter(matches).length, pieces.length);
+  }
+  function setFilter(k, reveal){
     filter = k;
-    document.querySelectorAll('#filter .chip').forEach(c => c.setAttribute('aria-pressed', String(c.getAttribute('data-k') === k)));
+    const sel = $('hl'); if (sel && sel.value !== k) sel.value = k;
     document.querySelectorAll('#app .tank[data-id]').forEach(tk => tk.classList.toggle('dim', !matches(pcBy[tk.getAttribute('data-id')])));
+    const nb = $('nba-show'); if (nb) nb.setAttribute('aria-pressed', String(nb.getAttribute('data-k') === k));
+    paintCount();
+    if (reveal && k !== 'all') revealFirst();
+  }
+  // brings the first highlighted box into the map's frame, clear of the pinned steps and lanes
+  function revealFirst(){
+    const pane = bpScroll;
+    if (!pane || current !== 'journey') return;
+    const tk = pane.querySelector('.tank[data-id]:not(.dim)');
+    if (!tk) return;
+    const pr = pane.getBoundingClientRect(), r = tk.getBoundingClientRect();
+    const lab = pane.querySelector('.bp .lab'), head = pane.querySelector('.bp .head');
+    const left = pr.left + (lab ? lab.offsetWidth : 0) + 8, top = pr.top + (head ? head.offsetHeight : 0) + 8;
+    let dx = 0, dy = 0;
+    if (r.left < left || r.right > pr.right) dx = r.left - left;
+    if (r.top < top || r.bottom > pr.bottom) dy = r.top - top;
+    if (dx || dy) pane.scrollBy({left:dx, top:dy, behavior:'smooth'});
   }
 
   // ---- tooltip ----------------------------------------------------------
@@ -1844,85 +1991,120 @@ pre{margin:0;background:var(--code-bg);color:var(--code-fg);font:12px/1.55 var(-
     return b;
   }
 
-  // ---- views ------------------------------------------------------------
-  function view(k){ const s = el('section', {class:'view', id:'v-' + k, role:'tabpanel', 'aria-labelledby':'t-' + k, hidden:true, tabIndex:-1}); panels[k] = s; return s; }
+  // ---- header -----------------------------------------------------------
+  function view(k, label){ const s = el('section', {class:'view', id:'v-' + k, 'aria-label':label, hidden:true}); panels[k] = s; return s; }
 
-  function buildHeader(opts){
+  function buildHeader(){
     const top = el('header', {class:'top'});
-    const parts = [];
-    if (P.name) parts.push(str(P.name));
-    if (D.updated) parts.push(t('updated') + ' ' + fmtDate(D.updated));
-    if (D.reviewed) parts.push(t('reviewed') + ' ' + fmtDate(D.reviewed));
+    const about = [];
+    if (P.name) about.push(str(P.name));
+    if (D.updated) about.push(t('updated') + ' ' + fmtDate(D.updated));
+    top.append(el('div', {class:'brand'}, [el('h1', {text:t('h1')}), about.length ? el('p', {class:'eyebrow', text:about.join(' \u00b7 ')}) : null]));
+    // the views, Journey first; past five entries the AI flows fold into one dropdown
+    const nav = el('nav', {class:'seg', id:'seg', 'aria-label':t('tabsLabel')});
+    const flowViews = views.filter(v => v[0].indexOf('flow-') === 0);
+    const fold = views.length > 5 && flowViews.length > 1;
+    views.forEach(([k, label]) => {
+      if (fold && k.indexOf('flow-') === 0) {
+        if (k !== flowViews[0][0]) return;
+        const sel = el('select', {id:'seg-flows', 'aria-label':t('aiFlows')});
+        sel.append(el('option', {value:'', text:t('aiFlows'), disabled:true}));
+        flowViews.forEach(([fk, fl]) => sel.append(el('option', {value:fk, text:fl})));
+        sel.addEventListener('change', () => { if (sel.value) go(sel.value); });
+        nav.append(sel);
+        return;
+      }
+      nav.append(el('a', {href:'#' + k, 'data-v':k, text:label}));
+    });
+    top.append(nav);
+    const acts = el('div', {class:'acoes'});
+    if (cards.length) acts.append(el('a', {class:'acao', id:'waiting', href:'#decisions', title:t('waitingTitle')}, [el('span', {class:'n', id:'waiting-n'}), el('span', {id:'waiting-t'})]));
     const lg = el('div', {class:'lang', role:'group', 'aria-label':t('language')});
     LANGS.forEach(L => {
-      const b = el('button', {type:'button', class:'chip', text:L.toUpperCase(), title:L === 'pt' ? 'Portugu\u00eas' : 'English', lang:L, 'aria-pressed':L === lang, 'data-lang':L});
+      const b = el('button', {type:'button', text:L.toUpperCase(), title:L === 'pt' ? 'Portugu\u00eas' : 'English', lang:L, 'aria-pressed':L === lang, 'data-lang':L});
       b.addEventListener('click', () => setLang(L));
       lg.append(b);
     });
-    top.append(el('div', {class:'toprow'}, [el('p', {class:'eyebrow', text:parts.join(' \u00b7 ')}), lg]));
-    top.append(el('h1', {text:t('h1')}), el('p', {class:'lede', text:t('lede')}));
-    if (cards.length) top.append(el('a', {class:'waiting', id:'waiting', href:'#decisions'}));
-    const ruler = el('div', {class:'ruler', role:'list', 'aria-label':t('rulerLabel')});
-    t('levels').forEach((L, n) => {
-      const q = pieces.filter(p => lvl(p) === n).length;
-      const box = el('div', {class:'lv', role:'listitem', 'data-n':n}, [el('b', {text:String(q)}), el('span', {text:L[0]}), el('small', {text:L[1]})]);
-      box.style.setProperty('--f', n / 4);
-      ruler.append(box);
-    });
-    top.append(ruler);
-    if (opts.length > 1) {
-      const bar = el('div', {class:'bar', id:'filter', role:'group', 'aria-label':t('filterLabel')});
-      // A long list of PR and ticket chips would push the blueprint below the fold: past the steps, they wait behind a toggle.
-      const SHOWN = 9, extra = [];
-      opts.forEach(([k, label], i) => {
-        const c = el('button', {type:'button', class:'chip', text:label, 'aria-pressed':k === filter, 'data-k':k});
-        c.addEventListener('click', () => setFilter(k));
-        if (opts.length > SHOWN + 2 && i >= SHOWN && !/^s:/.test(k) && k !== filter) { c.hidden = true; extra.push(c); }
-        bar.append(c);
-      });
-      if (extra.length) {
-        const more = el('button', {type:'button', class:'chip', text:t('moreFilters') + ' (' + extra.length + ')', 'aria-expanded':'false'});
-        more.addEventListener('click', () => {
-          const open = more.getAttribute('aria-expanded') !== 'true';
-          extra.forEach(c => { c.hidden = !open; });
-          more.setAttribute('aria-expanded', String(open));
-          more.textContent = open ? t('fewerFilters') : t('moreFilters') + ' (' + extra.length + ')';
-        });
-        bar.append(more);
-      }
-      top.append(bar);
-    }
+    const pr = el('button', {type:'button', class:'quiet print', text:t('print')});
+    pr.addEventListener('click', () => { try { window.print(); } catch (e) { /* no print here */ } });
+    acts.append(lg, pr);
+    top.append(acts);
     return top;
   }
 
-  function buildTabs(){
-    const nav = el('div', {class:'tabs', id:'tabs', role:'tablist', 'aria-label':t('tabsLabel')});
-    views.forEach(([k, label]) => {
-      const b = el('button', {type:'button', class:'tab', id:'t-' + k, role:'tab', 'aria-controls':'v-' + k, 'aria-selected':'false', text:label, tabIndex:-1});
-      b.addEventListener('click', () => go(k));
-      nav.append(b);
-    });
-    nav.addEventListener('keydown', e => {
-      const tabs = Array.prototype.slice.call(nav.querySelectorAll('[role=tab]')), i = tabs.indexOf(document.activeElement);
-      if (i < 0) return;
-      let j = null;
-      if (e.key === 'ArrowRight') j = (i + 1) % tabs.length;
-      else if (e.key === 'ArrowLeft') j = (i - 1 + tabs.length) % tabs.length;
-      else if (e.key === 'Home') j = 0;
-      else if (e.key === 'End') j = tabs.length - 1;
-      if (j === null) return;
-      e.preventDefault(); tabs[j].focus(); go(tabs[j].id.slice(2));
-    });
-    return nav;
+  // ---- the Journey view: toolbar, one next step, the blueprint ------------
+  function howTo(){
+    const d = el('div', {id:'how-txt'});
+    d.append(el('p', {text:t('lede')}));
+    const ul = el('ul', {class:'scale', 'aria-label':t('scaleTitle')});
+    t('levels').forEach((L, n) => ul.append(el('li', {}, [tkIcon(n, n / 4), el('span', {}, [el('b', {text:L[0]}), el('span', {class:'muted', text:' ' + L[1]})])])));
+    d.append(el('b', {text:t('scaleTitle')}), ul);
+    if (columns.length) d.append(el('p', {text:t('journeyText', cust(), team())}));
+    arr(D.footer).forEach(x => d.append(el('p', {class:'muted', text:str(x)})));
+    if (D.reviewed) d.append(el('p', {class:'muted', text:t('reviewedLine', fmtDate(D.reviewed))}));
+    d.append(el('p', {}, [el('b', {text:t('aliveTitle')}), ' ' + t('alive1')]), el('p', {class:'muted', text:t('alive2')}));
+    const pub = obj(D.published);
+    if (isHttps(pub.url)) d.append(el('p', {class:'muted'}, [t('published', pub.d ? fmtDate(pub.d) : ''), ext(pub.url, str(pub.url))]));
+    if (repo) d.append(el('p', {class:'muted'}, [t('repoLine') + ' ', ext(repo, repo.replace(/^https:\/\//i, ''))]));
+    return d;
   }
-
+  function buildToolbar(){
+    const bar = el('div', {class:'ferr'});
+    const sel = el('select', {id:'hl'});
+    filterGroups().forEach(g => {
+      const host = g.label ? el('optgroup', {label:g.label}) : sel;
+      g.opts.forEach(([k, label]) => host.append(el('option', {value:k, text:label})));
+      if (g.label) sel.append(host);
+    });
+    sel.value = filter;
+    sel.addEventListener('change', () => setFilter(sel.value, true));
+    const lg = el('div', {class:'leg', role:'list', 'aria-label':t('rulerLabel')});
+    t('levels').forEach((L, n) => {
+      const q = pieces.filter(p => lvl(p) === n).length;
+      if (!q) return;
+      lg.append(el('span', {role:'listitem', title:L[0] + ': ' + L[1]}, [tkIcon(n, n / 4), el('b', {text:String(q)}), el('span', {class:'ln', text:L[0]})]));
+    });
+    const how = el('details', {class:'como'}, [el('summary', {text:t('howToRead')}), howTo()]);
+    bar.append(el('label', {htmlFor:'hl', text:t('highlight')}), sel, el('span', {class:'dest-n', id:'hl-n', role:'status'}), lg, how);
+    return bar;
+  }
+  // rule: one next best action. The first step of `next`, dismissible per step.
+  function buildNba(){
+    const s = steps[0];
+    if (!s || exportMode) return null;
+    const key = 'journey-map-nba:' + MAPKEY + ':' + str(s.n) + ':' + str(s.title);
+    if (store.get(key) === '1') return null;
+    // the line keeps the first view under 80 words: title and why together stay within 33 words, the rest is in Next steps
+    const k = 's:' + str(s.n), full = firstSentence(s.why), ww = full.split(/\s+/).filter(Boolean);
+    const room = 33 - str(s.title).split(/\s+/).filter(Boolean).length;
+    const why = ww.length <= room ? full : room > 3 ? ww.slice(0, room).join(' ').replace(/[,;:.]+$/, '') + '\u2026' : '';
+    // a step that touches no piece (approve the whole map, say) has nothing to show on the map
+    const showB = pieces.some(p => stepsOf(p.id).indexOf(s) >= 0) ? el('button', {type:'button', class:'quiet bd', id:'nba-show', 'data-k':k, 'aria-pressed':filter === k, text:t('showOnMap')}) : null;
+    if (showB) showB.addEventListener('click', () => setFilter(filter === k ? 'all' : k, true));
+    const x = el('button', {type:'button', class:'nba-x', 'aria-label':t('dismiss'), title:t('dismiss'), text:'\u00d7'});
+    const line = el('div', {class:'nba', id:'nba', role:'note', 'aria-label':t('nbaLabel')}, [
+      el('span', {class:'nba-k', text:glyph(s.kind) + ' ' + str(s.n)}),
+      el('p', {class:'nba-t', title:str(s.title) + (full ? ' \u2014 ' + full : '')}, [el('b', {text:str(s.title)}), why ? ' \u2014 ' : '', why ? el('span', {text:why}) : null]),
+      showB, x
+    ]);
+    x.addEventListener('click', () => {
+      store.set(key, '1');
+      if (filter === k) setFilter('all');
+      line.remove();
+      const sel = $('hl'); if (sel) sel.focus();
+    });
+    return line;
+  }
   function buildJourney(){
-    const sec = view('journey'), c = cust(), tmn = team();
-    sec.append(el('p', {class:'intro', text:t('journeyText', c, tmn)}));
-    hintEl = el('p', {class:'hint', hidden:true}); sec.append(hintEl);
-    bpScroll = null;
-    if (!columns.length) sec.append(el('p', {class:'empty', text:t('noColumns')}));
-    else {
+    const sec = view('journey', t('tabJourney')), c = cust(), tmn = team();
+    sec.append(buildToolbar());
+    const nb = buildNba(); if (nb) sec.append(nb);
+    const pane = el('div', {class:'pane box mapa', id:'mapa', tabIndex:0, role:'region', 'aria-label':t('bpLabel')});
+    const base = pieces.filter(p => p.col === 'foundation');
+    if (!columns.length) {
+      pane.append(el('p', {class:'empty', text:t('noColumns')}));
+      if (base.length) { const strip = el('div', {class:'strip'}); base.forEach(p => strip.append(tank(p))); pane.append(strip); }
+    } else {
       const bp = el('div', {class:'bp'}); bp.style.setProperty('--n', columns.length);
       const rows = [
         {head:true},
@@ -1941,7 +2123,7 @@ pre{margin:0;background:var(--code-bg);color:var(--code-fg);font:12px/1.55 var(-
       rows.forEach(L => {
         if (L.sep) { bp.append(el('div', {class:'sep' + (L.strong ? ' strong' : ''), role:'separator'}, [el('span', {text:L.sep})])); return; }
         if (L.head) {
-          bp.append(el('div', {class:'lab'}));
+          bp.append(el('div', {class:'lab corner'}));
           columns.forEach((col, i) => bp.append(el('div', {class:'head'}, [el('b', {text:String(i + 1).padStart(2, '0')}), str(col.name) || str(col.k)])));
           return;
         }
@@ -1957,20 +2139,25 @@ pre{margin:0;background:var(--code-bg);color:var(--code-fg);font:12px/1.55 var(-
           bp.append(cell);
         });
       });
-      bpScroll = el('div', {class:'scroll', tabIndex:0, role:'region', 'aria-label':t('bpLabel')}, [bp]);
-      bpScroll.addEventListener('scroll', () => { hideTip(); }, {passive:true});
-      sec.append(bpScroll);
+      // the Foundation strip is the last lane of the blueprint, under one strong line
+      if (base.length) {
+        bp.append(el('div', {class:'sep strong', role:'separator'}));
+        const strip = el('div', {class:'strip'});
+        base.forEach(p => strip.append(tank(p)));
+        bp.append(el('div', {class:'lab'}, [el('b', {text:t('foundation')}), el('small', {text:t('subFoundation')})]));
+        bp.append(el('div', {class:'cell found'}, [strip, el('p', {text:t('foundationText', c)})]));
+      }
+      pane.append(bp);
     }
-    const base = pieces.filter(p => p.col === 'foundation');
-    if (base.length) {
-      const strip = el('div', {class:'strip'});
-      base.forEach(p => strip.append(tank(p)));
-      sec.append(el('div', {class:'block'}, [el('h2', {text:t('foundation')}), el('p', {text:t('foundationText', c)}), strip]));
-    }
+    pane.addEventListener('scroll', hideTip, {passive:true});
+    bpScroll = pane;
+    sec.append(pane);
   }
 
+  function textPane(k, label){ const sec = view(k, label), pane = el('div', {class:'pane text'}); sec.append(pane); pane.addEventListener('scroll', hideTip, {passive:true}); return pane; }
+
   function buildFlow(f, idx){
-    const sec = view('flow-' + (idx + 1));
+    const pane = textPane('flow-' + (idx + 1), str(f.name) || t('aiFlow'));
     const left = el('div', {class:'flow-left'});
     if (f.approved !== true) left.append(el('p', {class:'banner', text:t('flowBanner')}));
     const fl = el('div', {class:'flow'});
@@ -2009,15 +2196,15 @@ pre{margin:0;background:var(--code-bg);color:var(--code-fg);font:12px/1.55 var(-
       if (n.snippet) b.append(el('pre', {text:str(n.snippet)}));
       side.append(b);
     });
-    sec.append(el('div', {class:'fab'}, [left, side]));
+    pane.append(el('div', {class:'fab'}, [left, side]));
   }
 
   function buildNext(){
-    const sec = view('next');
-    sec.append(el('p', {class:'intro', text:t('nextIntro')}));
+    const pane = textPane('next', t('tabNext'));
+    pane.append(el('p', {class:'intro', text:t('nextIntro')}));
     const lg = el('div', {class:'legend'});
     ['raise', 'new', 'fix', 'decide'].forEach(k => lg.append(el('span', {}, [el('b', {text:GLYPH[k]}), ' ' + tm('nextKinds', k)])));
-    sec.append(lg);
+    pane.append(lg);
     const ol = el('ol', {class:'nx-list'});
     steps.forEach(s => {
       const names = arr(s.pieces).map(x => pcBy[str(x)] ? str(pcBy[str(x)].name) : str(x)).join(' \u00b7 ');
@@ -2028,14 +2215,14 @@ pre{margin:0;background:var(--code-bg);color:var(--code-fg);font:12px/1.55 var(-
         s.why ? el('span', {class:'nx-why', text:str(s.why)}) : null,
         names ? el('span', {class:'nx-it', text:names}) : null
       ]);
-      b.addEventListener('click', () => { setFilter('s:' + str(s.n)); go('journey'); const tabs = $('tabs'); if (tabs && tabs.scrollIntoView) tabs.scrollIntoView({block:'start'}); });
+      b.addEventListener('click', () => { go('journey'); setFilter('s:' + str(s.n), true); });
       ol.append(el('li', {}, [b]));
     });
-    sec.append(ol);
+    pane.append(ol);
   }
 
   function buildGraph(){
-    const sec = view('graph');
+    const sec = view('graph', t('tabGraph'));
     sec.append(el('p', {class:'intro', text:t('graphIntro')}));
     G = el('div', {class:'graph'}); gTanks = {};
     svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('aria-hidden', 'true'); G.append(svg);
@@ -2055,7 +2242,7 @@ pre{margin:0;background:var(--code-bg);color:var(--code-fg);font:12px/1.55 var(-
     });
     edges = [];
     pieces.forEach(p => arr(p.deps).forEach(d => { if (pcBy[str(d)] && str(d) !== str(p.id)) edges.push([str(d), str(p.id)]); }));
-    const sc = el('div', {class:'scroll', tabIndex:0, role:'region', 'aria-label':t('graphLabel')}, [G]);
+    const sc = el('div', {class:'pane box', tabIndex:0, role:'region', 'aria-label':t('graphLabel')}, [G]);
     sc.addEventListener('scroll', hideTip, {passive:true});
     sec.append(sc);
   }
@@ -2093,8 +2280,8 @@ pre{margin:0;background:var(--code-bg);color:var(--code-fg);font:12px/1.55 var(-
     return m ? [ext(m[1], m[1]), m[2]] : [ref];
   }
   function buildSources(){
-    const sec = view('sources');
-    sec.append(el('p', {class:'intro', text:t('sourcesIntro')}));
+    const pane = textPane('sources', t('tabSources'));
+    pane.append(el('p', {class:'intro', text:t('sourcesIntro')}));
     const table = el('table', {class:'src'}), hr = el('tr');
     t('srcCols').forEach(x => hr.append(el('th', {text:x, scope:'col'})));
     const body = el('tbody');
@@ -2108,33 +2295,23 @@ pre{margin:0;background:var(--code-bg);color:var(--code-fg);font:12px/1.55 var(-
       ]));
     });
     table.append(el('thead', {}, [hr]), body);
-    sec.append(el('div', {class:'tscroll', tabIndex:0, role:'region', 'aria-label':t('srcLabel')}, [table]));
+    pane.append(el('div', {class:'tscroll', tabIndex:0, role:'region', 'aria-label':t('srcLabel')}, [table]));
     const detail = (xs, key, group) => {
       const n = {}, order = [];
       xs.forEach(x => { const k = str(x[key]) || '?'; if (!has(n, k)) { n[k] = 0; order.push(k); } n[k] += 1; });
       return order.length ? ' (' + order.map(k => n[k] + ' ' + tm(group, k, k)).join(', ') + ')' : '';
     };
-    sec.append(el('p', {class:'muted', text:t('countPrs', prs.length, detail(prs, 'state', 'prState'))}));
-    sec.append(el('p', {class:'muted', text:t('countTickets', tickets.length, detail(tickets, 'stage', 'stages'))}));
+    pane.append(el('p', {class:'muted', text:t('countPrs', prs.length, detail(prs, 'state', 'prState'))}));
+    pane.append(el('p', {class:'muted', text:t('countTickets', tickets.length, detail(tickets, 'stage', 'stages'))}));
   }
 
-  function buildFooter(){
-    const f = el('footer', {class:'foot'});
-    f.append(el('p', {}, [el('b', {text:t('aliveTitle')}), ' ' + t('alive1')]), el('p', {text:t('alive2')}));
-    arr(D.footer).forEach(x => f.append(el('p', {text:str(x)})));
-    const pub = obj(D.published);
-    if (isHttps(pub.url)) f.append(el('p', {}, [t('published', pub.d ? fmtDate(pub.d) : ''), ext(pub.url, str(pub.url))]));
-    if (repo) f.append(el('p', {}, [t('repoLine') + ' ', ext(repo, repo.replace(/^https:\/\//i, ''))]));
-    return f;
-  }
-
-  // ---- the Decisions tab: owner decisions and asks ----------------------
+  // ---- the Decisions view: owner decisions and asks ---------------------
   const CHOICES = {decision:['yes', 'other', 'later'], approve:['yes', 'adjust', 'no'], task:['done', 'help', 'wont'], accept:['yes', 'adjust', 'no']};
   const STYLE = {yes:'ok', done:'ok', other:'att', adjust:'att', help:'att', no:'bad', wont:'bad', later:'mute'};
   const cards = pieces.filter(p => { const dz = obj(p.decision); return dz.state === 'open' && dz.who === 'owner'; })
     .map(p => ({id:'d:' + str(p.id), type:'decision', kind:'decision', piece:p}))
     .concat(asks.map(a => ({id:'a:' + str(a.id), type:'ask', kind:has(CHOICES, str(a.kind)) && a.kind !== 'decision' ? str(a.kind) : 'approve', ask:a})));
-  const DKEY = 'journey-map-answers:' + (str(P.short) || str(P.name) || 'map');
+  const DKEY = 'journey-map-answers:' + MAPKEY;
   let marks = {};
   (function(){
     const raw = store.get(DKEY);
@@ -2201,9 +2378,9 @@ pre{margin:0;background:var(--code-bg);color:var(--code-fg);font:12px/1.55 var(-
   }
   function pieceLinkLabel(p, label){ const b = el('button', {type:'button', class:'lnk', text:label}); b.addEventListener('click', () => openSheet(p)); return b; }
   function buildDecisions(){
-    const sec = view('decisions');
+    const pane = textPane('decisions', t('tabDecisions'));
     cardRefs = {};
-    sec.append(el('div', {class:'dc-top'}, [
+    pane.append(el('div', {class:'dc-top'}, [
       el('h2', {text:t('dcTitle')}),
       el('p', {class:'intro', text:t('dcIntro')}),
       el('p', {class:'dc-sim', text:t('dcNote')}),
@@ -2229,7 +2406,7 @@ pre{margin:0;background:var(--code-bg);color:var(--code-fg);font:12px/1.55 var(-
       el('div', {class:'dc-ctrl'}, [bBuild, bCopy]),
       el('label', {htmlFor:'dc-out', class:'small muted', text:t('outLabel')}), out
     ]));
-    sec.append(cont);
+    pane.append(cont);
   }
   function answersText(){
     const L = [t('txtHead', str(P.name), D.updated ? fmtDate(D.updated) : ''), ''];
@@ -2253,9 +2430,11 @@ pre{margin:0;background:var(--code-bg);color:var(--code-fg);font:12px/1.55 var(-
     if (ak.length) { L.push(t('txtAsks')); ak.forEach(one); L.push(''); }
     return L.join('\n').trim();
   }
+  // copies the text of `area`; where the clipboard is refused, selects it so it can be copied by hand
   function copyText(area, btn){
-    const label = t('copy');
-    const done = txt => { btn.textContent = txt; setTimeout(() => { btn.textContent = label; }, 2200); };
+    const label = btn.getAttribute('data-label') || btn.textContent;
+    btn.setAttribute('data-label', label);
+    const done = txt => { btn.textContent = txt; clearTimeout(btn._jt); btn._jt = setTimeout(() => { btn.textContent = label; }, 2200); };
     const fallback = () => {
       area.focus(); area.select();
       let ok = false;
@@ -2278,11 +2457,33 @@ pre{margin:0;background:var(--code-bg);color:var(--code-fg);font:12px/1.55 var(-
     });
     const waiting = cards.length - answered;
     const cnt = $('dc-count'); if (cnt) cnt.textContent = t('dcCount', answered, waiting);
-    const tab = $('t-decisions'); if (tab) tab.textContent = t('tabDecisionsN', waiting);
-    const w = $('waiting'); if (w) { w.textContent = t('waiting', waiting); w.classList.toggle('done', waiting === 0); }
+    const w = $('waiting'), wn = $('waiting-n'), wt = $('waiting-t');
+    if (w && wn && wt) {
+      wn.textContent = String(waiting); wn.hidden = waiting === 0;
+      wt.textContent = waiting === 0 ? t('waitingNone') : t('waitingN', waiting);
+      w.classList.toggle('hot', waiting > 0);
+    }
   }
 
   // ---- the sheet of one piece -------------------------------------------
+  // rule: the conversation is where decisions happen. Three ready questions, each copied with the piece's id and name.
+  function askPrompt(k, p){
+    const m = t('askMap', str(P.name)), ref = '"' + str(p.id) + '" (' + (str(p.name) || str(p.id)) + ')';
+    const n = lvl(p), c = ceil(p), lv = levelName(n);
+    if (k === 'askWhy') return t('askWhyP', m, ref, n, c, lv);
+    if (k === 'askLive') return n >= c ? t('askTopP', m, ref, lv) : t('askLiveP', m, ref, lv, levelName(c));
+    return t('askBreakP', m, ref, cust());
+  }
+  function askBlock(p){
+    const out = el('textarea', {class:'ask-out', id:'ask-out', readOnly:true, rows:4, hidden:true, 'aria-label':t('askOut')});
+    const qs = el('div', {class:'qs'});
+    ['askWhy', 'askLive', 'askBreak'].forEach(k => {
+      const b = el('button', {type:'button', 'data-ask':k, text:t(k)});
+      b.addEventListener('click', () => { out.value = askPrompt(k, p); out.hidden = false; copyText(out, b); });
+      qs.append(b);
+    });
+    return el('section', {class:'ask', 'aria-labelledby':'ask-h'}, [el('h3', {id:'ask-h', text:t('askTitle')}), el('p', {class:'muted small', text:t('askHint')}), qs, out]);
+  }
   function openSheet(p){
     if (!p) return;
     hideTip();
@@ -2381,38 +2582,61 @@ pre{margin:0;background:var(--code-bg);color:var(--code-fg);font:12px/1.55 var(-
     arr(p.deps).forEach(d => { const o = pcBy[str(d)]; if (o) links.append(el('li', {}, [t('needs'), pieceLink(o)])); });
     pieces.filter(o => arr(o.deps).map(str).indexOf(str(p.id)) >= 0).forEach(o => links.append(el('li', {}, [t('usedBy'), pieceLink(o)])));
     if (links.children.length) row(t('links'), links);
-    c.append.apply(c, head.concat([g, dl]));
+    c.append.apply(c, head.concat([g, askBlock(p), dl]));
+    if (exportMode) {
+      // export: the card is laid out whole beside the map, not as a scrolling modal
+      if (!sheet.open) { try { sheet.show(); } catch (e) { sheet.setAttribute('open', ''); } }
+      writeExportSize();
+      return;
+    }
     if (!sheet.open) { try { sheet.showModal(); } catch (e) { sheet.setAttribute('open', ''); } }
     sheet.scrollTop = 0;
     close.focus();
   }
   function closeSheet(){ try { sheet.close(); } catch (e) { sheet.removeAttribute('open'); } }
   sheet.addEventListener('click', e => { if (e.target === sheet) closeSheet(); });
+  // a closed card leaves the address on the journey, so switching language does not open it again
+  sheet.addEventListener('close', () => {
+    if (exportMode || window.location.hash.indexOf('#card/') !== 0) return;
+    try { window.history.replaceState(null, '', window.location.pathname + window.location.search + '#journey'); } catch (e) { /* keeps the address */ }
+  });
 
-  // ---- tabs and rendering -----------------------------------------------
-  function scrollHint(){
-    if (!hintEl) return;
-    const fits = !bpScroll || bpScroll.scrollWidth <= bpScroll.clientWidth + 4;
-    hintEl.hidden = fits || current !== 'journey';
-    if (!fits) hintEl.textContent = t('scrollHint', columns.length);
+  // ---- export size: what a headless capture reads with --dump-dom -------
+  function writeExportSize(){
+    if (!exportMode) return;
+    const de = document.documentElement, app = $('app');
+    let w = Math.max(de.scrollWidth, document.body.scrollWidth), h = Math.max(de.scrollHeight, document.body.scrollHeight);
+    [app, $('mapa'), sheet.open ? sheet : null].forEach(n => {
+      if (!n) return;
+      const r = n.getBoundingClientRect(), pad = n === $('mapa') ? 16 : 0;
+      w = Math.max(w, r.right + window.scrollX + pad);
+      h = Math.max(h, r.bottom + window.scrollY + pad);
+    });
+    let m = document.querySelector('meta[name="export-size"]');
+    if (!m) { m = document.createElement('meta'); m.setAttribute('name', 'export-size'); document.head.appendChild(m); }
+    m.setAttribute('content', Math.ceil(w) + 'x' + Math.ceil(h));
   }
+
+  // ---- views and rendering ----------------------------------------------
   function show(){
     let h = '';
     try { h = decodeURIComponent(window.location.hash.slice(1)); } catch (e) { h = ''; }
-    const names = views.map(v => v[0]);
+    const names = Object.keys(panels);
     // #card/<piece id> opens that piece's card over the journey: a link to one card can be shared
     const deep = h.indexOf('card/') === 0 ? pieces.find(p => String(p.id) === h.slice(5)) : null;
-    const v = names.indexOf(h) >= 0 ? h : 'journey';
+    let v = names.indexOf(h) >= 0 ? h : 'journey';
+    if (exportMode) v = 'journey';
     if (deep) setTimeout(() => openSheet(deep), 0);
     current = v;
-    names.forEach(k => {
-      if (panels[k]) panels[k].hidden = k !== v;
-      const tb = $('t-' + k);
-      if (tb) { tb.setAttribute('aria-selected', String(k === v)); tb.tabIndex = k === v ? 0 : -1; }
-    });
+    names.forEach(k => { panels[k].hidden = k !== v; });
+    document.querySelectorAll('#seg a[data-v]').forEach(a => { if (a.getAttribute('data-v') === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    const fs = $('seg-flows');
+    if (fs) { const on = v.indexOf('flow-') === 0; fs.value = on ? v : ''; fs.classList.toggle('on', on); }
+    const w = $('waiting');
+    if (w) { if (v === 'decisions') w.setAttribute('aria-current', 'page'); else w.removeAttribute('aria-current'); }
     hideTip();
-    scrollHint();
     drawGraph();
+    writeExportSize();
   }
   function go(k){
     if (window.location.hash.slice(1) !== k) window.location.hash = k;
@@ -2436,34 +2660,56 @@ pre{margin:0;background:var(--code-bg);color:var(--code-fg);font:12px/1.55 var(-
     if (sheet.open) closeSheet();
     const app = $('app');
     app.replaceChildren();
-    panels = {}; G = null; svg = null; gTanks = {}; bpScroll = null; hintEl = null;
-    views = [];
-    if (cards.length) views.push(['decisions', t('tabDecisions')]);
-    views.push(['journey', t('tabJourney')]);
+    panels = {}; G = null; svg = null; gTanks = {}; bpScroll = null;
+    views = [['journey', t('tabJourney')]];
     flows.forEach((f, i) => views.push(['flow-' + (i + 1), str(f.name) || t('aiFlow')]));
     if (steps.length) views.push(['next', t('tabNext')]);
     views.push(['graph', t('tabGraph')]);
     if (sources.length) views.push(['sources', t('tabSources')]);
-    const opts = filterOptions();
-    if (!opts.some(o => o[0] === filter)) filter = 'all';
-    app.append(buildHeader(opts), buildTabs());
-    if (cards.length) buildDecisions();
+    const keys = []; filterGroups().forEach(g => g.opts.forEach(o => keys.push(o[0])));
+    if (keys.indexOf(filter) < 0) filter = 'all';
+    app.append(buildHeader());
     buildJourney();
     flows.forEach(buildFlow);
     if (steps.length) buildNext();
     buildGraph();
     if (sources.length) buildSources();
-    views.forEach(v => { if (panels[v[0]]) app.append(panels[v[0]]); });
-    app.append(buildFooter());
+    if (cards.length) buildDecisions();
+    views.map(v => v[0]).concat(['decisions']).forEach(k => { if (panels[k]) app.append(panels[k]); });
     paintDecisions();
+    paintCount();
     show();
   }
 
+  // ---- print: the export layout, scaled to the width of a landscape page --
+  const xcss = $('xcss');
+  window.addEventListener('beforeprint', () => {
+    if (exportMode || !xcss) return;
+    const root = document.documentElement, app = $('app');
+    root.classList.add('export'); xcss.media = 'all';
+    const target = current === 'journey' ? $('mapa') : app;
+    const w = target ? target.scrollWidth + 32 : 0;
+    xcss.media = 'print';
+    if (app && w > 980) app.style.zoom = String(Math.max(0.3, 980 / w));
+  });
+  window.addEventListener('afterprint', () => {
+    if (exportMode) return;
+    document.documentElement.classList.remove('export');
+    const app = $('app'); if (app) app.style.zoom = '';
+  });
+
+  // ---- the How to read panel closes on a click outside it or on Escape ---
+  document.addEventListener('click', e => { document.querySelectorAll('details.como[open]').forEach(d => { if (!d.contains(e.target)) d.open = false; }); });
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    document.querySelectorAll('details.como[open]').forEach(d => { d.open = false; const s = d.querySelector('summary'); if (s) s.focus(); });
+  });
+
   window.addEventListener('hashchange', show);
-  window.addEventListener('resize', () => { scrollHint(); drawGraph(); });
-  window.addEventListener('scroll', hideTip, {passive:true});
+  window.addEventListener('resize', () => { drawGraph(); writeExportSize(); });
   render();
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { scrollHint(); drawGraph(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { drawGraph(); writeExportSize(); });
+  window.addEventListener('load', writeExportSize);
 })();
 </script>
 </body>

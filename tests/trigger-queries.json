@@ -1,0 +1,22 @@
+[
+ {"query": "i'm the founder, not technical. our dev keeps saying the booking flow is 'almost done'. can you look at the repo in ~/code/salon-app and show me what's actually built vs still sitting in PRs? something visual i can open", "should_trigger": true},
+ {"query": "here's the zoom transcript from tuesday's kickoff with the client (kickoff-acme.vtt). nothing is coded yet. turn it into a map of the customer's steps and what we need to build so Priya can sign off before we start", "should_trigger": true},
+ {"query": "can you cross-check our jira export (~/Downloads/PROJ-export.csv) against the actual code in this repo? i suspect half the 'done' tickets aren't really done and I want to see it per feature", "should_trigger": true},
+ {"query": "Map https://github.com/acme-inc/storefront for me: every screen, api route, table and third party service, laid out along the customer journey. It's for our new PM who doesn't read code.", "should_trigger": true},
+ {"query": "we merged 4 PRs this sprint (#41-#44). update the journey map in docs/journey-map and rebuild the page", "should_trigger": true},
+ {"query": "I've got a folder dump in ./project-docs with the PRD, some figma exports and our clickup csv. where are we on this project? make me something I can share with the board on monday", "should_trigger": true},
+ {"query": "service blueprint of our clinic scheduling product please (frontstage, backstage, support processes), based on the code in ./clinic and the linear issues I exported to linear.json", "should_trigger": true},
+ {"query": "Mapeia esse repositório pra mim: quero ver cada peça do sistema na jornada do cliente e o que já está no ar, o que está em PR e o que nem começou", "should_trigger": true},
+ {"query": "onboarding a new engineer next week. build a living map of this monorepo that shows how the checkout journey is implemented end to end and what's still in flight, and keep it in the repo so it stays current", "should_trigger": true},
+ {"query": "our AI writing feature calls openai in like 3 places. I want one page showing where in the user's journey the model gets called, whether anything checks the output after, and what's left to build", "should_trigger": true},
+ {"query": "draw a sequence diagram of our oauth login: browser, api, auth0 and the redis session store, including the token refresh path", "should_trigger": false},
+ {"query": "generate a C4 container diagram for the services defined in docker-compose.yml, with the message queues between them", "should_trigger": false},
+ {"query": "make a customer journey map for our coffee shop loyalty program: persona, emotions, pain points and touchpoints per stage, for a marketing workshop on thursday", "should_trigger": false},
+ {"query": "create a gantt chart of the Q1 roadmap from roadmap.csv (columns: epic, owner, start, end) and export it as png", "should_trigger": false},
+ {"query": "summarize today's meeting transcript (standup-1203.txt) and list the action items with owners and due dates", "should_trigger": false},
+ {"query": "write a script that moves our jira tickets to Done automatically when the linked github PR is merged", "should_trigger": false},
+ {"query": "explain how the payment webhook in server/routes/webhook.ts works line by line, i'm reviewing PR 88 and want to know if it's idempotent", "should_trigger": false},
+ {"query": "build a dashboard with weekly active users, churn and MRR from our postgres analytics schema", "should_trigger": false},
+ {"query": "create an ERD of all the models in prisma/schema.prisma with the relations and cardinality", "should_trigger": false},
+ {"query": "here are 40 clickup tasks for next sprint (clickup.csv). prioritize them with RICE and tell me what to cut", "should_trigger": false}
+]

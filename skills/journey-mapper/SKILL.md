@@ -39,7 +39,7 @@ description: "Draws a whole product on one interactive page: a service blueprint
 
 11. **Look at the page.** Open `docs/journey-map/index.html` (or `journey-map/index.html`) in a browser you can drive at 1440 and 390 px wide: each tab, one card, the EN/PT switch, no empty cell. Without a browser, say "page not looked at" in the report.
 
-12. **Share it.** In Claude Code with the Artifact tool, publish `index.html` and write the address and date in `published`; elsewhere hand over the file, or offer GitHub Pages for a repo. Before anything leaves the machine, check with the user when the page carries meeting quotes, a private repo's code snippets, or ticket titles from a private tracker. Offer `vendor` plus one CI line (`python3 -I -B .journey-map/journey_map.py check --stale`) so the map fails the build when it goes stale.
+12. **Share it.** In Claude Code with the Artifact tool, publish `index.html` and write the address and date in `published`; elsewhere hand over the file, or offer GitHub Pages for a repo. For a chat, a slide or a document, `export` makes a PNG of the whole map, of one card (`--card <id>`) or of the phone view, and a PDF; each card also has a link of its own (`#card/<id>`). Before anything leaves the machine, check with the user when the page carries meeting quotes, a private repo's code snippets, or ticket titles from a private tracker. Offer `vendor` plus one CI line (`python3 -I -B .journey-map/journey_map.py check --stale`) so the map fails the build when it goes stale.
 
 ## When a step cannot be done
 

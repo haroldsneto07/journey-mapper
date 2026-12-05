@@ -488,6 +488,24 @@ class BuildTests(Base):
         self.assertTrue(all(b < 128 for b in html))
         self.assertIn(b"Test shop", html)
 
+    def test_export_png_and_pdf_when_a_browser_exists(self):
+        sys.path.insert(0, os.path.dirname(TOOL))
+        import journey_map
+        if journey_map.find_browser() is None:
+            self.skipTest("no Chrome, Chromium, Edge or Brave on this machine")
+        self.write(base_map())
+        self.assertEqual(run(["build"], self.dir)[0], 0)
+        png = os.path.join(self.dir, "out", "map.png")
+        pdf = os.path.join(self.dir, "out", "map.pdf")
+        code, res, _ = run_json(["export", "--png", png, "--pdf", pdf], self.dir)
+        self.assertEqual(code, 0, res["findings"])
+        with open(png, "rb") as fh:
+            head = fh.read(24)
+        self.assertEqual(head[:8], b"\x89PNG\r\n\x1a\n")
+        self.assertGreaterEqual(int.from_bytes(head[16:20], "big"), 1440)
+        with open(pdf, "rb") as fh:
+            self.assertEqual(fh.read(5), b"%PDF-")
+
     def test_build_refuses_broken_map(self):
         m = base_map()
         del m["notes"]["get"]

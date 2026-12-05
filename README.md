@@ -4,6 +4,8 @@
 
 An agent skill for Claude Code, Claude, Codex and any agent that reads `SKILL.md`. Point it at a repo, a folder, a meeting transcript or your Jira board. Get back a page anyone on your team can read.
 
+[Português](README.pt-BR.md)
+
 **Live demos**, all three drawn by the skill from invented inputs:
 [a bakery app from its repo + Jira](https://haroldsneto07.github.io/journey-mapper/) ·
 [a subscription club from one kickoff transcript](https://haroldsneto07.github.io/journey-mapper/bread-club.html) ·
@@ -53,6 +55,12 @@ That card came from the demo above. Jira said the SMS reminder was done. The age
 
 ## Install
 
+**The easy way**: paste this into your agent and let it do the rest.
+
+```text
+Install journey-mapper for me by reading https://raw.githubusercontent.com/haroldsneto07/journey-mapper/main/llms.txt
+```
+
 **Claude Code**, as a plugin:
 
 ```
@@ -88,7 +96,7 @@ Just say what you want. A few that work:
 - "All we have is this folder and a ClickUp export. Where are we?"
 - "We merged three PRs this week. Update the map."
 
-The agent reads everything, writes `docs/journey-map/journey-map.json`, checks it against about fifty rules, and builds `docs/journey-map/index.html`. You open the page.
+The agent reads everything, writes `docs/journey-map/journey-map.json`, checks it against about fifty rules, and builds `docs/journey-map/index.html`. You open the page. Need it in a chat or a slide? It exports the whole map, one card or the phone view as a PNG, and the map as a PDF.
 
 ## Keep it alive
 
@@ -103,7 +111,7 @@ python3 -I -B .journey-map/journey_map.py check --stale        # in CI
 
 ## How it works
 
-There's no magic and no server. `scripts/journey_map.py` is one Python file with eleven commands: `init`, `fetch`, `inventory`, `ingest`, `check`, `sync`, `touched`, `summary`, `stamp`, `build`, `vendor`. The agent does the reading and writing; the script does what agents are bad at — counting, matching quotes to transcripts, matching code snippets to real files, refusing a level without proof.
+There's no magic and no server. `scripts/journey_map.py` is one Python file with twelve commands: `init`, `fetch`, `inventory`, `ingest`, `check`, `sync`, `touched`, `summary`, `stamp`, `build`, `export`, `vendor`. The agent does the reading and writing; the script does what agents are bad at — counting, matching quotes to transcripts, matching code snippets to real files, refusing a level without proof.
 
 The full format and every rule are in [`skills/journey-mapper/references/format.md`](skills/journey-mapper/references/format.md). The checker says plainly what it can't see: it proves the map is coherent, not that every sentence on a card is true. That part is still reading.
 
@@ -113,7 +121,7 @@ The blueprint is Lynn Shostack's (1984) and Mary Jo Bitner's team's (2008). "No 
 
 ## Tests
 
-37 unit tests for the tool (`python3 -m unittest discover -s tests`), and four end-to-end eval cases in `skills/journey-mapper/evals/` — one per input type — built around an invented bakery app with real git history, a kickoff transcript, a Jira export and a ClickUp export.
+38 unit tests for the tool (`python3 -m unittest discover -s tests`), and four end-to-end eval cases in `skills/journey-mapper/evals/` — one per input type — built around an invented bakery app with real git history, a kickoff transcript, a Jira export and a ClickUp export.
 
 ## License
 

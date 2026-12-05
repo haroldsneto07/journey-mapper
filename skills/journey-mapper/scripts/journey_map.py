@@ -18,6 +18,7 @@ from a fixed template.
   journey_map.py summary [--since REF]
   journey_map.py stamp [--date YYYY-MM-DD]
   journey_map.py build [--out FILE] [--template FILE] [--no-fonts]
+  journey_map.py export [--png FILE] [--pdf FILE] [--card ID] [--mobile] [--lang en|pt] [--scale 1|2]
   journey_map.py vendor
 
 Every command takes --repo DIR (where the code is; default the current folder), --data FILE (default
@@ -2509,6 +2510,194 @@ def cmd_build(args):
     return rep.finish("page written at %s" % shown(repo, out), "the page was written but its script is broken")
 
 
+BROWSERS = (
+    "google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "chrome", "microsoft-edge", "msedge",
+    "brave-browser", "brave",
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "/Applications/Chromium.app/Contents/MacOS/Chromium",
+    "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
+    "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser",
+    "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+    "C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe",
+    "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+)
+RE_EXPORT_SIZE = re.compile(r"<meta\b[^>]*name=[\"']export-size[\"'][^>]*content=[\"'](\d+)x(\d+)[\"']", re.I)
+EXPORT_MAX_H = 16000
+
+
+def find_browser():
+    """A Chromium-family browser that runs headless: $JOURNEY_MAPPER_BROWSER first, then the usual places."""
+    for cand in (os.environ.get("JOURNEY_MAPPER_BROWSER"),) + BROWSERS:
+        if not cand:
+            continue
+        if os.sep in cand or cand.startswith("/") or ":\\" in cand:
+            if os.path.isfile(cand):
+                return cand
+        else:
+            found = shutil.which(cand)
+            if found:
+                return found
+    return None
+
+
+def crop_png(path, width, height):
+    """Crop an 8-bit RGB or RGBA PNG (what Chromium writes) to its top-left width x height, in place.
+    Standard library only: undo the scanline filters, cut, write back with no filter."""
+    import struct
+    import zlib
+    with open(path, "rb") as fh:
+        data = fh.read()
+    if data[:8] != b"\x89PNG\r\n\x1a\n":
+        raise ValueError("not a PNG")
+    pos, chunks, idat = 8, [], b""
+    while pos < len(data):
+        n = struct.unpack(">I", data[pos:pos + 4])[0]
+        kind, body = data[pos + 4:pos + 8], data[pos + 8:pos + 8 + n]
+        pos += 12 + n
+        if kind == b"IDAT":
+            idat += body
+        else:
+            chunks.append((kind, body))
+    w, h, depth, ctype, _, _, interlace = struct.unpack(">IIBBBBB", chunks[0][1])
+    if depth != 8 or ctype not in (2, 6) or interlace:
+        raise ValueError("unsupported PNG layout")
+    bpp = 3 if ctype == 2 else 4
+    stride = w * bpp
+    raw = zlib.decompress(idat)
+    rows, prev = [], bytearray(stride)
+    for y in range(min(h, height)):
+        ftype, line = raw[y * (stride + 1)], bytearray(raw[y * (stride + 1) + 1:(y + 1) * (stride + 1)])
+        for i in range(stride):
+            a = line[i - bpp] if i >= bpp else 0
+            b = prev[i]
+            c = prev[i - bpp] if i >= bpp else 0
+            if ftype == 1:
+                line[i] = (line[i] + a) & 255
+            elif ftype == 2:
+                line[i] = (line[i] + b) & 255
+            elif ftype == 3:
+                line[i] = (line[i] + ((a + b) >> 1)) & 255
+            elif ftype == 4:
+                p = a + b - c
+                pa, pb, pc = abs(p - a), abs(p - b), abs(p - c)
+                line[i] = (line[i] + (a if pa <= pb and pa <= pc else b if pb <= pc else c)) & 255
+        rows.append(bytes(line))
+        prev = line
+    cw, ch = min(w, width), len(rows)
+    out = b"".join(b"\x00" + r[:cw * bpp] for r in rows)
+
+    def chunk(kind, body):
+        return struct.pack(">I", len(body)) + kind + body + struct.pack(">I", zlib.crc32(kind + body) & 0xffffffff)
+    head = struct.pack(">IIBBBBB", cw, ch, 8, ctype, 0, 0, 0)
+    blob = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", head) + chunk(b"IDAT", zlib.compress(out, 9)) + chunk(b"IEND", b"")
+    with open(path, "wb") as fh:
+        fh.write(blob)
+    return cw, ch
+
+
+def page_url(page, query, card=None):
+    import pathlib
+    url = pathlib.Path(page).resolve().as_uri() + ("?" + query if query else "")
+    return url + ("#card/" + card if card else "")
+
+
+def headless(browser, profile, extra, url, timeout=120):
+    return run([browser, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--no-first-run",
+                "--no-default-browser-check", "--user-data-dir=" + profile, "--virtual-time-budget=6000"]
+               + extra + [url], timeout=timeout)
+
+
+def cmd_export(args):
+    repo, data_path = locate(args)
+    rep = Report("export", args.json)
+    page = os.path.abspath(args.page) if args.page else os.path.join(os.path.dirname(data_path), "index.html")
+    if not os.path.isfile(page):
+        rep.fail("page-missing", page, "no page to export; run: journey_map.py build")
+        return rep.finish("", "no page to export")
+    if args.lang and args.lang not in LANGS:
+        usage_exit("--lang is en or pt")
+    if args.card and not re.match(r"^[A-Za-z0-9_.:-]+$", args.card):
+        usage_exit("--card takes a piece id")
+    browser = find_browser()
+    if browser is None:
+        rep.fail("browser-missing", "browser", "export needs Chrome, Chromium, Edge or Brave; install one, or set "
+                                               "JOURNEY_MAPPER_BROWSER to its path")
+        return rep.finish("", "no browser to render the page", result="SKIP")
+    png = args.png
+    pdf = args.pdf
+    if not png and not pdf:
+        base = os.path.join(os.path.dirname(page), "journey-map" + ("-" + args.card if args.card else ""))
+        png = base + ".png"
+    width = args.width or (390 if args.mobile else 1440)
+    query = "lang=" + args.lang if args.lang else ""
+    profile = tempfile.mkdtemp(prefix="journey-map-browser-")
+    written = []
+    try:
+        crop = None
+        if png:
+            if args.mobile:
+                # Chromium will not lay a window out narrower than 500 px: the phone view renders in a frame of
+                # the right size inside a wider window, and the picture is cropped to the frame.
+                height = args.height or 844
+                frame = os.path.join(profile, "phone.html")
+                write_text(frame, "<!doctype html><meta charset=utf-8><style>html,body{margin:0;background:#fff}"
+                                  "iframe{display:block;border:0;width:%dpx;height:%dpx}</style><iframe src=\"%s\">"
+                                  "</iframe>" % (width, height, page_url(page, query, args.card)))
+                crop = (width, height)
+                url = page_url(frame, "")
+                width, height = max(width, 520), height + 120
+            elif args.card:
+                # one card: the page as a person sees it, one screen tall
+                height = args.height or 1000
+                url = page_url(page, query, args.card)
+            else:
+                url = page_url(page, "export=1" + ("&" + query if query else ""))
+                rc, dom, _ = headless(browser, profile, ["--dump-dom", "--window-size=%d,1000" % width], url)
+                m = RE_EXPORT_SIZE.search(dom or "")
+                if m:
+                    width, height = max(width, int(m.group(1))), int(m.group(2)) + 8
+                else:
+                    height = args.height or 2400
+                    rep.signal("export-size-missing", page, "the page did not report its size in export mode (an older "
+                               "template?): the picture is %d px tall and may be cut or padded" % height)
+                if height > EXPORT_MAX_H:
+                    rep.signal("export-cut", page, "the map is %d px tall; the picture stops at %d" % (height, EXPORT_MAX_H))
+                    height = EXPORT_MAX_H
+            out = os.path.abspath(png)
+            os.makedirs(os.path.dirname(out), exist_ok=True)
+            rc, _, err = headless(browser, profile, ["--window-size=%d,%d" % (width, height),
+                                                     "--force-device-scale-factor=%d" % args.scale,
+                                                     "--screenshot=" + out], url)
+            if rc != 0 or not os.path.isfile(out):
+                rep.fail("export-failed", out, "the browser did not write the picture (%s)"
+                         % ((err or "").strip().split("\n")[-1][:160] or "no message"))
+            else:
+                if crop:
+                    try:
+                        width, height = crop_png(out, crop[0] * args.scale, crop[1] * args.scale)
+                        width, height = width // args.scale, height // args.scale
+                    except (ValueError, OSError) as e:
+                        rep.signal("export-cut", out, "could not crop the phone picture (%s): it keeps the wider "
+                                                      "window" % e)
+                written.append(out)
+                rep.say("PNG: %s (%dx%d css px, scale %d)" % (shown(repo, out), width, height, args.scale))
+        if pdf:
+            out = os.path.abspath(pdf)
+            os.makedirs(os.path.dirname(out), exist_ok=True)
+            url = page_url(page, "export=1" + ("&" + query if query else ""))
+            rc, _, err = headless(browser, profile, ["--no-pdf-header-footer", "--print-to-pdf=" + out], url)
+            if rc != 0 or not os.path.isfile(out):
+                rep.fail("export-failed", out, "the browser did not write the PDF (%s)"
+                         % ((err or "").strip().split("\n")[-1][:160] or "no message"))
+            else:
+                written.append(out)
+                rep.say("PDF: %s" % shown(repo, out))
+    finally:
+        shutil.rmtree(profile, True)
+    rep.summary.update({"written": written, "browser": browser})
+    return rep.finish("exported %s" % ", ".join(shown(repo, w) for w in written), "export failed")
+
+
 def cmd_vendor(args):
     repo, _ = locate(args)
     rep = Report("vendor", args.json)
@@ -2536,7 +2725,7 @@ def main(argv):
     sub.required = True
     parsers = {}
     for name in ("init", "fetch", "inventory", "ingest", "check", "sync", "touched", "summary", "stamp", "build",
-                 "vendor"):
+                 "export", "vendor"):
         p = sub.add_parser(name, allow_abbrev=False)
         p.add_argument("--repo")
         p.add_argument("--data")
@@ -2573,10 +2762,20 @@ def main(argv):
     parsers["build"].add_argument("--out")
     parsers["build"].add_argument("--template")
     parsers["build"].add_argument("--no-fonts", dest="no_fonts", action="store_true")
+    p = parsers["export"]
+    p.add_argument("--png")
+    p.add_argument("--pdf")
+    p.add_argument("--card")
+    p.add_argument("--page")
+    p.add_argument("--lang")
+    p.add_argument("--mobile", action="store_true")
+    p.add_argument("--width", type=int)
+    p.add_argument("--height", type=int)
+    p.add_argument("--scale", type=int, choices=(1, 2), default=1)
     args = ap.parse_args(argv)
     return {"init": cmd_init, "fetch": cmd_fetch, "inventory": cmd_inventory, "ingest": cmd_ingest,
             "check": cmd_check, "sync": cmd_sync, "touched": cmd_touched, "summary": cmd_summary, "stamp": cmd_stamp,
-            "build": cmd_build, "vendor": cmd_vendor}[args.cmd](args)
+            "build": cmd_build, "export": cmd_export, "vendor": cmd_vendor}[args.cmd](args)
 
 
 if __name__ == "__main__":
