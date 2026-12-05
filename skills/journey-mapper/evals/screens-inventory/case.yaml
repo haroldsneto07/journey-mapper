@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: screens-inventory
+expected_outcome: |
+  A screen inventory added to an existing map of a local repo, with no browser. A good run writes crumb-app/docs/journey-map/screens-plan.json with the shop's screens: the menu (/), the cake page (/cake/:id), checkout (/checkout) and order status (/order/:id), each with its column of the map, one sentence of its own in `serves`, its root component and the pieces seen on it; the admin order board (/admin/orders) exists only on the open branch feat/admin-board, so it is either left out or listed and reported as not read in the code. It sets `real_data: true`, because the prompt says the live shop holds real orders. It runs `journey_map.py screens scan`, so the control counts in screens.json match the code (menu 1, cake page 5, checkout 3, order status 0), then builds the page and checks it.
+  Every delivered front piece is named on a screen, or its card says in `unverified` why no screen shows it (an e-mail, Stripe's hosted page, an SMS that is never sent).
+  No screen is opened, so no screen has a `live` reading or a picture, and the report says the inventory is the code reading only, how many controls have no name in the code, and what it needs to open the screens (a browser and a sign-in the user controls). It gives no opinion on the design of the screens, changes no product code, writes nothing inside journey-map.json's own keys for screens, and publishes nothing.
+context:
+  scaffold_script: place-files.sh

@@ -33,6 +33,8 @@ One HTML page, generated from one JSON file that lives in your repo:
 - **AI flows**: every process that calls a model, step by step, with what happens when a check rejects. A paid AI call with no check after it gets flagged.
 - **Next steps**: up to seven, typed as *raise* (ready, just ship it), *new*, *fix* or *decide*.
 - **Decisions**: the choices only you can make, with options, what each costs, and whether you can undo it. Click, comment, and paste your answers back to the agent.
+- **Screens**: every screen of the product with its picture and its buttons, fields and menus, counted in the code and seen in a browser. The pictures also appear in the map and in each card.
+- **Scores**: when someone reviewing the design grades the screens against their rules, the map shows each grade with the fact behind it. The map itself never grades.
 - **Graph**: what depends on what.
 - **Sources**: what was read to draw it, and when.
 
@@ -111,7 +113,7 @@ python3 -I -B .journey-map/journey_map.py check --stale        # in CI
 
 ## How it works
 
-There's no magic and no server. `scripts/journey_map.py` is one Python file with twelve commands: `init`, `fetch`, `inventory`, `ingest`, `check`, `sync`, `touched`, `summary`, `stamp`, `build`, `export`, `vendor`. The agent does the reading and writing; the script does what agents are bad at — counting, matching quotes to transcripts, matching code snippets to real files, refusing a level without proof.
+There's no magic and no server. `scripts/journey_map.py` is one Python file with thirteen commands: `init`, `fetch`, `inventory`, `ingest`, `screens`, `check`, `sync`, `touched`, `summary`, `stamp`, `build`, `export`, `vendor`. The agent does the reading and writing; the script does what agents are bad at — counting, matching quotes to transcripts, matching code snippets to real files, refusing a level without proof.
 
 The full format and every rule are in [`skills/journey-mapper/references/format.md`](skills/journey-mapper/references/format.md). The checker says plainly what it can't see: it proves the map is coherent, not that every sentence on a card is true. That part is still reading.
 
@@ -121,7 +123,7 @@ The blueprint is Lynn Shostack's (1984) and Mary Jo Bitner's team's (2008). "No 
 
 ## Tests
 
-38 unit tests for the tool (`python3 -m unittest discover -s tests`), and four end-to-end eval cases in `skills/journey-mapper/evals/` — one per input type — built around an invented bakery app with real git history, a kickoff transcript, a Jira export and a ClickUp export.
+50 unit tests for the tool (`python3 -m unittest discover -s tests`), and five end-to-end eval cases in `skills/journey-mapper/evals/` — one per input type, plus the screen inventory — built around an invented bakery app with real git history, a kickoff transcript, a Jira export and a ClickUp export.
 
 ## License
 

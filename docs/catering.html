@@ -237,6 +237,101 @@ pre{margin:0;background:var(--code-bg);color:var(--code-fg);font:12px/1.55 var(-
 .dc-bad[aria-pressed="true"]{background:var(--need);border-color:var(--need);color:var(--surface)}
 .dc-mute[aria-pressed="true"]{background:var(--muted);border-color:var(--muted);color:var(--surface)}
 .dc label{font:600 12px/1.2 var(--body);color:var(--muted)}
+/* screens: one picture per step in the Frontstage lane, the picture in a card, the gallery and the Screens view */
+.zoom{position:relative;display:block;width:100%;padding:0;border:1.5px solid var(--line);border-radius:8px;overflow:hidden;background:var(--line);color:inherit;font:inherit;cursor:zoom-in}
+.zoom:hover{border-color:var(--water)}
+.zoom img{display:block;width:100%;height:auto}
+.zoom.mini img{aspect-ratio:1440/560;object-fit:cover;object-position:top left}
+.zoom.phone{width:auto;max-width:100%;justify-self:center}
+.zoom.phone img{width:auto;max-width:100%;max-height:520px}
+.zoom.mini.phone{width:100%}
+.zoom.mini.phone img{width:100%;max-height:none;object-fit:contain}
+.more{position:absolute;right:5px;bottom:5px;font:600 11px/1 var(--mono);background:var(--ink);color:var(--bg);border-radius:999px;padding:4px 7px}
+.no-pic{display:block;font-size:12px;line-height:1.3;color:var(--muted);background:var(--bg);border:1px dashed var(--line);border-radius:8px;padding:7px 9px}
+.cap{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin:0;min-width:0}
+.cap small{font-size:12.5px;line-height:1.4;color:var(--muted)}
+#gallery{margin:auto;height:fit-content;max-height:calc(100% - 24px);width:min(1200px,calc(100% - 24px));border-radius:14px}
+.gal{display:grid;gap:10px;padding:14px}
+.gal-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px}
+.gal-ctrl{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.gal-n{font:500 12.5px/1 var(--mono);color:var(--muted);padding:0 4px}
+.gal-fig{margin:0;display:grid;justify-items:center}
+.gal-fig img{display:block;width:auto;height:auto;max-width:100%;max-height:calc(100vh - 150px);max-height:calc(100dvh - 150px);border:1px solid var(--line);border-radius:8px}
+.gal-fig .no-pic{justify-self:stretch}
+.inv{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;align-items:start}
+.inv-card{border:1.5px solid var(--line);border-radius:12px;background:var(--surface);padding:14px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;min-width:0;align-content:start}
+.inv .cap .zoom{width:auto;max-width:100%;justify-self:start}
+.inv .cap .zoom img{width:auto;max-width:100%;max-height:calc(100vh - 330px);max-height:calc(100dvh - 330px);min-height:160px;object-fit:contain}
+.inv-meta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--muted)}
+.inv-meta code{font:500 12px/1.4 var(--mono);color:var(--ink);overflow-wrap:anywhere}
+.chips{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.chip{font:500 12.5px/1.25 var(--body);color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:999px;padding:5px 10px;min-height:30px;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip:hover{border-color:var(--water)}
+.swap{display:flex;gap:2px;padding:3px;border:1.5px solid var(--line);border-radius:10px;width:fit-content;max-width:100%;background:var(--surface)}
+.swap button{font:600 13px/1 var(--display);color:var(--muted);background:none;border:0;border-radius:7px;padding:8px 12px;min-height:32px;cursor:pointer;white-space:nowrap}
+.swap button b{font:600 12px var(--mono);margin-left:6px}
+.swap button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.swap button:disabled{opacity:.45;cursor:default}
+.step-arr{font-size:18px;padding:4px 10px}
+details.ctype{border-top:1px solid var(--line)}
+details.ctype:last-of-type{border-bottom:1px solid var(--line)}
+details.ctype summary{display:flex;justify-content:space-between;gap:10px;padding:9px 2px;cursor:pointer;font:600 13.5px/1.2 var(--display);list-style:none}
+details.ctype summary::-webkit-details-marker{display:none}
+details.ctype summary::before{content:"\203A";color:var(--muted);margin-right:6px;display:inline-block;transition:transform .15s}
+details.ctype[open] summary::before{transform:rotate(90deg)}
+details.ctype summary span{flex:1}
+details.ctype summary small{font:500 12px var(--mono);color:var(--muted)}
+details.ctype ul{margin:0 0 10px;padding:0 0 0 14px;list-style:none;display:grid;gap:3px}
+details.ctype li{display:flex;justify-content:space-between;gap:10px;font-size:13px;min-width:0}
+details.ctype li span{min-width:0;overflow-wrap:anywhere}
+details.ctype li small{flex:none;max-width:62%;font:500 11px/1.4 var(--mono);color:var(--muted);text-align:right;overflow-wrap:anywhere}
+details.inv-card>summary{cursor:pointer;font:600 14px/1.3 var(--display)}
+.bars{display:grid;gap:5px}
+.bars div{display:grid;grid-template-columns:170px minmax(0,1fr) 52px;gap:8px;align-items:center;font-size:12.5px}
+.bars b{font:600 12px var(--mono);text-align:right}
+i.meter{--f:0;display:block;position:relative;overflow:hidden;height:10px;border-radius:5px;background:var(--line)}
+i.meter::before{content:"";position:absolute;inset:0 auto 0 0;width:calc(var(--f)*100%);background:var(--water)}
+.frame-tp{display:grid;gap:6px;align-content:start;min-width:0}
+.frame-tp h3{font-size:13px} .frame-tp h3 small{font:500 12px var(--mono);color:var(--muted)}
+.frame-tp ul{margin:0;padding:0;list-style:none;display:grid;gap:3px;font-size:12.5px;overflow-wrap:anywhere}
+/* the Scores view: the screens against a ruler, one mark per rule and screen; the shape of the mark carries the score, colour only repeats it */
+i.sc-mark{display:inline-block;flex:none;width:11px;height:11px;border:1.5px solid var(--muted);border-radius:50%;vertical-align:-1px}
+i.sc-mark[data-n="2"]{border-color:var(--merged);background:var(--merged)}
+i.sc-mark[data-n="1"]{border-color:var(--open);background:linear-gradient(90deg,var(--open) 50%,transparent 50%)}
+i.sc-mark[data-n="0"]{border-color:var(--need)}
+i.sc-mark[data-n="x"]{width:9px;height:0;border-width:1.5px 0 0;border-radius:0;vertical-align:3px}
+.av-body{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);grid-template-rows:minmax(0,1fr);gap:14px}
+.av-scroll{overflow:auto;min-height:0;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);overscroll-behavior:contain}
+.av-side{overflow:auto;min-height:0}
+.av-side h3{font-size:16px}
+table.av{border-collapse:separate;border-spacing:0;width:100%;min-width:0;font-size:13px}
+.av th,.av td{padding:4px 8px;vertical-align:middle;background:var(--surface);border-bottom:1px solid var(--line)}
+.av thead th{position:sticky;top:0;z-index:2;min-width:112px;padding:8px;vertical-align:bottom;border-bottom:1.5px solid var(--ink);font:500 11.5px/1.3 var(--body);letter-spacing:0;text-transform:none;color:var(--muted)}
+.av thead th:first-child{left:0;z-index:3}
+.av tbody th{position:sticky;left:0;z-index:1;min-width:140px;max-width:260px;border-right:1.5px solid var(--line);font:500 13px/1.3 var(--body);letter-spacing:0;text-transform:none;color:var(--ink)}
+.av tbody th a{color:inherit}
+.av-crit{display:grid;gap:5px;width:100%;padding:0;border:0;background:none;text-align:left;cursor:pointer;font:600 12px/1.25 var(--display);color:var(--ink)}
+.av-crit[aria-pressed="true"] .av-name{text-decoration:underline}
+.av-name{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.av-bar{display:flex;gap:1px;height:8px}
+.av-bar i{min-width:3px;border-radius:1px}
+.av-bar i[data-n="2"]{background:var(--merged)}
+.av-bar i[data-n="1"]{background:repeating-linear-gradient(135deg,var(--open) 0 2.5px,transparent 2.5px 5px);box-shadow:inset 0 0 0 1px var(--open)}
+.av-bar i[data-n="0"]{box-shadow:inset 0 0 0 1.5px var(--need)}
+.av-bar i[data-n="x"]{background:var(--line)}
+.av-cnt{display:flex;flex-wrap:wrap;gap:2px 8px;font:500 11px/1.3 var(--mono);color:var(--muted)}
+.av-cnt span,.av-n,.leg .mk{display:inline-flex;align-items:center;gap:4px}
+.nt{display:inline-flex;align-items:center;gap:5px;min-width:46px;min-height:32px;padding:5px 8px;border:1.5px solid transparent;border-radius:7px;background:none;font:600 12.5px/1 var(--mono);color:var(--ink);cursor:pointer}
+.nt:hover{border-color:var(--line)}
+.nt[aria-pressed="true"]{border-color:var(--ink);background:var(--bg)}
+.av-sum{font:500 11.5px/1.3 var(--mono);color:var(--muted);white-space:nowrap;text-align:right}
+@media (max-width:860px){
+  .inv{grid-template-columns:minmax(0,1fr)}
+  .av-body{display:flex;flex-direction:column;gap:10px}
+  .av-scroll{flex:1 1 auto;min-height:150px}
+  .av-side{flex:0 1 auto;max-height:42%}
+  .bars div{grid-template-columns:120px minmax(0,1fr) 44px}
+}
 @media (max-width:860px){
   .fab{grid-template-columns:1fr}
   html:not(.export) .bp{grid-template-columns:104px repeat(var(--n),minmax(172px,1fr));min-width:calc(104px + var(--n) * 172px)}
@@ -253,7 +348,7 @@ pre{margin:0;background:var(--code-bg);color:var(--code-fg);font:12px/1.55 var(-
   .ferr label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
   .ferr select{flex:1 1 180px;min-width:0;max-width:100%}
   .leg{gap:4px 10px}
-  .leg .ln{display:none}
+  .leg .ln,.leg .opt{display:none}
   .nba{align-items:center}
   .nba-t{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:13px}
   .nba .bd{padding:7px 8px}
@@ -1620,6 +1715,7 @@ dialog::backdrop{background:transparent}
 <div id="app"></div>
 
 <dialog id="sheet" aria-labelledby="sheet-t"><div class="sheet" id="sheet-c"></div></dialog>
+<dialog id="gallery" aria-labelledby="gal-t"><div class="gal" id="gal-c"></div></dialog>
 <div class="tip" id="tip" role="tooltip" hidden></div>
 
 <script>
@@ -1659,6 +1755,22 @@ dialog::backdrop{background:transparent}
   const prClass = n => { const p = prBy[str(n)], s = p ? str(p.state) : ''; return s === 'open' ? 'open' : s === 'merged' ? 'merged' : 'closed'; };
   const tkClass = k => { const r = tkBy[str(k)], s = r ? str(r.stage) : ''; return (s === 'doing' || s === 'review') ? 'open' : (s === 'done' || s === 'released') ? 'merged' : 'muted'; };
   const firstSentence = s => { const x = str(s).trim(), m = /^(.+?[.!?])(\s|$)/.exec(x); return m ? m[1] : x; };
+  // the screen inventory (D.screens, optional) and the scores of the screens (D.evaluations, optional): built beside the map
+  const INV = obj(D.screens);
+  const screenList = arr(INV.screens).filter(s => s && typeof s === 'object' && s.id != null);
+  const scrBy = {}; screenList.forEach(s => { scrBy[str(s.id)] = s; });
+  const scrName = s => str(s.name) || str(s.id);
+  const twin = s => (s.same != null && s.same !== '' && scrBy[str(s.same)]) || s;   // the screen whose component this one repeats
+  const isPhone = c => +c.width > 0 && +c.width <= 480;
+  // a picture is a file beside the page, under captures/; anything else is never loaded
+  const safeSrc = f => /^captures\/(?:[A-Za-z0-9._-]+\/)*[A-Za-z0-9._-]+\.(png|jpe?g|webp)$/i.test(f) && f.split('/').indexOf('..') < 0 ? f : '';
+  // one entry per picture file; a screen without a picture of its own borrows its twin's
+  const capsOwn = s => arr(s.captures).filter(c => c && typeof c === 'object' && str(c.file)).map(c => ({s:s, c:c}));
+  const capsOf = s => { const own = capsOwn(s); return own.length ? own : capsOwn(twin(s)).map(e => ({s:s, c:e.c})); };
+  const capsAll = list => { const seen = {}, out = []; list.forEach(s => capsOf(s).forEach(e => { const f = str(e.c.file); if (!has(seen, f)) { seen[f] = 1; out.push(e); } })); return out; };
+  const firstDesk = caps => Math.max(0, caps.findIndex(e => !isPhone(e.c)));
+  const screensOfPiece = id => screenList.filter(s => arr(s.pieces).map(str).indexOf(str(id)) >= 0);
+  const EVS = arr(D.evaluations).filter(a => a && typeof a === 'object' && arr(a.ruler).length && Array.isArray(a.screens));
 
   // ---- storage: every access may fail (private window, blocked site data) --
   const store = {
@@ -1759,7 +1871,40 @@ dialog::backdrop{background:transparent}
       build:'Build my answers', copy:'Copy', copied:'Copied', copyFail:'Select and copy by hand',
       outLabel:'Your answers, ready to paste into the conversation',
       txtHead:(name, d) => 'My answers on the journey map' + (name ? ' of ' + name : '') + (d ? ' (map updated ' + d + ')' : ''),
-      txtDecisions:'Decisions', txtAsks:'Requests', txtAnswer:'Answer: ', txtComment:'Comment: ', txtNone:'(no answer yet)', txtRec:(k, n) => ' (' + k + ': ' + n + ')', txtPiece:'piece', txtAsk:'ask'
+      txtDecisions:'Decisions', txtAsks:'Requests', txtAnswer:'Answer: ', txtComment:'Comment: ', txtNone:'(no answer yet)', txtRec:(k, n) => ' (' + k + ': ' + n + ')', txtPiece:'piece', txtAsk:'ask',
+      tabScreens:'Screens', tabScores:'Scores', moreViews:'More',
+      howPics:'The picture in the Frontstage lane is a screen of that step as it is today; click it to enlarge it and see the others.',
+      noPic:'picture not published', picAlt:(n, ph) => 'Picture of the screen ' + n + (ph ? ', on a phone' : ''),
+      picOne:n => 'See the screen ' + n, picMany:n => 'See the ' + n + ' pictures of this step',
+      galPrev:'Previous picture', galNext:'Next picture', galOpen:'Open in Screens', galOf:(i, n) => i + ' of ' + n, galTaken:d => 'taken on ' + d,
+      sheetScreen:'Screen: ', morePics:n => '+ ' + n + (n === 1 ? ' picture' : ' pictures'),
+      scrLabel:'Screen', scrPrev:'Previous screen', scrNext:'Next screen',
+      scrWord:n => n === 1 ? ' screen' : ' screens', scrCodeWord:' in the code', scrLiveWord:' seen live', scrUnnamedWord:' without a name',
+      scrHow1:'In the code: what the screen and the components it uses declare, including what only appears after a click. Screens that repeat the same component count once in the total.',
+      scrHow2:'Live: what was visible when someone opened the screen in a browser. "Seen only live" are controls whose name the code does not have (they may be customer data): counted, never listed.',
+      scrHow3:'Without a name: a control with no text or label in the code; a screen reader cannot say what it is.',
+      scrHow4:'This view lists what each screen offers. It does not judge it: scores of the screens, when someone reviewed the design, are in Scores.',
+      scrInventoryOf:d => 'Inventory of ' + d, scrSrcCode:'code: ', scrSrcLive:'live: ', scrRealData:'the pictures show real data',
+      scrAllTypes:'Every control in the code, by type', scrFrame:'On every screen: menu and top bar',
+      scrStep:(n, name) => 'Step ' + n + ': ' + name, scrTwinA:'Same component as the screen ', scrTwinB:': its controls in the code are counted there.',
+      scrPiece1:'Piece on the map:', scrPieces:'Pieces on the map:', scrNoPiece:'No piece on the map shows on this screen.',
+      picWidth:'Width of the picture', desktop:'Computer', phone:'Phone',
+      whereCounted:'Where the controls were counted', scrLive:'Live', scrCode:'In the code',
+      scrNotOpened:'Nobody opened this screen in a browser.', scrNoControls:'No control counted on this screen.',
+      scrNoNames:'no name read', scrNoNamesCode:'no name in the code', scrNamesWithheld:'names not listed: seen only live', scrUnnamedN:n => n + ' without a name',
+      scrOpenedOn:d => 'Opened on ' + d, scrAtWidth:w => 'at ' + w + ' px wide', scrOnlyLive:n => n + ' seen only live (counted, not listed)',
+      scrFits:'fits without scrolling', scrScrolls:x => 'scrolls ' + x + ' screen heights', scrFirstView:n => n + ' controls in the first view',
+      scrNarrow:(w, x) => 'at ' + w + ' px: ' + x, scrControlsN:n => n + ' controls',
+      scrFilesRead:'Files read', scrAndMore:n => 'and ' + n + ' more',
+      scrUnnamedBanner:n => n + ' without a name in the code: a screen reader cannot say what they are.',
+      ctypes:{button:'Buttons', field:'Text fields', date:'Date fields', select:'Selects', menu:'Menus', tab:'Tabs and segmented switches', switch:'On/off switches', checkbox:'Checkboxes and radios', file:'File upload', link:'Links', dialog:'Dialogs', panel:'Side panels'},
+      scEval:'Evaluation', scOrder:'Order of the rows', scOrderScreens:'Screen order', scWorst:'Worst first',
+      scScale:{2:'meets', 1:'in part', 0:'does not meet'}, scNone:'not measured',
+      scHow1:'Each mark is one rule on one screen, with the fact behind it. Click a mark to read the fact and its evidence; click a rule to read its question and how many screens earn each answer.',
+      scHow2:'It compares the screens with the rules; it is not a grade of the design. The scores were written by whoever reviewed the design, not by this map.',
+      scRule:'Rule', scPick:'Click a mark to see the fact behind it.', scNoFact:'No fact recorded.', scEvidence:'Evidence',
+      scScreensN:n => n === 1 ? '1 screen' : n + ' screens', scMeets:'Meets', scMeetsTitle:'How many of the scored rules this screen meets', scMeetsOf:(a, b) => a + ' of ' + b,
+      scBy:x => 'by ' + x, scMethod:'method: ', scReference:'reference', scLabel:'Scores of the screens, scrolls both ways'
     },
     pt: {
       language:'Idioma', h1:'Mapa da jornada', updated:'atualizado em',
@@ -1840,7 +1985,40 @@ dialog::backdrop{background:transparent}
       build:'Montar minhas respostas', copy:'Copiar', copied:'Copiado', copyFail:'Selecione e copie \u00e0 m\u00e3o',
       outLabel:'Suas respostas, prontas para colar na conversa',
       txtHead:(name, d) => 'Minhas respostas no mapa da jornada' + (name ? ' de ' + name : '') + (d ? ' (mapa atualizado em ' + d + ')' : ''),
-      txtDecisions:'Decis\u00f5es', txtAsks:'Pedidos', txtAnswer:'Resposta: ', txtComment:'Coment\u00e1rio: ', txtNone:'(sem resposta ainda)', txtRec:(k, n) => ' (' + k + ': ' + n + ')', txtPiece:'pe\u00e7a', txtAsk:'pedido'
+      txtDecisions:'Decis\u00f5es', txtAsks:'Pedidos', txtAnswer:'Resposta: ', txtComment:'Coment\u00e1rio: ', txtNone:'(sem resposta ainda)', txtRec:(k, n) => ' (' + k + ': ' + n + ')', txtPiece:'pe\u00e7a', txtAsk:'pedido',
+      tabScreens:'Telas', tabScores:'Avalia\u00e7\u00e3o', moreViews:'Mais',
+      howPics:'A imagem na raia Frontstage \u00e9 uma tela daquele passo como ela est\u00e1 hoje; clique para ampliar e ver as outras.',
+      noPic:'captura n\u00e3o publicada', picAlt:(n, ph) => 'Captura da tela ' + n + (ph ? ', no celular' : ''),
+      picOne:n => 'Ver a tela ' + n, picMany:n => 'Ver as ' + n + ' capturas deste passo',
+      galPrev:'Captura anterior', galNext:'Pr\u00f3xima captura', galOpen:'Abrir em Telas', galOf:(i, n) => i + ' de ' + n, galTaken:d => 'capturada em ' + d,
+      sheetScreen:'Tela: ', morePics:n => '+ ' + n + (n === 1 ? ' captura' : ' capturas'),
+      scrLabel:'Tela', scrPrev:'Tela anterior', scrNext:'Pr\u00f3xima tela',
+      scrWord:n => n === 1 ? ' tela' : ' telas', scrCodeWord:' no c\u00f3digo', scrLiveWord:' vistos no ar', scrUnnamedWord:' sem nome',
+      scrHow1:'No c\u00f3digo: o que a tela e os componentes dela declaram, inclusive o que s\u00f3 aparece depois de um clique. Telas que repetem o mesmo componente contam uma vez no total.',
+      scrHow2:'No ar: o que estava vis\u00edvel quando algu\u00e9m abriu a tela num navegador. "S\u00f3 no ar" s\u00e3o controles cujo nome n\u00e3o est\u00e1 no c\u00f3digo (podem ser dados de cliente): contados, nunca listados.',
+      scrHow3:'Sem nome: controle sem texto nem r\u00f3tulo no c\u00f3digo; um leitor de tela n\u00e3o diz o que \u00e9.',
+      scrHow4:'Esta vis\u00e3o lista o que cada tela oferece. N\u00e3o julga: as notas das telas, quando algu\u00e9m revisou o design, ficam em Avalia\u00e7\u00e3o.',
+      scrInventoryOf:d => 'Invent\u00e1rio de ' + d, scrSrcCode:'c\u00f3digo: ', scrSrcLive:'no ar: ', scrRealData:'as capturas mostram dados reais',
+      scrAllTypes:'Todos os controles do c\u00f3digo, por tipo', scrFrame:'Em todas as telas: menu e topo',
+      scrStep:(n, name) => 'Passo ' + n + ': ' + name, scrTwinA:'Mesmo componente da tela ', scrTwinB:': os controles do c\u00f3digo s\u00e3o contados l\u00e1.',
+      scrPiece1:'Pe\u00e7a no mapa:', scrPieces:'Pe\u00e7as no mapa:', scrNoPiece:'Nenhuma pe\u00e7a do mapa aparece nesta tela.',
+      picWidth:'Largura da captura', desktop:'Computador', phone:'Celular',
+      whereCounted:'Onde os controles foram contados', scrLive:'No ar', scrCode:'No c\u00f3digo',
+      scrNotOpened:'Ningu\u00e9m abriu esta tela num navegador.', scrNoControls:'Nenhum controle contado nesta tela.',
+      scrNoNames:'nenhum nome lido', scrNoNamesCode:'nenhum nome no c\u00f3digo', scrNamesWithheld:'nomes n\u00e3o listados: s\u00f3 no ar', scrUnnamedN:n => n + ' sem nome',
+      scrOpenedOn:d => 'Aberta em ' + d, scrAtWidth:w => 'a ' + w + ' px de largura', scrOnlyLive:n => n + ' s\u00f3 no ar (contados, n\u00e3o listados)',
+      scrFits:'cabe sem rolar', scrScrolls:x => 'rola ' + x + ' alturas de tela', scrFirstView:n => n + ' controles na primeira vista',
+      scrNarrow:(w, x) => 'a ' + w + ' px: ' + x, scrControlsN:n => n + ' controles',
+      scrFilesRead:'Arquivos lidos', scrAndMore:n => 'e mais ' + n,
+      scrUnnamedBanner:n => n + ' sem nome no c\u00f3digo: um leitor de tela n\u00e3o diz o que s\u00e3o.',
+      ctypes:{button:'Bot\u00f5es', field:'Campos de texto', date:'Campos de data', select:'Seletores', menu:'Menus', tab:'Abas e altern\u00e2ncias', switch:'Chaves liga/desliga', checkbox:'Caixas de marcar', file:'Envio de arquivo', link:'Links', dialog:'Janelas (di\u00e1logos)', panel:'Pain\u00e9is laterais'},
+      scEval:'Avalia\u00e7\u00e3o', scOrder:'Ordem das linhas', scOrderScreens:'Ordem das telas', scWorst:'Piores primeiro',
+      scScale:{2:'atende', 1:'em parte', 0:'n\u00e3o atende'}, scNone:'sem nota',
+      scHow1:'Cada marca \u00e9 uma regra numa tela, com o fato por tr\u00e1s dela. Clique numa marca para ler o fato e a evid\u00eancia; clique numa regra para ler a pergunta e quantas telas t\u00eam cada resposta.',
+      scHow2:'Compara as telas com as regras; n\u00e3o \u00e9 uma nota do design. As notas foram escritas por quem revisou o design, n\u00e3o por este mapa.',
+      scRule:'Regra', scPick:'Clique numa marca para ver o fato por tr\u00e1s dela.', scNoFact:'Sem fato registrado.', scEvidence:'Evid\u00eancia',
+      scScreensN:n => n === 1 ? '1 tela' : n + ' telas', scMeets:'Atende', scMeetsTitle:'Quantas das regras com nota esta tela atende', scMeetsOf:(a, b) => a + ' de ' + b,
+      scBy:x => 'por ' + x, scMethod:'m\u00e9todo: ', scReference:'refer\u00eancia', scLabel:'Notas das telas, rola nos dois sentidos'
     }
   };
   const LANGS = ['en', 'pt'];
@@ -1896,9 +2074,12 @@ dialog::backdrop{background:transparent}
   function pieceLink(p){ const b = el('button', {type:'button', class:'lnk', text:str(p.name) || str(p.id)}); b.addEventListener('click', () => openSheet(p)); return b; }
 
   // ---- state that survives a re-render (language switch) ----------------
-  let filter = 'all', current = 'journey', views = [], panels = {};
+  let filter = 'all', current = 'journey', views = [], panels = {}, folded = [];
   let G = null, svg = null, gTanks = {}, edges = [], bpScroll = null;
-  const tip = $('tip'), sheet = $('sheet');
+  // the Screens and Scores views: which screen and which evaluation are open, kept across a language switch
+  let scrCur = null, scrMode = 'live', scrPhone = false, pickScreen = () => {};
+  let evCur = null, evWorst = false, pickEval = () => {};
+  const tip = $('tip'), sheet = $('sheet'), gal = $('gallery');
 
   // ---- highlight --------------------------------------------------------
   function matches(p){
@@ -2000,22 +2181,36 @@ dialog::backdrop{background:transparent}
     if (P.name) about.push(str(P.name));
     if (D.updated) about.push(t('updated') + ' ' + fmtDate(D.updated));
     top.append(el('div', {class:'brand'}, [el('h1', {text:t('h1')}), about.length ? el('p', {class:'eyebrow', text:about.join(' \u00b7 ')}) : null]));
-    // the views, Journey first; past five entries the AI flows fold into one dropdown
+    // the views, Journey first, at most five entries: past five, the AI flows fold into one dropdown, and when that is
+    // not enough the last views (Sources, Graph, ...) join it under "More"
     const nav = el('nav', {class:'seg', id:'seg', 'aria-label':t('tabsLabel')});
-    const flowViews = views.filter(v => v[0].indexOf('flow-') === 0);
-    const fold = views.length > 5 && flowViews.length > 1;
-    views.forEach(([k, label]) => {
-      if (fold && k.indexOf('flow-') === 0) {
-        if (k !== flowViews[0][0]) return;
-        const sel = el('select', {id:'seg-flows', 'aria-label':t('aiFlows')});
-        sel.append(el('option', {value:'', text:t('aiFlows'), disabled:true}));
-        flowViews.forEach(([fk, fl]) => sel.append(el('option', {value:fk, text:fl})));
-        sel.addEventListener('change', () => { if (sel.value) go(sel.value); });
-        nav.append(sel);
-        return;
-      }
-      nav.append(el('a', {href:'#' + k, 'data-v':k, text:label}));
+    const isFlow = k => k.indexOf('flow-') === 0;
+    const flowViews = views.filter(v => isFlow(v[0]));
+    let links = views.slice();
+    folded = [];
+    if (links.length > 5) {
+      if (flowViews.length > 1) { folded = flowViews.slice(); links = links.filter(v => !isFlow(v[0])); }
+      while (links.length + (folded.length ? 1 : 0) > 5 && links.length > 1) folded.push(links.pop());
+      folded.sort((a, b) => views.indexOf(a) - views.indexOf(b));
+    }
+    const onlyFlows = folded.length > 0 && folded.every(v => isFlow(v[0]));
+    let sel = null;
+    if (folded.length) {
+      sel = el('select', {id:'seg-more', 'aria-label':onlyFlows ? t('aiFlows') : t('moreViews')});
+      sel.append(el('option', {value:'', text:onlyFlows ? t('aiFlows') : t('moreViews'), disabled:true}));
+      const fl = folded.filter(v => isFlow(v[0])), rest = folded.filter(v => !isFlow(v[0]));
+      const flHost = fl.length && rest.length ? el('optgroup', {label:t('aiFlows')}) : sel;
+      fl.forEach(([fk, label]) => flHost.append(el('option', {value:fk, text:label})));
+      if (flHost !== sel) sel.append(flHost);
+      rest.forEach(([fk, label]) => sel.append(el('option', {value:fk, text:label})));
+      sel.addEventListener('change', () => { if (sel.value) go(sel.value); });
+    }
+    views.forEach(v => {
+      if (links.indexOf(v) >= 0) nav.append(el('a', {href:'#' + v[0], 'data-v':v[0], text:v[1]}));
+      // the dropdown stands where the AI flows start; with other views in it, at the end
+      else if (sel && onlyFlows && v === folded[0]) nav.append(sel);
     });
+    if (sel && !onlyFlows) nav.append(sel);
     top.append(nav);
     const acts = el('div', {class:'acoes'});
     if (cards.length) acts.append(el('a', {class:'acao', id:'waiting', href:'#decisions', title:t('waitingTitle')}, [el('span', {class:'n', id:'waiting-n'}), el('span', {id:'waiting-t'})]));
@@ -2040,6 +2235,7 @@ dialog::backdrop{background:transparent}
     t('levels').forEach((L, n) => ul.append(el('li', {}, [tkIcon(n, n / 4), el('span', {}, [el('b', {text:L[0]}), el('span', {class:'muted', text:' ' + L[1]})])])));
     d.append(el('b', {text:t('scaleTitle')}), ul);
     if (columns.length) d.append(el('p', {text:t('journeyText', cust(), team())}));
+    if (screenList.some(s => capsOwn(s).length)) d.append(el('p', {text:t('howPics')}));
     arr(D.footer).forEach(x => d.append(el('p', {class:'muted', text:str(x)})));
     if (D.reviewed) d.append(el('p', {class:'muted', text:t('reviewedLine', fmtDate(D.reviewed))}));
     d.append(el('p', {}, [el('b', {text:t('aliveTitle')}), ' ' + t('alive1')]), el('p', {class:'muted', text:t('alive2')}));
@@ -2132,6 +2328,8 @@ dialog::backdrop{background:transparent}
           const cell = el('div', {class:'cell'});
           if (L.text) { if (col[L.k]) cell.append(el('p', {class:'txt', text:str(col[L.k])})); }
           else {
+            // one picture per step: the first screen of the column, the others one click away
+            if (L.k === 'front') { const m = stepPicture(col); if (m) cell.append(m); }
             pieces.filter(p => str(p.col) === str(col.k) && p.lane === L.k).forEach(p => cell.append(tank(p)));
             const note = obj(notes[str(col.k)])[L.k];
             if (note) cell.append(el('p', {class:'note', text:str(note)}));
@@ -2303,6 +2501,344 @@ dialog::backdrop{background:transparent}
     };
     pane.append(el('p', {class:'muted', text:t('countPrs', prs.length, detail(prs, 'state', 'prState'))}));
     pane.append(el('p', {class:'muted', text:t('countTickets', tickets.length, detail(tickets, 'stage', 'stages'))}));
+  }
+
+  // ---- pictures of the screens: a button that opens the gallery; a file that does not load becomes a muted box --
+  const num = n => { const x = String(Math.round(+n || 0)); return x.replace(/\B(?=(\d{3})+(?!\d))/g, lang === 'pt' ? '.' : ','); };
+  const dec = x => lang === 'pt' ? String(x).replace('.', ',') : String(x);
+  function noPic(){ return el('span', {class:'no-pic', text:t('noPic')}); }
+  function picture(caps, k, o){
+    o = o || {};
+    const e = caps[k], src = safeSrc(str(e.c.file));
+    if (!src) return noPic();
+    const b = el('button', {type:'button', class:'zoom' + (isPhone(e.c) ? ' phone' : '') + (o.cls ? ' ' + o.cls : '')});
+    if (o.label) b.setAttribute('aria-label', o.label);
+    const img = el('img', {alt:o.label ? '' : t('picAlt', scrName(e.s), isPhone(e.c)), loading:exportMode ? 'eager' : 'lazy', decoding:'async'});
+    img.addEventListener('error', () => { if (b.parentNode) b.replaceWith(noPic()); });
+    img.src = src;
+    b.append(img);
+    b.addEventListener('click', () => openGallery(caps, k));
+    return b;
+  }
+  // the picture of one step in the Frontstage lane: the first desktop picture of the screens of that column, "+N" for the rest
+  function stepPicture(col){
+    const caps = capsAll(screenList.filter(s => str(s.col) === str(col.k)));
+    if (!caps.length) return null;
+    const names = [];
+    caps.forEach(e => { const n = scrName(e.s); if (names.indexOf(n) < 0) names.push(n); });
+    const m = picture(caps, firstDesk(caps), {cls:'mini', label:caps.length === 1 ? t('picOne', names[0]) : t('picMany', caps.length)});
+    if (m.tagName === 'BUTTON') {
+      m.setAttribute('title', names.join(' \u00b7 '));
+      if (caps.length > 1) m.append(el('span', {class:'more', text:'+' + (caps.length - 1)}));
+    }
+    return m;
+  }
+  // the gallery: one picture at a time, with arrows across the list it was opened from
+  let galList = [], galK = 0;
+  function paintGallery(){
+    const e = galList[galK], s = e.s, c = $('gal-c');
+    const ctrl = el('div', {class:'gal-ctrl'});
+    if (galList.length > 1) {
+      const pv = el('button', {type:'button', class:'quiet step-arr', text:'\u2039', 'aria-label':t('galPrev'), title:t('galPrev')});
+      const nx = el('button', {type:'button', class:'quiet step-arr', text:'\u203a', 'aria-label':t('galNext'), title:t('galNext')});
+      pv.addEventListener('click', () => galGo(-1)); nx.addEventListener('click', () => galGo(1));
+      ctrl.append(el('span', {class:'gal-n', text:t('galOf', galK + 1, galList.length)}), pv, nx);
+    }
+    if (panels.screens) {
+      const op = el('button', {type:'button', class:'quiet', text:t('galOpen')});
+      op.addEventListener('click', () => { const id = str(s.id); closeGallery(); closeSheet(); go('screens/' + encodeURIComponent(id)); });
+      ctrl.append(op);
+    }
+    const x = el('button', {type:'button', class:'quiet', text:t('close')});
+    x.addEventListener('click', closeGallery);
+    ctrl.append(x);
+    const fig = el('figure', {class:'gal-fig'}), src = safeSrc(str(e.c.file));
+    if (src) {
+      const img = el('img', {alt:t('picAlt', scrName(s), isPhone(e.c))});
+      img.addEventListener('error', () => img.replaceWith(noPic()));
+      img.src = src;
+      fig.append(img);
+    } else fig.append(noPic());
+    const sub = [str(s.address), e.c.d ? t('galTaken', fmtDate(e.c.d)) : '', +e.c.width ? t('scrAtWidth', e.c.width) : ''].filter(Boolean).join(' \u00b7 ');
+    const title = scrName(s) + (s.group && str(s.group) !== scrName(s) ? ' \u00b7 ' + str(s.group) : '');
+    c.replaceChildren(el('div', {class:'gal-head'}, [el('h3', {id:'gal-t', text:title}), ctrl]), fig, sub ? el('p', {class:'muted small', text:sub}) : null);
+  }
+  function openGallery(caps, k){
+    if (!caps.length || !gal) return;
+    hideTip();
+    galList = caps; galK = k || 0; paintGallery();
+    if (!gal.open) { try { gal.showModal(); } catch (e) { gal.setAttribute('open', ''); } }
+  }
+  function closeGallery(){ if (!gal) return; try { gal.close(); } catch (e) { gal.removeAttribute('open'); } }
+  function galGo(d){ if (galList.length < 2) return; galK = (galK + d + galList.length) % galList.length; paintGallery(); }
+  if (gal) {
+    gal.addEventListener('click', e => { if (e.target === gal) closeGallery(); });
+    gal.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') galGo(-1); if (e.key === 'ArrowRight') galGo(1); });
+  }
+
+  // ---- the Screens view: one screen at a time, its picture on one side and its controls on the other --------
+  const CTYPES = ['button', 'field', 'date', 'select', 'menu', 'tab', 'switch', 'checkbox', 'file', 'link', 'dialog', 'panel'];
+  function buildScreens(){
+    const sec = view('screens', t('tabScreens'));
+    const typeName = k => tm('ctypes', k, k);
+    const keysOf = o => CTYPES.filter(k => has(obj(o), k)).concat(Object.keys(obj(o)).filter(k => CTYPES.indexOf(k) < 0));
+    const sum = (xs, f) => xs.reduce((a, x) => a + (+f(x) || 0), 0);
+    const codeOf = s => { const p = twin(s); return obj(p.code).types ? obj(p.code) : obj(s.code); };
+    const unnamedOf = c => sum(keysOf(c.types), k => obj(obj(c.types)[k]).unnamed);
+    const owners = screenList.filter(s => twin(s) === s);   // a screen marked `same` repeats its twin's code: it counts once
+    const totCode = sum(owners, s => obj(s.code).total), totUnnamed = sum(owners, s => unnamedOf(obj(s.code))), totLive = sum(screenList, s => obj(s.live).total);
+
+    // the toolbar: one dropdown of the screens by group, two arrows, the counts, how to read
+    const bar = el('div', {class:'ferr'});
+    const sel = el('select', {id:'scr-sel'}), order = [], groups = [];
+    screenList.forEach(s => { const g = str(s.group); if (groups.indexOf(g) < 0) groups.push(g); });
+    groups.forEach(g => {
+      const host = g ? el('optgroup', {label:g}) : sel;
+      screenList.filter(s => str(s.group) === g).forEach(s => { host.append(el('option', {value:str(s.id), text:scrName(s)})); order.push(str(s.id)); });
+      if (g) sel.append(host);
+    });
+    // picking a screen inside the view keeps the address shareable without moving the page
+    const swap = id => { pickScreen(id); try { window.history.replaceState(null, '', '#screens/' + encodeURIComponent(scrCur)); } catch (e) { /* the address stays */ } };
+    sel.addEventListener('change', () => swap(sel.value));
+    const arrow = (txt, label, d) => {
+      const b = el('button', {type:'button', class:'quiet step-arr', text:txt, 'aria-label':label, title:label, hidden:order.length < 2});
+      b.addEventListener('click', () => swap(order[(order.indexOf(scrCur) + d + order.length) % order.length]));
+      return b;
+    };
+    const lg = el('div', {class:'leg', role:'list'});
+    // on a phone only the first two counts stay; the others are in the cards below
+    const count = (n, word, opt) => el('span', {role:'listitem', class:opt ? 'opt' : null}, [el('b', {text:num(n)}), word]);
+    lg.append(count(screenList.length, t('scrWord', screenList.length)), count(totCode, t('scrCodeWord')));
+    if (totLive) lg.append(count(totLive, t('scrLiveWord'), true));
+    if (totUnnamed) lg.append(count(totUnnamed, t('scrUnnamedWord'), true));
+    const how = el('details', {class:'como'}, [el('summary', {text:t('howToRead')}), el('div', {}, [
+      el('p', {text:t('scrHow1')}), el('p', {text:t('scrHow2')}), el('p', {text:t('scrHow3')}), el('p', {class:'muted', text:t('scrHow4')})
+    ])]);
+    bar.append(el('label', {htmlFor:'scr-sel', text:t('scrLabel')}), sel, arrow('\u2039', t('scrPrev'), -1), arrow('\u203a', t('scrNext'), 1), lg, how);
+
+    const left = el('div', {class:'inv-card'}), right = el('div', {class:'inv-card'});
+    const pane = el('div', {class:'pane text', tabIndex:0, role:'region', 'aria-label':t('tabScreens')});
+    pane.addEventListener('scroll', hideTip, {passive:true});
+    pane.append(el('div', {class:'inv'}, [left, right]));
+    // under the screen: the date and source of the inventory, then the whole product by type and the frame, closed
+    const src = obj(INV.source);
+    const about = [INV.d ? t('scrInventoryOf', fmtDate(INV.d)) : '', src.code ? t('scrSrcCode') + str(src.code) : '', src.live ? t('scrSrcLive') + str(src.live) : '', INV.real_data === true ? t('scrRealData') : ''].filter(Boolean).join(' \u00b7 ');
+    if (about) pane.append(el('p', {class:'muted small', text:about}));
+    if (INV.unverified) pane.append(el('p', {class:'muted small', text:t('unverified') + ': ' + str(INV.unverified)}));
+    const byType = {};
+    owners.forEach(s => keysOf(obj(s.code).types).forEach(k => { byType[k] = (byType[k] || 0) + (+obj(obj(obj(s.code).types)[k]).n || 0); }));
+    const top = Math.max(1, ...Object.keys(byType).map(k => byType[k]));
+    if (totCode) {
+      const bars = el('div', {class:'bars'});
+      Object.keys(byType).sort((a, b) => byType[b] - byType[a]).forEach(k => {
+        const m = el('i', {class:'meter', 'aria-hidden':'true'}); m.style.setProperty('--f', byType[k] / top);
+        bars.append(el('div', {}, [el('span', {text:typeName(k)}), m, el('b', {text:num(byType[k])})]));
+      });
+      pane.append(el('details', {class:'inv-card'}, [el('summary', {text:t('scrAllTypes')}), bars]));
+    }
+    const frame = obj(INV.frame), fk = keysOf(frame).filter(k => arr(frame[k]).length);
+    if (fk.length) {
+      const box = el('div', {class:'strip'});
+      fk.forEach(k => { const u = el('ul'); arr(frame[k]).forEach(r => u.append(el('li', {text:str(r)}))); box.append(el('div', {class:'frame-tp'}, [el('h3', {}, [typeName(k) + ' ', el('small', {text:String(u.children.length)})]), u])); });
+      pane.append(el('details', {class:'inv-card'}, [el('summary', {text:t('scrFrame')}), box]));
+    }
+    sec.append(bar, pane);
+
+    const lines = pairs => { const u = el('ul'); pairs.forEach(([a, b]) => u.append(el('li', {}, [el('span', {text:a}), b ? el('small', {text:b}) : null]))); return u; };
+    const typeRow = (name, n, u, open) => el('details', {class:'ctype', open:!!open}, [el('summary', {}, [el('span', {text:name}), el('small', {text:n})]), u]);
+    const countTxt = v => num(v.n) + (+v.unnamed ? ' \u00b7 ' + t('scrUnnamedN', num(v.unnamed)) : '');
+    function paintLeft(s){
+      const p = twin(s), col = colBy[str(s.col)];
+      left.replaceChildren(el('h2', {text:scrName(s)}));
+      if (s.serves) left.append(el('p', {text:str(s.serves)}));
+      const meta = el('div', {class:'inv-meta'});
+      if (s.group) meta.append(el('span', {text:str(s.group)}));
+      if (s.address) meta.append(el('code', {text:str(s.address)}));
+      if (col) meta.append(el('span', {text:t('scrStep', columns.indexOf(col) + 1, str(col.name) || str(col.k))}));
+      if (meta.children.length) left.append(meta);
+      if (p !== s) left.append(el('p', {class:'muted small'}, [t('scrTwinA'), el('a', {href:'#screens/' + encodeURIComponent(str(p.id)), text:scrName(p)}), t('scrTwinB')]));
+      // the pieces this screen shows: each opens its card
+      const ps = arr(s.pieces).map(x => pcBy[str(x)]).filter(Boolean);
+      if (ps.length) {
+        const row = el('div', {class:'chips'}, [el('span', {class:'muted small', text:ps.length === 1 ? t('scrPiece1') : t('scrPieces')})]);
+        ps.forEach(x => { const b = el('button', {type:'button', class:'chip', text:str(x.name) || str(x.id), title:t('openPiece')}); b.addEventListener('click', () => openSheet(x)); row.append(b); });
+        left.append(row);
+      } else left.append(el('p', {class:'muted small', text:t('scrNoPiece')}));
+      // computer and phone pictures never share a frame: a small switch picks which one shows
+      const caps = capsOf(s), desk = caps.filter(e => !isPhone(e.c)), cel = caps.filter(e => isPhone(e.c));
+      if (!caps.length) { left.append(noPic()); return; }
+      const use = desk.length && cel.length ? (scrPhone ? cel : desk) : caps;
+      if (desk.length && cel.length) {
+        const sw = el('div', {class:'swap', role:'group', 'aria-label':t('picWidth')});
+        [[false, t('desktop')], [true, t('phone')]].forEach(([v, label]) => { const b = el('button', {type:'button', text:label, 'aria-pressed':scrPhone === v}); b.addEventListener('click', () => { scrPhone = v; paintLeft(s); }); sw.append(b); });
+        left.append(sw);
+      }
+      const f = picture(caps, caps.indexOf(use[0]));
+      if (use.length > 1 && f.tagName === 'BUTTON') f.append(el('span', {class:'more', text:'+' + (use.length - 1)}));
+      left.append(el('figure', {class:'cap'}, [f]));
+    }
+    function paintRight(s){
+      const code = codeOf(s), live = obj(s.live).types ? obj(s.live) : null;
+      const hasLive = !!live, hasCode = keysOf(code.types).length > 0;
+      const see = scrMode === 'live' ? (hasLive || !hasCode ? 'live' : 'code') : (hasCode || !hasLive ? 'code' : 'live');
+      right.replaceChildren();
+      // the two counts side by side: what a browser showed, what the code declares
+      const sw = el('div', {class:'swap', role:'group', 'aria-label':t('whereCounted')});
+      [['live', t('scrLive'), hasLive ? live.total : null, hasLive], ['code', t('scrCode'), hasCode ? code.total : 0, hasCode]].forEach(([k, label, n, ok]) => {
+        const b = el('button', {type:'button', disabled:!ok, 'aria-pressed':ok && see === k}, [label, n != null ? el('b', {text:num(n)}) : null]);
+        b.addEventListener('click', () => { scrMode = k; paintRight(s); });
+        sw.append(b);
+      });
+      const head = el('div', {class:'chips'}, [sw]);
+      if (!hasLive) head.append(el('span', {class:'muted small', text:t('scrNotOpened')}));
+      right.append(head);
+      if (!hasLive && !hasCode) { right.append(el('p', {class:'muted small', text:t('scrNoControls')})); return; }
+      if (see === 'live') {
+        keysOf(live.types).forEach((k, j) => { const v = obj(live.types[k]), ns = arr(v.names); right.append(typeRow(typeName(k), countTxt(v), lines(ns.length ? ns.map(r => [str(r), '']) : [[+v.unnamed < +v.n ? t('scrNamesWithheld') : t('scrNoNames'), '']]), j === 0)); });
+        const when = [live.d ? t('scrOpenedOn', fmtDate(live.d)) : '', +live.width ? t('scrAtWidth', live.width) : '', +live.live_only ? t('scrOnlyLive', num(live.live_only)) : ''].filter(Boolean).join(' \u00b7 ');
+        if (when) right.append(el('p', {class:'muted small', text:when}));
+        // facts of the first view, as the script measured them: how far the page scrolls, what shows without scrolling
+        const scr = x => +x <= 1 ? t('scrFits') : t('scrScrolls', dec(x));
+        const facts = [];
+        if (+live.scroll) facts.push(scr(live.scroll));
+        if (live.first_view != null) facts.push(t('scrFirstView', num(live.first_view)));
+        const nw = obj(live.narrow);
+        if (+nw.width) facts.push(t('scrNarrow', nw.width, +nw.scroll ? scr(nw.scroll) : t('scrControlsN', num(nw.total))));
+        if (facts.length) right.append(el('p', {class:'muted small', text:facts.join(' \u00b7 ')}));
+      } else {
+        keysOf(code.types).forEach((k, j) => { const v = obj(code.types[k]), ns = arr(v.names); right.append(typeRow(typeName(k), countTxt(v), lines(ns.length ? ns.map(x => [str(obj(x).label), (+obj(x).n > 1 ? obj(x).n + '\u00d7 ' : '') + str(obj(x).where)]) : [[t('scrNoNamesCode'), '']]), j === 0)); });
+        const p = twin(s), files = arr(p.files).length ? arr(p.files) : arr(s.files), nf = +(p.n_files || s.n_files) || files.length;
+        if (files.length) right.append(typeRow(t('scrFilesRead'), String(nf), lines(files.map(f => [str(f), '']).concat(nf > files.length ? [[t('scrAndMore', nf - files.length), '']] : [])), false));
+        const un = unnamedOf(code);
+        if (un) right.append(el('p', {class:'banner', text:t('scrUnnamedBanner', num(un))}));
+      }
+    }
+    pickScreen = id => {
+      const s = scrBy[str(id)] || scrBy[str(scrCur)] || screenList[0];
+      scrCur = str(s.id); sel.value = scrCur;
+      paintLeft(s); paintRight(s);
+    };
+    pickScreen(scrCur);
+  }
+
+  // ---- the Scores view (D.evaluations): the screens against a ruler the data brings, one mark per rule and screen --
+  // The page does not know the rules: the columns are whatever `ruler` lists, the words of the scale come from `scale`.
+  function buildScores(){
+    const sec = view('scores', t('tabScores'));
+    const NS = ['2', '1', '0', 'x'];
+    const key = n => n === 2 || n === 1 || n === 0 ? String(n) : 'x';   // x = no score
+    const markI = k => el('i', {class:'sc-mark', 'data-n':k, 'aria-hidden':'true'});
+    const idOf = a => str(a.id != null ? a.id : EVS.indexOf(a));
+    let av = null, cur = null, E = null;   // cur = {i: index of the screen in av.screens, -1 for a rule; j: index of the rule}
+
+    const bar = el('div', {class:'ferr'});
+    const choose = el('select', {id:'ev-sel'});
+    EVS.forEach(a => choose.append(el('option', {value:idOf(a), text:(str(a.target) || str(a.name) || idOf(a)) + (a.reference === true ? ' \u00b7 ' + t('scReference') : '')})));
+    choose.addEventListener('change', () => { pickEval(choose.value); try { window.history.replaceState(null, '', '#scores/' + encodeURIComponent(idOf(av))); } catch (e) { /* the address stays */ } });
+    const ord = el('div', {class:'swap', role:'group', 'aria-label':t('scOrder')});
+    [[false, t('scOrderScreens')], [true, t('scWorst')]].forEach(([v, label]) => { const b = el('button', {type:'button', text:label, 'data-v':String(v)}); b.addEventListener('click', () => { evWorst = v; paint(); }); ord.append(b); });
+    const lg = el('div', {class:'leg'});
+    const how = el('details', {class:'como'}, [el('summary', {text:t('howToRead')}), el('div', {}, [el('p', {text:t('scHow1')}), el('p', {text:t('scHow2')})])]);
+    if (EVS.length > 1) bar.append(el('label', {htmlFor:'ev-sel', text:t('scEval')}), choose);
+    bar.append(ord, lg, how);
+    const about = el('p', {class:'muted small'}), unv = el('p', {class:'muted small', hidden:true});
+    const table = el('table', {class:'av'}), side = el('div', {class:'inv-card av-side', 'aria-live':'polite'});
+    const scroller = el('div', {class:'av-scroll', tabIndex:0, role:'region', 'aria-label':t('scLabel')}, [table]);
+    scroller.addEventListener('scroll', hideTip, {passive:true});
+    sec.append(bar, about, unv, el('div', {class:'av-body'}, [scroller, side]));
+
+    const word = k => k === 'x' ? t('scNone') : (str(obj(av.scale)[k]) || tm('scScale', k));
+    const screenOf = r => (r.screen != null && scrBy[str(r.screen)]) || null;
+    const nameOf = r => str(r.name) || (screenOf(r) ? scrName(screenOf(r)) : str(r.screen));
+    const tally = q => { const d = el('div', {class:'leg'}); NS.forEach(k => { if (k !== 'x' || q.x) d.append(el('span', {class:'mk'}, [markI(k), el('b', {text:String(q[k])}), ' ' + word(k)])); }); return d; };
+    const screenLink = (r, name) => {
+      const s = screenOf(r);
+      if (!s || !panels.screens) return name;
+      return el('a', {href:'#screens/' + encodeURIComponent(str(s.id)), text:name, title:t('galOpen')});
+    };
+    // the pressed mark and the one stop of the tab key follow the selection; the arrows move inside the matrix
+    function markSel(){
+      let any = false;
+      table.querySelectorAll('.nt').forEach(b => { const on = !!cur && +b.getAttribute('data-i') === cur.i && +b.getAttribute('data-j') === cur.j; b.setAttribute('aria-pressed', String(on)); b.tabIndex = on ? 0 : -1; any = any || on; });
+      table.querySelectorAll('.av-crit').forEach((b, j) => b.setAttribute('aria-pressed', String(!!cur && cur.i < 0 && cur.j === j)));
+      if (!any) { const b = table.querySelector('.nt'); if (b) b.tabIndex = 0; }
+    }
+    function choosePoint(i, j){
+      cur = {i:i, j:j}; markSel();
+      const c = E.reg[j], parts = [];
+      if (i < 0) {
+        parts.push(el('span', {class:'eyebrow', text:t('scRule')}), el('h3', {text:str(c.name) || str(c.k)}));
+        if (c.question) parts.push(el('p', {text:str(c.question)}));
+        parts.push(tally(E.cnt[j]));
+      } else {
+        const r = E.rows[i], x = r.ns[j], name = nameOf(r.s);
+        parts.push(el('span', {class:'eyebrow'}, [screenLink(r.s, name)]), el('h3', {text:str(c.name) || str(c.k)}));
+        parts.push(el('p', {class:'av-n'}, x.k === 'x' ? [markI('x'), word('x')] : [markI(x.k), x.k + ' \u00b7 ' + word(x.k)]));
+        parts.push(el('p', {text:x.fact || t('scNoFact')}));
+        if (x.ev) parts.push(el('div', {class:'inv-meta'}, [el('span', {text:t('scEvidence')}), el('code', {text:x.ev})]));
+        if (c.question) parts.push(el('p', {class:'muted small', text:str(c.question)}));
+      }
+      side.replaceChildren.apply(side, parts);
+    }
+    function paint(){
+      const reg = arr(av.ruler).filter(c => c && typeof c === 'object');
+      const rows = arr(av.screens).map((r, i) => {
+        r = obj(r);
+        const ns = reg.map(c => { const o = obj(obj(r.notes)[str(c.k)]); return {k:key(o.n), fact:str(o.fact), ev:str(o.ev)}; });
+        const scored = ns.filter(x => x.k !== 'x');
+        return {s:r, i:i, ns:ns, sum:scored.reduce((a, x) => a + +x.k, 0), top:scored.length * 2, meets:scored.filter(x => x.k === '2').length, scored:scored.length, zeros:scored.filter(x => x.k === '0').length};
+      });
+      const cnt = reg.map((c, j) => { const q = {'2':0, '1':0, '0':0, x:0}; rows.forEach(r => { q[r.ns[j].k] += 1; }); return q; });
+      E = {reg:reg, rows:rows, cnt:cnt};
+      // worst first: the smallest share of the points a screen could earn, then the most zeros; a screen with no score goes last
+      const vis = rows.slice();
+      if (evWorst) vis.sort((a, b) => (a.top ? a.sum / a.top : 9) - (b.top ? b.sum / b.top : 9) || b.zeros - a.zeros || a.i - b.i);
+      ord.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String((b.getAttribute('data-v') === 'true') === evWorst)));
+      lg.replaceChildren.apply(lg, NS.map(k => el('span', {class:'mk'}, k === 'x' ? [markI(k), word(k)] : [markI(k), el('b', {text:k}), ' ' + word(k)])));
+      about.textContent = [str(av.name), str(av.target), av.d ? fmtDate(av.d) : '', av.by ? t('scBy', str(av.by)) : '', av.method ? t('scMethod') + str(av.method) : '', av.reference === true ? t('scReference') : ''].filter(Boolean).join(' \u00b7 ');
+      unv.hidden = !av.unverified; unv.textContent = av.unverified ? t('unverified') + ': ' + str(av.unverified) : '';
+      const head = el('tr', {}, [el('th', {scope:'col', text:t('scScreensN', rows.length)})]);
+      reg.forEach((c, j) => {
+        const q = cnt[j], strip = el('span', {class:'av-bar'}), nums = el('span', {class:'av-cnt'});
+        NS.forEach(k => {
+          if (q[k]) { const s = el('i', {'data-n':k}); s.style.flexGrow = String(q[k]); strip.append(s); }
+          if (k !== 'x' || q.x) nums.append(el('span', {}, [markI(k), String(q[k])]));
+        });
+        const b = el('button', {type:'button', class:'av-crit', title:str(c.question), 'aria-label':(str(c.name) || str(c.k)) + ': ' + NS.map(k => q[k] + ' ' + word(k)).join(', ')}, [el('span', {class:'av-name', text:str(c.name) || str(c.k)}), strip, nums]);
+        b.addEventListener('click', () => choosePoint(-1, j)); b.addEventListener('focus', () => choosePoint(-1, j));
+        head.append(el('th', {scope:'col'}, [b]));
+      });
+      head.append(el('th', {scope:'col', class:'av-sum', text:t('scMeets'), title:t('scMeetsTitle')}));
+      const body = el('tbody');
+      vis.forEach((r, n) => {
+        const name = nameOf(r.s), th = el('th', {scope:'row'}, [screenLink(r.s, name)]);
+        const tr = el('tr', {}, [th]);
+        r.ns.forEach((x, j) => {
+          const b = el('button', {type:'button', class:'nt', 'data-i':r.i, 'data-j':j, 'data-r':n, 'aria-label':name + ', ' + (str(reg[j].name) || str(reg[j].k)) + ': ' + (x.k === 'x' ? '' : x.k + ', ') + word(x.k)}, x.k === 'x' ? [markI('x')] : [markI(x.k), x.k]);
+          b.addEventListener('click', () => choosePoint(r.i, j)); b.addEventListener('focus', () => choosePoint(r.i, j));
+          tr.append(el('td', {}, [b]));
+        });
+        tr.append(el('td', {class:'av-sum', text:r.scored ? t('scMeetsOf', r.meets, r.scored) : '\u2013'}));
+        body.append(tr);
+      });
+      table.replaceChildren(el('thead', {}, [head]), body);
+      markSel();
+    }
+    table.addEventListener('keydown', e => {
+      const b = e.target.closest ? e.target.closest('.nt') : null, d = ({ArrowUp:[-1, 0], ArrowDown:[1, 0], ArrowLeft:[0, -1], ArrowRight:[0, 1]})[e.key];
+      if (!b || !d) return;
+      const to = table.querySelector('.nt[data-r="' + (+b.getAttribute('data-r') + d[0]) + '"][data-j="' + (+b.getAttribute('data-j') + d[1]) + '"]');
+      if (to) { e.preventDefault(); to.focus(); }
+    });
+    // the first evaluation that is not a reference opens; asking for the one already open changes nothing
+    pickEval = id => {
+      const a = EVS.find(x => idOf(x) === str(id)) || av || EVS.find(x => x.reference !== true) || EVS[0];
+      if (a === av) return;
+      av = a; evCur = idOf(a); cur = null; choose.value = evCur;
+      side.replaceChildren(el('p', {class:'muted small', text:t('scPick')}));
+      paint();
+    };
+    pickEval(evCur);
   }
 
   // ---- the Decisions view: owner decisions and asks ---------------------
@@ -2492,6 +3028,21 @@ dialog::backdrop{background:transparent}
     close.addEventListener('click', closeSheet);
     const n = lvl(p), cl = ceil(p);
     const head = [close, el('p', {class:'eyebrow', text:colName(p.col) + ' \u00b7 ' + laneName(p.lane)}), el('h2', {id:'sheet-t', text:str(p.name) || str(p.id)})];
+    // the screens that show this piece, as they are today
+    const onScreens = screensOfPiece(p.id);
+    if (onScreens.length) {
+      const caps = capsAll(onScreens), k0 = firstDesk(caps), s0 = caps.length ? caps[k0].s : onScreens[0];
+      const a = el('a', {href:'#screens/' + encodeURIComponent(str(s0.id)), text:scrName(s0)});
+      a.addEventListener('click', closeSheet);
+      const capt = el('small', {}, [t('sheetScreen'), a, s0.address ? ' \u00b7 ' + str(s0.address) : '']);
+      const fig = el('figure', {class:'cap'});
+      if (caps.length) {
+        fig.append(picture(caps, k0));
+        if (caps.length > 1) { const more = el('button', {type:'button', class:'lnk', text:t('morePics', caps.length - 1)}); more.addEventListener('click', () => openGallery(caps, (k0 + 1) % caps.length)); capt.append(' \u00b7 ', more); }
+      }
+      fig.append(capt);
+      head.push(fig);
+    }
     if (p.proposal) head.push(el('p', {class:'prop', text:t('proposal')}));
     const dz = obj(p.decision);
     if (p.decision) {
@@ -2624,14 +3175,20 @@ dialog::backdrop{background:transparent}
     const names = Object.keys(panels);
     // #card/<piece id> opens that piece's card over the journey: a link to one card can be shared
     const deep = h.indexOf('card/') === 0 ? pieces.find(p => String(p.id) === h.slice(5)) : null;
+    // #screens/<screen id> and #scores/<evaluation id> open that screen or that evaluation
+    let sid = null, eid = null;
+    if (h.indexOf('screens/') === 0) { sid = h.slice(8); h = 'screens'; }
+    else if (h.indexOf('scores/') === 0) { eid = h.slice(7); h = 'scores'; }
     let v = names.indexOf(h) >= 0 ? h : 'journey';
     if (exportMode) v = 'journey';
     if (deep) setTimeout(() => openSheet(deep), 0);
     current = v;
+    if (sid !== null && v === 'screens') pickScreen(sid);
+    if (eid !== null && v === 'scores') pickEval(eid);
     names.forEach(k => { panels[k].hidden = k !== v; });
     document.querySelectorAll('#seg a[data-v]').forEach(a => { if (a.getAttribute('data-v') === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-    const fs = $('seg-flows');
-    if (fs) { const on = v.indexOf('flow-') === 0; fs.value = on ? v : ''; fs.classList.toggle('on', on); }
+    const fs = $('seg-more');
+    if (fs) { const on = folded.some(f => f[0] === v); fs.value = on ? v : ''; fs.classList.toggle('on', on); }
     const w = $('waiting');
     if (w) { if (v === 'decisions') w.setAttribute('aria-current', 'page'); else w.removeAttribute('aria-current'); }
     hideTip();
@@ -2658,12 +3215,15 @@ dialog::backdrop{background:transparent}
     try { document.documentElement.lang = lang === 'pt' ? 'pt-BR' : 'en'; } catch (e) { /* ignore */ }
     hideTip();
     if (sheet.open) closeSheet();
+    if (gal && gal.open) closeGallery();
     const app = $('app');
     app.replaceChildren();
     panels = {}; G = null; svg = null; gTanks = {}; bpScroll = null;
     views = [['journey', t('tabJourney')]];
     flows.forEach((f, i) => views.push(['flow-' + (i + 1), str(f.name) || t('aiFlow')]));
     if (steps.length) views.push(['next', t('tabNext')]);
+    if (screenList.length) views.push(['screens', t('tabScreens')]);
+    if (EVS.length) views.push(['scores', t('tabScores')]);
     views.push(['graph', t('tabGraph')]);
     if (sources.length) views.push(['sources', t('tabSources')]);
     const keys = []; filterGroups().forEach(g => g.opts.forEach(o => keys.push(o[0])));
@@ -2672,6 +3232,8 @@ dialog::backdrop{background:transparent}
     buildJourney();
     flows.forEach(buildFlow);
     if (steps.length) buildNext();
+    if (screenList.length) buildScreens();
+    if (EVS.length) buildScores();
     buildGraph();
     if (sources.length) buildSources();
     if (cards.length) buildDecisions();

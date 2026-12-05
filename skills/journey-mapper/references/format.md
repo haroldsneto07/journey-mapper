@@ -2,7 +2,7 @@
 
 One JSON file describes a product on its customer's journey. `journey_map.py` checks it and builds one HTML page from it. Read this file when you write or repair the data; the checker names every rule below by its kind.
 
-Contents: files · the level ruler · the views · top-level keys · a piece · tickets · quotes · AI flows · next steps · decisions and asks · what the check cannot see.
+Contents: files · the level ruler · the views · top-level keys · a piece · tickets · quotes · AI flows · next steps · decisions and asks · screens and scores · the tool · what the check cannot see.
 
 ## Files
 
@@ -11,7 +11,11 @@ Contents: files · the level ruler · the views · top-level keys · a piece · 
 | `docs/journey-map/journey-map.json` | the data, the only file an agent edits | the agent, with a few lines of script |
 | `docs/journey-map/index.html` | the page: the template with the data inside; never edit by hand | `journey_map.py build` |
 | `docs/journey-map/sources/` | normalized transcripts and tracker exports the quotes and tickets point to | `journey_map.py ingest` |
-| `.journey-map/` (optional) | a copy of the tool and the template, so CI or an agent without the skill can check and rebuild | `journey_map.py vendor` |
+| `.journey-map/` (optional) | a copy of the tool, the template and `screen_inventory.js`, so CI or an agent without the skill can check and rebuild | `journey_map.py vendor` |
+| `docs/journey-map/screens-plan.json` (optional) | which screens the product has | the agent |
+| `docs/journey-map/screens.json` (optional) | the screen inventory: each screen with its controls, as the code has them and as a browser showed them; never edit by hand | `journey_map.py screens scan`, `screens live` |
+| `docs/journey-map/captures/` (optional) | one picture per screen and width | `journey_map.py screens live --capture` |
+| `docs/journey-map/evaluations.json` (optional) | scores of the screens against a ruler, each with its fact | whoever reviews the design (a design-review skill, say), never journey-mapper |
 
 Inside a repo the map lives in `docs/journey-map/`. With no repo of the user's (a transcript, a tracker export, someone else's code), it lives in `journey-map/` of the current folder: pass `--data journey-map/journey-map.json` and, when there is code, `--repo <folder with the code>`.
 
@@ -41,8 +45,12 @@ A level is never an impression. It is the state of a pull request, a ticket, or 
 2. **One tab per AI flow** (`flows`), only when the product calls a model.
 3. **Next steps**, when `next` has steps.
 4. **Decisions**, when a decision or an ask waits for the owner. It is the first tab when anything waits.
-5. **Graph**: the same pieces, a line from each piece to what it needs (`deps`).
-6. **Sources**: what was read to draw the map, and when.
+5. **Screens**, when `screens.json` exists: one screen at a time, picked in a dropdown, its picture beside its controls by type. The same pictures appear in the Frontstage lane (one per step, the others behind "+N") and in the card of each piece a screen names.
+6. **Scores**, when `evaluations.json` exists: one row per screen, one column per rule, the fact behind each mark at one click.
+7. **Graph**: the same pieces, a line from each piece to what it needs (`deps`).
+8. **Sources**: what was read to draw the map, and when.
+
+The views share one row with Journey first and at most five entries: past five, the AI flows fold into one dropdown, and when that is not enough the last views join it under "More".
 
 **No cell of the blueprint is empty.** Every column has, in every lane, a piece or a note in `notes[column][lane]` that says why there is none ("No AI at this step."). An empty cell is a question nobody answered.
 
@@ -187,6 +195,77 @@ A piece whose technology or rule is not chosen yet carries `decision`:
 
 `kind` is `approve` (a design or proposal to approve before building), `task` (something only the owner can do: buy a domain, create an account; never paste a key or password into the page) or `accept` (a delivered slice to accept). `id`, `kind`, `title` and `why` are required (`ask-incomplete`). The page records clicks and comments in the browser and builds a text the owner pastes back into the conversation: a click on the page never authorizes anything by itself.
 
+## Screens and scores
+
+Optional, for a product with screens that can be opened. The order of work is in `screens.md`. Two readings of each screen are kept apart, and neither judges it: the code says what can exist; a browser says what was there.
+
+A screen is what a person has in front of them at one address or one menu choice. A front piece is one thing the person sees and does there: one screen shows one or more pieces, and a piece may appear on more than one screen. A screen only the team uses (an order board) is a screen too, and names the Backstage piece it shows.
+
+### The plan (`screens-plan.json`, written by the agent)
+
+```json
+{"real_data": true, "frame": "web/src/App.tsx#Layout",
+ "screens": [{"id": "checkout", "name": "Checkout", "group": "Order", "col": "checkout",
+              "serves": "Leaves a name and e-mail and pays.", "address": "/checkout",
+              "root": "web/src/pages/Checkout.tsx#Checkout", "pieces": ["checkout-form"], "same": ""}]}
+```
+
+- `id` is short and stable and names the picture files: letters, digits, dot, hyphen and underscore. `name` is the word the menu uses; `group` the area of the product it sits under; `col` the column of the map where the person uses it; `serves` one sentence: what the person does on this screen.
+- `address` is the route, or the menu choice in a product without a router. `root` is the screen's root component, `file#Component` when the file has more than one. A screen with no `root` (another application, a vendor's page) is listed with an empty `code` and `scan` says so.
+- `pieces`: the pieces seen there, of the lanes `front` or `back`; `[]` when the map has no piece for it yet, said in the report. `same`: the id of another screen that is the same component with other data; its controls count once.
+- `frame`: the component of the side menu or top bar. Its names are listed once, outside the screens.
+- `real_data`: `true` when any screen was, or will be, opened with real customer data.
+
+### The inventory (`screens.json`, written only by the tool)
+
+```json
+{"schema": 1, "d": "2026-12-05", "real_data": true,
+ "source": {"code": "4 screen(s) read in the code by `journey_map.py screens scan`", "live": "staging site, in the agent's browser, 1440 and 390 wide"},
+ "frame": {"link": ["Menu", "Orders"]},
+ "screens": [{"id": "checkout", "name": "Checkout", "group": "Order", "col": "checkout", "serves": "...", "address": "/checkout",
+   "pieces": ["checkout-form"], "root": "web/src/pages/Checkout.tsx#Checkout", "files": ["web/src/pages/Checkout.tsx"], "n_files": 1,
+   "captures": [{"file": "captures/checkout-1440.png", "width": 1440, "d": "2026-12-05"}],
+   "code": {"total": 3, "types": {"button": {"n": 1, "unnamed": 0, "names": [{"label": "Pay now", "n": 1, "where": "web/src/pages/Checkout.tsx:23"}]}}},
+   "live": {"d": "2026-12-05", "width": 1440, "total": 3, "live_only": 0, "scroll": 1, "first_view": 3,
+            "types": {"button": {"n": 1, "unnamed": 0, "names": ["Pay now"]}},
+            "narrow": {"d": "2026-12-05", "width": 390, "total": 3, "scroll": 1.4, "first_view": 2}}}]}
+```
+
+- `code`, by `screens scan`: the controls in the screen's root component and in the components it uses, four levels deep (`--depth`). A component named like a control (`Button`, `Select`, `Dialog`, `DropdownMenu`, or a name ending in one of these words) counts once where it is used and is not opened. A name comes from `aria-label`, `label`, `placeholder`, `title`, `alt` or the plain text inside a button or link; a name built while the page runs is not in the code and counts in `unnamed`.
+- `live`, by `screens live`: what `scripts/screen_inventory.js` found on the open screen at one width. `scroll` is the page height over the window height, `first_view` the controls visible without scrolling. A reading at a narrower width never replaces a wider one: its numbers go to `live.narrow`.
+- Control types, the only ones: `button`, `field` (text), `date`, `select`, `menu`, `tab` (tabs and segmented switches), `switch` (on/off), `checkbox` (checkboxes and radios), `file` (upload), `link`, `dialog`, `panel` (side panels and drawers).
+- `scan` keeps the live readings and pictures already there, and names the screens that left the plan. The inventory is as old as its date `d`; `touched` lists the screens whose files changed.
+
+**Customer data never enters the inventory.** With `real_data: true`, a name seen live is kept only when the code of that screen (its twin's, or the frame's) has the same name; every other one, which may be a person, a company or a message, is counted in `live_only` and never written. The script never reads what is typed in a field. A hand-edited `names` with a name the code does not have fails (`live-name-not-in-code`).
+
+**Pictures of real data never enter git.** With `real_data: true`, `screens live` writes a `.gitignore` inside `captures/`, and a picture git tracks fails (`capture-tracked`). The pictures are published only beside a private page. A file under 200 pixels on a side is refused: it is not a picture of a screen. Cover a key, a token or a password hint before the picture is saved. A picture listed and not in the folder shows on the page as "picture not published" (signal `capture-missing`).
+
+### The scores (`evaluations.json`, written by whoever reviews the design)
+
+The map shows; it does not judge. Whoever reviews the design (a design-review skill, or a person) writes this file and brings the ruler with it; journey-mapper never writes or corrects a score. The tool checks that every score has its fact, and the page draws the Scores view.
+
+```json
+{"schema": 1, "evaluations": [{
+  "id": "rules-2026-12-05", "name": "Five design rules", "target": "the shop as built on main",
+  "d": "2026-12-05", "by": "who scored (never who built the screen)", "method": "widths, what was measured, what was not",
+  "reference": false, "scale": {"2": "meets", "1": "in part", "0": "does not meet"},
+  "ruler": [{"k": "one-screen", "name": "One screen, no scroll", "question": "Does the screen say what the person needs without scrolling?"}],
+  "screens": [{"screen": "checkout", "name": "Checkout",
+               "notes": {"one-screen": {"n": 1, "fact": "fits at 1440 and scrolls 1.4 screen heights at 390", "ev": "captures/checkout-390.png"}}}],
+  "unverified": "The admin board was not scored."}]}
+```
+
+- `screen` is the id of a screen in `screens.json`; a screen of a prototype, which is not in the inventory, has only `name`. With an inventory, an id it does not have fails (`eval-screen-unknown`).
+- Every screen has a note for every rule of `ruler`: `n` is 2, 1 or 0 with `fact` (what was measured or seen, with its number) and `ev` (the picture, the measure or the step of a proof); or `n` is `null` and `fact` starts with "not measured:" or "does not apply:" and gives the reason.
+- At most three evaluations: the newest of each target; one marked `reference: true` is shown for comparison and named so.
+- The page gives, per rule, how many screens earn each answer, and the fact behind any mark at one click. It gives no single grade of the product.
+
+### Kinds and signals
+
+Fail: `screens-invalid`, `screens-misplaced` (the inventory written inside `journey-map.json`), `screen-incomplete`, `screen-duplicate`, `screen-column-unknown`, `screen-piece-unknown` (a piece that is not `front` or `back`), `screen-same-unknown`, `screen-type-unknown`, `screen-count-mismatch` (`total` is not the sum of the types), `capture-invalid`, `capture-tracked`, `live-name-not-in-code`; `evals-invalid`, `evals-misplaced`, `evals-count`, `eval-incomplete`, `eval-duplicate`, `eval-scale`, `eval-note-missing`, `eval-note-empty`, `eval-screen-unknown`. `check --stale` fails with `page-stale` when either file changed after the page was built.
+
+Signals: `screens-not-seen` (screens only read in the code), `front-without-screen` (a delivered front piece no screen names), `capture-missing`.
+
 ## The tool
 
 Run `python3 -I -B <skill>/scripts/journey_map.py <command>`. Every command takes `--repo DIR` (where the code is, default the current folder), `--data FILE` (default `<repo>/docs/journey-map/journey-map.json`) and `--json`. Exit 0 pass, 1 fail, 2 usage, 3 a needed program or file is missing. Last line: `RESULT: PASS|FAIL|SKIP <reason>`.
@@ -198,18 +277,20 @@ Run `python3 -I -B <skill>/scripts/journey_map.py <command>`. Every command take
 | `inventory [--no-gh]` | read-only facts: dependencies, screens, API routes, tables, outside services and AI SDKs, outside addresses in the code, env var names (never values), documents by kind (specs, designs, transcripts, tracker exports), branches, PRs |
 | `ingest transcript FILE… [--out DIR]` | turns .vtt, .srt, .txt, .md, .json and .docx transcripts into numbered plain text in `sources/`, lists speakers and length |
 | `ingest tracker FILE [--tool auto\|jira\|clickup\|linear\|asana\|trello\|github\|notion\|monday\|generic] [--map "Status=stage"]…` | reads a CSV or JSON export, maps each status to a stage, merges the tickets into the map; refuses while a status has no stage |
-| `check [--stale]` | every rule in this file; `--stale` also fails when a piece's main file changed after its stamp, or the page does not carry the current data |
+| `check [--stale]` | every rule in this file; `--stale` also fails when a piece's main file changed after its stamp, or the page does not carry the current data (map, inventory and scores) |
 | `sync [--from FILE] [--no-gh]` | refreshes `prs` (from `gh`, or a JSON file) and raises levels from PRs and tickets: never sets 4, never lowers |
-| `touched --base REF [--head REF]` | the pieces whose files changed between two commits, and the changed files no piece cites |
-| `summary [--since REF]` | for the report: pieces per level, proposals, unverified cards, open decisions, leaks, and what changed since REF |
+| `touched --base REF [--head REF]` | the pieces whose files changed between two commits, the changed files no piece cites, and the screens to re-read |
+| `summary [--since REF]` | for the report: pieces per level, proposals, unverified cards, open decisions, leaks, screens (opened, with a picture, controls without a name), scores, and what changed since REF |
 | `stamp` | writes `commit` on every piece from the last commit of its main file, and `updated` |
-| `build [--out FILE] [--no-fonts]` | runs `check`, then writes `index.html`; refuses when the check fails |
+| `build [--out FILE] [--no-fonts]` | runs `check`, then writes `index.html` with the map, and the inventory and scores when they exist; refuses when the check fails |
 | `export [--png FILE] [--pdf FILE] [--card ID] [--mobile] [--lang en\|pt] [--scale 1\|2]` | renders the built page with a local Chrome, Chromium, Edge or Brave (or `$JOURNEY_MAPPER_BROWSER`): the whole map as one PNG, one card (`--card`), the phone view (`--mobile`), or a landscape PDF. With no file named, writes `journey-map.png` beside the page |
-| `vendor` | copies the tool and the template into `<repo>/.journey-map/` for CI |
+| `vendor` | copies the tool, the template and `screen_inventory.js` into `<repo>/.journey-map/` for CI |
+| `screens scan [--plan FILE] [--depth N] [--date D]` | reads `screens-plan.json` and counts in the code the controls of each screen; writes `screens.json`, keeping the live readings and pictures already there; says which screens it could not read |
+| `screens live --id ID [--from FILE] [--capture IMG] [--width N] [--source TEXT] [--date D]` | adds to one screen what a browser showed (the `INV::` text `screen_inventory.js` leaves in `window.__screen_inv`, saved to a file) and/or a picture, copied to `captures/<id>-<width>.<ext>`; `--source` says where, in which browser and by whom |
 
-Kinds that fail: `data-missing`, `json-invalid`, `schema-unknown`, `project-incomplete`, `field-missing`, `id-duplicate`, `column-incomplete`, `column-unknown`, `columns-count`, `lane-unknown`, `level-unknown`, `level-above-ceiling`, `tool-ceiling`, `percent-invented`, `tech-missing`, `tech-without-role`, `tech-not-in-stack`, `why-missing`, `how-too-short`, `pr-unknown`, `pr-state-unknown`, `ticket-unknown`, `ticket-stage-unknown`, `dep-unknown`, `level-without-proof`, `level-mismatch`, `plan-missing`, `live-without-evidence`, `proposal-with-level`, `built-without-file`, `file-missing`, `snippet-not-real`, `quote-not-real`, `cell-empty`, `note-orphan`, `flow-step-unknown`, `flow-kind-unknown`, `flows-count`, `decision-incomplete`, `decision-open-above-zero`, `leak-incomplete`, `leak-fixed`, `step-incomplete`, `step-unknown-piece`, `step-kind-unknown`, `step-full-tank`, `ask-incomplete`, `source-incomplete`, and with `--stale`: `piece-stale`, `page-stale`. Commands add their own: `data-exists` (init), `fetch-failed` and `git-missing` (fetch), `transcript-unreadable`, `tracker-unreadable` and `status-unmapped` (ingest), `file-missing` (stamp), `template-missing` and `page-script-invalid` (build), `page-missing`, `browser-missing` and `export-failed` (export).
+Kinds that fail: `data-missing`, `json-invalid`, `schema-unknown`, `project-incomplete`, `field-missing`, `id-duplicate`, `column-incomplete`, `column-unknown`, `columns-count`, `lane-unknown`, `level-unknown`, `level-above-ceiling`, `tool-ceiling`, `percent-invented`, `tech-missing`, `tech-without-role`, `tech-not-in-stack`, `why-missing`, `how-too-short`, `pr-unknown`, `pr-state-unknown`, `ticket-unknown`, `ticket-stage-unknown`, `dep-unknown`, `level-without-proof`, `level-mismatch`, `plan-missing`, `live-without-evidence`, `proposal-with-level`, `built-without-file`, `file-missing`, `snippet-not-real`, `quote-not-real`, `cell-empty`, `note-orphan`, `flow-step-unknown`, `flow-kind-unknown`, `flows-count`, `decision-incomplete`, `decision-open-above-zero`, `leak-incomplete`, `leak-fixed`, `step-incomplete`, `step-unknown-piece`, `step-kind-unknown`, `step-full-tank`, `ask-incomplete`, `source-incomplete`, the kinds of "Screens and scores" when those files exist, and with `--stale`: `piece-stale`, `page-stale`. Commands add their own: `data-exists` (init), `fetch-failed` and `git-missing` (fetch), `transcript-unreadable`, `tracker-unreadable` and `status-unmapped` (ingest), `file-missing` (stamp), `template-missing` and `page-script-invalid` (build), `page-missing`, `browser-missing` and `export-failed` (export).
 
-Signals (printed with `signal:`, exit unchanged): `no-git`, `no-sources`, `ticket-only`, `source-not-found`, `ai-without-check`, `decision-waiting`, `proposal-at-level-one`, `first-step-one-lane`, `publish-stale`, `stamp-not-pushed`, `pr-closed` and `pr-not-synced` (sync), `no-speakers` and `ticket-duplicate` (ingest), `node-missing` (build), `no-baseline` (summary), `export-size-missing` and `export-cut` (export).
+Signals (printed with `signal:`, exit unchanged): `no-git`, `no-sources`, `ticket-only`, `source-not-found`, `ai-without-check`, `decision-waiting`, `proposal-at-level-one`, `first-step-one-lane`, `publish-stale`, `stamp-not-pushed`, `screens-not-seen`, `front-without-screen`, `capture-missing`, `pr-closed` and `pr-not-synced` (sync), `no-speakers` and `ticket-duplicate` (ingest), `node-missing` (build), `no-baseline` (summary), `export-size-missing` and `export-cut` (export).
 
 `tech-not-in-stack` is deliberately narrow: it fires only for a framework that cannot be used without its package (Next.js, React, Vite, Express, Drizzle, Tailwind, FastAPI, Django and the like) named on a built piece when no manifest lists the package. It exists because a first map was once filled from an example that named Next.js and Supabase in a React, Vite and Postgres repo.
 

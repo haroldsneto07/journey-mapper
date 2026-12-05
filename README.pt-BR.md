@@ -70,7 +70,9 @@ Precisa de Python 3.9 ou mais novo, só a biblioteca padrão, e do git para repo
 - "Só temos esta pasta e uma exportação do ClickUp. Onde a gente está?"
 - "Mesclamos três PRs esta semana. Atualiza o mapa."
 
-O agente lê tudo, escreve `docs/journey-map/journey-map.json`, confere contra cerca de cinquenta regras e gera `docs/journey-map/index.html`. Você abre a página. Precisa mandar no WhatsApp ou num slide? Ele exporta o mapa inteiro, uma ficha só ou a versão de celular em PNG, e o mapa em PDF.
+O agente lê tudo, escreve `docs/journey-map/journey-map.json`, confere contra cerca de cinquenta regras e gera `docs/journey-map/index.html`. Você abre a página.
+
+Quando o produto tem telas que dá para abrir, o mapa ganha também a visão **Telas**: cada tela com a foto e os botões, campos e menus dela, contados no código e vistos num navegador. E, se alguém que revisa o design der nota às telas contra as regras dele, a visão **Avaliação** mostra cada nota com o fato por trás. O mapa mostra; nunca dá nota. Precisa mandar no WhatsApp ou num slide? Ele exporta o mapa inteiro, uma ficha só ou a versão de celular em PNG, e o mapa em PDF.
 
 ## Mantenha vivo
 

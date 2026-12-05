@@ -37,9 +37,11 @@ description: "Draws a whole product on one interactive page: a service blueprint
 
 10. **Stamp, build, check.** `sync` (skip with no PRs and no tickets, and say so), `stamp`, `build`, then `check --stale` until it exits 0. Edit the JSON with a few lines of Python, never by retyping it. In a repo, commit the map in its own commit after the code it describes.
 
-11. **Look at the page.** Open `docs/journey-map/index.html` (or `journey-map/index.html`) in a browser you can drive at 1440 and 390 px wide: each tab, one card, the EN/PT switch, no empty cell. Without a browser, say "page not looked at" in the report.
+11. **Screens, when the product has screens that can be opened** (`references/screens.md`). List them in `screens-plan.json`, run `screens scan`, then read each screen in a browser you can drive with `scripts/screen_inventory.js` and `screens live` (picture included); with no browser, skip the live reading and say so (signal `screens-not-seen`). Build again. Scores of the screens come only from whoever reviews the design, in `evaluations.json`.
 
-12. **Share it.** In Claude Code with the Artifact tool, publish `index.html` and write the address and date in `published`; elsewhere hand over the file, or offer GitHub Pages for a repo. For a chat, a slide or a document, `export` makes a PNG of the whole map, of one card (`--card <id>`) or of the phone view, and a PDF; each card also has a link of its own (`#card/<id>`). Before anything leaves the machine, check with the user when the page carries meeting quotes, a private repo's code snippets, or ticket titles from a private tracker. Offer `vendor` plus one CI line (`python3 -I -B .journey-map/journey_map.py check --stale`) so the map fails the build when it goes stale.
+12. **Look at the page.** Open `docs/journey-map/index.html` (or `journey-map/index.html`) in a browser you can drive at 1440 and 390 px wide: each tab, one card, the EN/PT switch, no empty cell, a picture in each step that has one. Without a browser, say "page not looked at" in the report.
+
+13. **Share it.** In Claude Code with the Artifact tool, publish `index.html` and write the address and date in `published`; elsewhere hand over the file, or offer GitHub Pages for a repo. For a chat, a slide or a document, `export` makes a PNG of the whole map, of one card (`--card <id>`) or of the phone view, and a PDF; each card also has a link of its own (`#card/<id>`). Before anything leaves the machine, check with the user when the page carries meeting quotes, a private repo's code snippets, ticket titles from a private tracker, or pictures of screens (with real customer data, only a private page). Offer `vendor` plus one CI line (`python3 -I -B .journey-map/journey_map.py check --stale`) so the map fails the build when it goes stale.
 
 ## When a step cannot be done
 
@@ -57,7 +59,7 @@ Write it in the user's language, short, in this order:
 2. **Where the map is**: the page path or published address, and how to open it.
 3. **What it shows**: pieces per level, what rose and by which proof, what is a proposal, and the disagreements between inputs (ticket vs code, transcript vs screens), each named.
 4. **What waits for them**: open owner decisions and asks, and the first next step.
-5. **Not verified**: how many cards carry `unverified`, pieces proven only by a ticket, whether the page was opened in a browser, whether the published page is behind.
+5. **Not verified**: how many cards carry `unverified`, pieces proven only by a ticket, screens nobody opened, whether the page was opened in a browser, whether the published page is behind.
 
 Feed it from `summary` (`--since <ref>` to show what changed). No jargon without a short gloss; numbers come from the tool, not from memory.
 
@@ -66,4 +68,5 @@ Feed it from `summary` (`--since <ref>` to show what changed). No jargon without
 - `references/format.md`: the data, the ruler, the tool's commands and every kind it reports.
 - `references/inputs/folder.md`, `repo.md`, `transcript.md`, `tracker.md`: how to read each input.
 - `references/blueprint.md` (steps 3, 4, 7), `references/cards.md` (steps 5, 9), `references/next-and-decide.md` (step 8), `references/from-zero.md` (a map before the code).
+- `references/screens.md` (step 11): the screen inventory, the pictures and where scores of the screens come from; `scripts/screen_inventory.js` is the read-only script a browser runs.
 - `references/sources.md`: where each rule comes from, with public links. `references/library/` holds the research reports behind them (most in Portuguese); `references/library.md` says which to open when. Never load the whole folder.

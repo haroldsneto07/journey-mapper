@@ -20,9 +20,27 @@ from a fixed template.
   journey_map.py build [--out FILE] [--template FILE] [--no-fonts]
   journey_map.py export [--png FILE] [--pdf FILE] [--card ID] [--mobile] [--lang en|pt] [--scale 1|2]
   journey_map.py vendor
+  journey_map.py screens scan [--plan FILE] [--depth N] [--date YYYY-MM-DD]
+  journey_map.py screens live --id ID [--from FILE] [--capture IMG] [--width N] [--source TEXT] [--date YYYY-MM-DD]
 
 Every command takes --repo DIR (where the code is; default the current folder), --data FILE (default
 <repo>/docs/journey-map/journey-map.json) and --json.
+
+Screens and scores, optional, in files beside the map (never inside it):
+  screens-plan.json  which screens the product has, written by the agent (id, name, group, col, serves, address,
+                     root as file#Component, pieces, same; real_data; frame).
+  screens.json       the screen inventory, written by `screens` only. `scan` reads the plan and counts in the code
+                     the controls of each screen: its root component and the components it uses, four levels deep;
+                     a component named like a control (Button, Select, Dialog...) counts once where it is used. It
+                     keeps the live readings and pictures already there. `live` adds what a browser showed for one
+                     screen (the INV:: text screen_inventory.js leaves in window.__screen_inv, saved to a file)
+                     and/or a picture, copied to captures/<id>-<width>.<ext>; a narrower reading never replaces a
+                     wider one. With `real_data: true` a name seen live that the code does not have is counted,
+                     never written (it may be a customer's name), and captures/ gets a .gitignore.
+  evaluations.json   scores of the screens against a ruler, each with its fact and evidence; written by whoever
+                     reviews the design (a design-review skill, say), never by this tool.
+  `check` validates both files, `build` puts them in the page data (under `screens` and `evaluations`),
+  `touched` lists the screens to re-read and `summary` reports them.
 
 Exit 0 pass, 1 fail, 2 usage error, 3 a needed program or file is missing. Last stdout line:
 RESULT: PASS|FAIL|SKIP <reason>. With --json: one JSON object on stdout {"tool", "command", "result",
@@ -30,6 +48,7 @@ RESULT: PASS|FAIL|SKIP <reason>. With --json: one JSON object on stdout {"tool",
 
 Python 3.9+ standard library only. `fetch` runs git against the URL given; `sync` and `inventory` call `gh`
 (GitHub's CLI) unless --no-gh or --from; nothing else touches the network. A .env* file is never opened.
+`screens` never opens a browser: the agent runs screen_inventory.js in one it can drive and hands the result over.
 """
 import argparse
 import copy
@@ -43,6 +62,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import unicodedata
 import zipfile
 
 TOOL = "journey-map"
@@ -370,6 +390,10 @@ def load_data(path, rep):
 def dicts(data, key):
     v = data.get(key)
     return [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
+
+
+def obj_of(v):
+    return v if isinstance(v, dict) else {}
 
 
 def project_of(data):
@@ -1860,6 +1884,20 @@ def check_map(data, repo, data_path, rep, stale=False):
                 rep.signal("stamp-not-pushed", "commit", "%d stamped commit(s) are on no remote branch yet (%s): their "
                            "links open only after a push" % (len(local_only), ", ".join(local_only[:5])))
 
+    # the screen inventory and the scores of the screens live in their own files beside the map, never inside it
+    screens = load_screens(data_path, rep)
+    if screens is not None:
+        check_screens(screens, data, repo, data_path, rep, by_id, col_keys)
+    if "screens" in data:
+        rep.fail("screens-misplaced", "screens", "the screen inventory lives in %s, beside the map, not inside it"
+                 % SCREENS_NAME)
+    evals = load_evals(data_path, rep)
+    if evals is not None:
+        check_evals(evals, screens, repo, data_path, rep)
+    if "evaluations" in data:
+        rep.fail("evals-misplaced", "evaluations", "the scores of the screens live in %s, beside the map, not inside "
+                                                   "it" % EVALS_NAME)
+
     if stale:
         if git.ok:
             for who, it in pieces:
@@ -1889,13 +1927,857 @@ def check_map(data, repo, data_path, rep, stale=False):
                 inside = page_data(read_text(page))
             except OSError:
                 inside = None
-            if inside != data:
-                rep.fail("page-stale", page, "the page does not carry the current data; run: journey_map.py build")
+            if inside != page_payload(data, screens, evals):
+                rep.fail("page-stale", page, "the page does not carry the current data (the map, the screen inventory "
+                                             "or the scores changed); run: journey_map.py build")
 
     cells = len(col_keys) * len(LANES)
     rep.say("pieces: %d | columns: %d | cells: %d | per level 0-4: %s" % (len(pieces), len(col_keys), cells, per_level))
     rep.summary.update({"pieces": len(pieces), "columns": len(col_keys), "cells": cells, "per_level": per_level,
                         "git": git.ok, "by_kind": rep.kinds()})
+
+# ---------------------------------------------------------------- screens (screens.json) and their scores (evaluations.json)
+SCREENS_NAME = "screens.json"
+SCREENS_PLAN = "screens-plan.json"
+COLLECTOR_NAME = "screen_inventory.js"
+CAPTURE_DIR = "captures"
+CAPTURE_EXT = (".jpg", ".jpeg", ".png", ".webp")
+CAPTURE_MIN = 200       # a picture narrower or shorter than this is not a picture of a screen
+SCREEN_LANES = ("front", "back")   # a screen shows what the person sees, or what the team sees
+CONTROL_TYPES = ("button", "field", "date", "select", "menu", "tab", "switch", "checkbox", "file", "link", "dialog",
+                 "panel")
+UI_EXT = (".tsx", ".jsx", ".ts", ".js", ".mjs", ".vue", ".svelte", ".astro", ".html", ".htm")
+MARKUP_EXT = (".vue", ".svelte", ".astro", ".html", ".htm")
+TREE_DEPTH = 4
+NAMES_MAX = 60
+LABEL_MAX = 60
+# A component whose name is, or ends with, one of these words is one control of that type: it is counted where
+# it is used and never opened (its own <button> inside would be counted twice). Order matters.
+COMPONENT_TYPES = (
+    (("DropdownMenu", "ContextMenu", "Menubar", "Menu"), "menu"),
+    (("DatePicker", "DateField", "DateInput", "TimePicker", "Calendar"), "date"),
+    (("FileInput", "FileUpload", "Dropzone", "Uploader", "Upload"), "file"),
+    (("Combobox", "Autocomplete", "Listbox", "Dropdown", "Select"), "select"),
+    (("Checkbox", "RadioGroup", "Radio"), "checkbox"),
+    (("SegmentedControl", "ToggleGroup", "Segmented", "Tabs"), "tab"),
+    (("Switch", "Toggle"), "switch"),
+    (("AlertDialog", "Dialog", "Modal"), "dialog"),
+    (("Drawer", "Sheet"), "panel"),
+    (("TextField", "Textarea", "TextArea", "SearchField", "SearchBox", "Input"), "field"),
+    (("NavLink", "Link"), "link"),
+    (("Button", "Btn"), "button"),
+)
+NATIVE_TYPES = {"button": "button", "textarea": "field", "select": "select", "dialog": "dialog"}
+INPUT_TYPES = {"checkbox": "checkbox", "radio": "checkbox", "file": "file", "date": "date", "datetime-local": "date",
+               "time": "date", "month": "date", "week": "date", "submit": "button", "button": "button",
+               "reset": "button", "image": "button"}
+ROLE_TYPES = {"button": "button", "switch": "switch", "tab": "tab", "combobox": "select", "listbox": "select",
+              "checkbox": "checkbox", "radio": "checkbox", "textbox": "field", "searchbox": "field", "link": "link",
+              "dialog": "dialog", "menu": "menu"}
+LABEL_ATTRS = ("aria-label", "ariaLabel", "label", "placeholder", "title", "alt")
+INNER_TEXT_TYPES = ("button", "link", "dialog", "panel", "tab")
+RE_COMPONENT_DEF = re.compile(
+    r"^(?:export\s+)?(default\s+)?(?:async\s+)?function\s+([A-Z]\w*)\s*[(<]"
+    r"|^(?:export\s+)?(?:const|let|var)\s+([A-Z]\w*)\s*(?::[^=\n]+)?=(?!=)"
+    r"|^export\s+(default)\s+(?:async\s+)?(?:function\s*\(|\(|memo\(|forwardRef\(|React\.)", re.M)
+RE_IMPORT = re.compile(
+    r"import\s+(?:type\s+)?(?:([A-Za-z_$][\w$]*)\s*,?\s*)?(?:\{([^}]*)\})?\s*from\s*[\"']([^\"']+)[\"']")
+RE_LAZY = re.compile(
+    r"(?:const|let|var)\s+([A-Z]\w*)\s*=\s*(?:React\.)?lazy\(\s*(?:async\s*)?\(\)\s*=>\s*import\(\s*[\"']([^\"']+)[\"']")
+RE_REEXPORT = re.compile(r"export\s+(?:\{([^}]*)\}|\*)\s*from\s*[\"']([^\"']+)[\"']")
+RE_TAG_OPEN = re.compile(r"<([A-Za-z][\w.-]*)")
+SCREEN_ID_RE = re.compile(r"^[A-Za-z0-9._-]+$")
+EVALS_NAME = "evaluations.json"
+EVALS_MAX = 3
+EVAL_SCORES = (0, 1, 2)
+EVAL_NO_SCORE = ("not measured", "does not apply")
+
+
+def control_of_component(name):
+    """The control type of a component name, or None. `Dialog.Root` counts as Dialog; other dotted parts do not."""
+    if "." in name:
+        base, _, part = name.partition(".")
+        if part != "Root":
+            return None
+        name = base
+    for words, kind in COMPONENT_TYPES:
+        for w in words:
+            if name == w or (name.endswith(w) and len(name) > len(w)):
+                return kind
+    return None
+
+
+def norm_label(s):
+    """A label reduced to compare the code with what a browser showed: no case, no accents, no punctuation."""
+    if not isinstance(s, str):
+        return ""
+    s = "".join(ch for ch in unicodedata.normalize("NFKD", s.lower()) if not unicodedata.combining(ch))
+    out = []
+    for ch in s:
+        if ch.isalnum():
+            out.append(ch)
+        elif out and out[-1] != " ":
+            out.append(" ")
+    return "".join(out).strip()
+
+
+def tag_attrs(src, pos):
+    """(attribute text, index after the closing `>`, self-closing?) of the tag whose name ends at `pos`; None when
+    it does not close within 3000 characters. Braces and quotes are skipped, so `onClick={() => a > b}` is safe."""
+    i, depth, quote, limit = pos, 0, "", min(len(src), pos + 3000)
+    while i < limit:
+        ch = src[i]
+        if quote:
+            if ch == quote:
+                quote = ""
+        elif ch in "\"'`":
+            quote = ch
+        elif ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth = max(0, depth - 1)
+        elif ch == ">" and depth == 0:
+            return src[pos:i], i + 1, src[i - 1] == "/"
+        i += 1
+    return None
+
+
+def attr_value(attrs, name):
+    """The literal value of an attribute; "" when absent, built at run time (`${`) or not a string."""
+    m = re.search(r"(?<![\w-])" + re.escape(name) + r"\s*=\s*\{?\s*(?:\"([^\"]*)\"|'([^']*)'|`([^`]*)`)", attrs)
+    if not m:
+        return ""
+    v = next((g for g in m.groups() if g is not None), "")
+    return "" if "${" in v or "{{" in v else " ".join(v.split())[:LABEL_MAX + 30]
+
+
+def inner_label(src, end, tag):
+    """The visible text right inside a button or link, when it is plain text (or a `t("...")` call)."""
+    inside = src[end:end + 500]
+    cut = inside.find("</" + tag)
+    if cut >= 0:
+        inside = inside[:cut]
+    m = re.search(r"\{\s*t\(\s*[\"']([^\"']{2,%d})[\"']" % LABEL_MAX, inside)
+    text = re.sub(r"<[^>]*>", " ", inside)
+    text = re.sub(r"\{[^{}]*\}", " ", text)
+    text = " ".join(text.split())
+    if 1 < len(text) <= LABEL_MAX and not re.search(r"[;={}]|=>|\(\)|&&|\|\|", text):
+        return text
+    return m.group(1) if m else ""
+
+
+def controls_in(src, start, end, where):
+    """Every control between two positions of a source text: [{type, label, where}]."""
+    out = []
+    for m in RE_TAG_OPEN.finditer(src, start, end):
+        if m.start() and (src[m.start() - 1].isalnum() or src[m.start() - 1] in "_)]$."):
+            continue  # a generic (`useState<Button>`) or a comparison, not a tag
+        name = m.group(1)
+        got = tag_attrs(src, m.end())
+        if got is None:
+            continue
+        attrs, after, _ = got
+        kind = None
+        if name[0].isupper():
+            kind = control_of_component(name)
+        else:
+            low = name.lower()
+            if low == "input":
+                ty = (attr_value(attrs, "type") or "text").lower()
+                if ty == "hidden":
+                    continue
+                kind = INPUT_TYPES.get(ty, "field")
+            elif low == "a":
+                kind = "link" if re.search(r"(?<![\w-])(href|to)\s*=", attrs) else None
+            else:
+                kind = NATIVE_TYPES.get(low) or ROLE_TYPES.get(attr_value(attrs, "role").lower())
+                if kind is None and re.search(r"(?<![\w-])contenteditable\b", attrs, re.I):
+                    kind = "field"
+        if kind is None:
+            continue
+        label = next((v for v in (attr_value(attrs, a) for a in LABEL_ATTRS) if v), "")
+        if not label and kind in INNER_TEXT_TYPES:
+            label = inner_label(src, after, name)
+        out.append({"type": kind, "label": label[:LABEL_MAX], "where": "%s:%d" % (where, line_of(src, m.start()))})
+    return out
+
+
+class UiIndex(object):
+    """Components per file of a repo and where each imported name comes from; read on demand, never a .env file."""
+
+    def __init__(self, repo):
+        self.repo = repo
+        self._files = {}
+
+    def _path(self, rel):
+        if not path_inside(rel):
+            return None
+        full = os.path.normpath(os.path.join(self.repo, rel))
+        if not os.path.isfile(full) or is_env_file(full):
+            return None
+        root = os.path.realpath(self.repo)
+        return full if os.path.commonpath([root, os.path.realpath(full)]) == root else None
+
+    def file(self, rel):
+        """{"src", "defs": {name: (start, end)}, "default": name, "imports": {local: (spec, real)}, "re": [...]}"""
+        rel = rel.replace(os.sep, "/")
+        if rel in self._files:
+            return self._files[rel]
+        full = self._path(rel)
+        info = None
+        if full is not None and os.path.getsize(full) <= MAX_BYTES:
+            src = read_text(full)
+            defs, default = {}, None
+            if rel.lower().endswith(MARKUP_EXT):
+                default = os.path.splitext(os.path.basename(rel))[0]
+                defs[default] = (0, len(src))
+            else:
+                found = [(m.start(), m.group(2) or m.group(3) or "default", bool(m.group(1) or m.group(4)))
+                         for m in RE_COMPONENT_DEF.finditer(src)]
+                for i, (pos, name, is_default) in enumerate(found):
+                    stop = found[i + 1][0] if i + 1 < len(found) else len(src)
+                    defs.setdefault(name, (pos, stop))
+                    if is_default:
+                        default = name
+                m = re.search(r"^export\s+default\s+([A-Z]\w*)\s*;?\s*$", src, re.M)
+                if m and m.group(1) in defs:
+                    default = m.group(1)
+            imports = {}
+            for m in RE_IMPORT.finditer(src):
+                if m.group(1):
+                    imports[m.group(1)] = (m.group(3), None)
+                for part in (m.group(2) or "").split(","):
+                    part = part.strip()
+                    if part.startswith("type "):
+                        part = part[5:].strip()
+                    if part:
+                        real, _, alias = part.partition(" as ")
+                        imports[(alias or real).strip()] = (m.group(3), real.strip())
+            for m in RE_LAZY.finditer(src):
+                imports[m.group(1)] = (m.group(2), None)
+            info = {"src": src, "defs": defs, "default": default, "imports": imports,
+                    "re": [(m.group(1), m.group(2)) for m in RE_REEXPORT.finditer(src)]}
+        self._files[rel] = info
+        return info
+
+    def module(self, spec, from_rel):
+        """The repo-relative file an import names, or None (a package, or nothing found)."""
+        base = None
+        if spec.startswith("."):
+            base = os.path.normpath(os.path.join(os.path.dirname(from_rel), spec))
+        elif spec.startswith("@/") or spec.startswith("~/"):
+            parts = from_rel.split("/")
+            root = "/".join(parts[:parts.index("src") + 1]) if "src" in parts else ""
+            base = os.path.normpath(os.path.join(root, spec[2:]))
+        if base is None or base.startswith(".."):
+            return None
+        base = base.replace(os.sep, "/")
+        tries = [base] if os.path.splitext(base)[1] in UI_EXT else []
+        tries += [base + e for e in UI_EXT] + [base + "/index" + e for e in UI_EXT]
+        for t in tries:
+            if self._path(t):
+                return t
+        return None
+
+    def resolve(self, name, from_rel, hops=3):
+        """(file, component) for a name used in `from_rel`, following imports and re-exports; None when unknown."""
+        info = self.file(from_rel)
+        if info is None:
+            return None
+        if name in info["defs"]:
+            return from_rel, name
+        if name not in info["imports"]:
+            return None
+        spec, real = info["imports"][name]
+        return self._export(self.module(spec, from_rel), real, hops)
+
+    def _export(self, rel, real, hops):
+        info = self.file(rel) if rel else None
+        if info is None:
+            return None
+        want = real or info["default"]
+        if want and want in info["defs"]:
+            return rel, want
+        if hops <= 0:
+            return None
+        for names, spec in info["re"]:
+            target = self.module(spec, rel)
+            if names is None:
+                got = self._export(target, real, hops - 1) if real else None
+            else:
+                got = None
+                for part in names.split(","):
+                    src_name, _, alias = part.strip().partition(" as ")
+                    if (alias or src_name).strip() == real:
+                        got = self._export(target, None if src_name.strip() == "default" else src_name.strip(),
+                                           hops - 1)
+            if got:
+                return got
+        return None
+
+    def tree(self, root, depth=TREE_DEPTH):
+        """The components a screen is made of: [(file, name)], the root first, controls never opened."""
+        seen, queue = [], [(root, 0)]
+        while queue:
+            key, d = queue.pop(0)
+            if key in seen:
+                continue
+            seen.append(key)
+            if d >= depth:
+                continue
+            info = self.file(key[0])
+            a, b = info["defs"][key[1]]
+            for m in re.finditer(r"<([A-Z]\w*)\b", info["src"][a:b]):
+                if control_of_component(m.group(1)):
+                    continue
+                child = self.resolve(m.group(1), key[0])
+                if child and child not in seen:
+                    queue.append((child, d + 1))
+        return seen
+
+
+def split_root(root):
+    """`path#Component` -> (path, Component or None)."""
+    path, _, name = str(root or "").partition("#")
+    return path.strip().replace(os.sep, "/"), (name.strip() or None)
+
+
+def scan_screen(index, root, depth=TREE_DEPTH):
+    """(`code` block, files, "") of one screen, or (None, [], reason) when its root component cannot be read."""
+    path, name = split_root(root)
+    info = index.file(path) if path else None
+    if info is None:
+        return None, [], "the file `%s` does not exist in the repo (or is over %d KB)" % (path, MAX_BYTES // 1024)
+    name = name or info["default"] or (list(info["defs"])[0] if len(info["defs"]) == 1 else None)
+    if name is None or name not in info["defs"]:
+        return None, [], "no component found in `%s`: write `file#Component` (it has: %s)" % (
+            path, ", ".join(sorted(info["defs"])[:12]) or "none")
+    comps = index.tree((path, name), depth)
+    found = []
+    for rel, comp in comps:
+        ci = index.file(rel)
+        a, b = ci["defs"][comp]
+        found += controls_in(ci["src"], a, b, rel)
+    return controls_block(found), sorted(set(rel for rel, _ in comps)), ""
+
+
+def controls_block(found):
+    """[{type, label, where}] -> {"total", "types": {type: {"n", "unnamed", "names": [{"label", "n", "where"}]}}}."""
+    types = {}
+    for kind in CONTROL_TYPES:
+        mine = [f for f in found if f["type"] == kind]
+        if not mine:
+            continue
+        groups, order = {}, []
+        for f in mine:
+            if not f["label"]:
+                continue
+            k = norm_label(f["label"])
+            if k not in groups:
+                groups[k] = {"label": f["label"], "n": 0, "where": f["where"]}
+                order.append(k)
+            groups[k]["n"] += 1
+        names = sorted((groups[k] for k in order), key=lambda g: (-g["n"], g["label"].lower()))
+        types[kind] = {"n": len(mine), "unnamed": sum(1 for f in mine if not f["label"]), "names": names[:NAMES_MAX]}
+    return {"total": len(found), "types": types}
+
+
+def screens_path(data_path):
+    return os.path.join(os.path.dirname(data_path), SCREENS_NAME)
+
+
+def evals_path(data_path):
+    return os.path.join(os.path.dirname(data_path), EVALS_NAME)
+
+
+def load_screens(data_path, rep=None):
+    """The parsed screens.json beside the map; None when there is none. A broken file is reported and gives None."""
+    path = screens_path(data_path)
+    if not os.path.isfile(path):
+        return None
+    try:
+        data = json.loads(read_text(path))
+    except ValueError as e:
+        if rep is not None:
+            rep.fail("screens-invalid", path, "the screen inventory is not valid JSON (%s)" % str(e).split("\n")[0])
+        return None
+    if not isinstance(data, dict) or not isinstance(data.get("screens"), list):
+        if rep is not None:
+            rep.fail("screens-invalid", path, "the screen inventory is an object with a `screens` list")
+        return None
+    return data
+
+
+def load_evals(data_path, rep=None):
+    """The list of evaluations beside the map; None when there is no file. A broken file is reported, gives None."""
+    path = evals_path(data_path)
+    if not os.path.isfile(path):
+        return None
+    try:
+        data = json.loads(read_text(path))
+    except ValueError as e:
+        if rep is not None:
+            rep.fail("evals-invalid", path, "the evaluations are not valid JSON (%s)" % str(e).split("\n")[0])
+        return None
+    rows = data.get("evaluations") if isinstance(data, dict) else None
+    if not isinstance(rows, list) or not (is_int(data.get("schema")) and data.get("schema") == 1):
+        if rep is not None:
+            rep.fail("evals-invalid", path, "the evaluations are {\"schema\": 1, \"evaluations\": [...]}")
+        return None
+    return rows
+
+
+def page_payload(data, screens, evals=None):
+    """What the page carries: the map, plus the screen inventory under `screens` and the scores of the screens
+    under `evaluations`, when those files exist."""
+    if screens is None and evals is None:
+        return data
+    out = dict(data)
+    if screens is not None:
+        out["screens"] = screens
+    if evals is not None:
+        out["evaluations"] = evals
+    return out
+
+
+def code_names(screens, screen):
+    """The normalised names the code gives to the controls of a screen (its own, its twin's and the frame's)."""
+    names = set()
+    by_id = dict((s.get("id"), s) for s in screens.get("screens", []) if isinstance(s, dict))
+    for s in (screen, by_id.get(screen.get("same"))):
+        types = ((s or {}).get("code") or {}).get("types")
+        for block in (types.values() if isinstance(types, dict) else []):
+            for g in (block.get("names") if isinstance(block, dict) and isinstance(block.get("names"), list) else []):
+                if isinstance(g, dict):
+                    names.add(norm_label(g.get("label")))
+    frame = screens.get("frame")
+    for lst in (frame.values() if isinstance(frame, dict) else []):
+        for r in (lst if isinstance(lst, list) else []):
+            names.add(norm_label(r))
+    names.discard("")
+    return names
+
+
+def tracked_captures(map_dir):
+    """The pictures under captures/ that git tracks, as `captures/<file>` relative to the map's folder."""
+    if shutil.which("git") is None or not os.path.isdir(os.path.join(map_dir, CAPTURE_DIR)):
+        return set()
+    rc, out, _ = run(["git", "-C", map_dir, "ls-files", "--", CAPTURE_DIR])
+    return set(l.strip() for l in out.split("\n") if l.strip()) if rc == 0 else set()
+
+
+def check_screens(screens, data, repo, data_path, rep, by_id, col_keys):
+    """The rules of the screen inventory (references/format.md, "Screens and scores")."""
+    where0 = shown(repo, screens_path(data_path))
+    if not (is_int(screens.get("schema")) and screens.get("schema") == 1):
+        rep.fail("screens-invalid", where0, "this tool reads `schema: 1` of the screen inventory")
+    if not isinstance(screens.get("real_data"), bool):
+        rep.fail("screen-incomplete", where0, "missing `real_data` (true or false): were, or will, the screens be "
+                                              "opened with real customer data?")
+    if parse_date(screens.get("d")) is None:
+        rep.fail("screen-incomplete", where0, "missing `d`, the date of the inventory (YYYY-MM-DD)")
+    real = screens.get("real_data") is True
+    rows = screens["screens"]
+    seen, ids = set(), set(s.get("id") for s in rows if isinstance(s, dict))
+    listed, unseen, missing, unnamed = set(), [], [], 0
+    map_dir = os.path.dirname(data_path)
+    tracked = tracked_captures(map_dir) if real else set()
+    for n, s in enumerate(rows):
+        who = "screens[%d]" % n
+        if not isinstance(s, dict):
+            rep.fail("screens-invalid", who, "each screen is an object")
+            continue
+        sid = s.get("id")
+        who = "screen %s" % sid if has_text(sid) else who
+        lacking = [k for k in ("id", "name", "col", "serves") if not has_text(s.get(k))]
+        if lacking:
+            rep.fail("screen-incomplete", who, "missing %s (`serves` is one sentence: what the person does on this "
+                     "screen)" % ", ".join("`%s`" % k for k in lacking))
+        if has_text(sid):
+            if sid in seen:
+                rep.fail("screen-duplicate", who, "two screens with the same `id`")
+            seen.add(sid)
+            if not SCREEN_ID_RE.match(sid):
+                rep.fail("screen-incomplete", who, "the `id` names the picture files: letters, digits, dot, hyphen "
+                                                   "and underscore only")
+        if has_text(s.get("col")) and s["col"] not in col_keys:
+            rep.fail("screen-column-unknown", who, "`col` says %s, which is not a column of the map" % jd(s["col"]))
+        for pid in (s.get("pieces") if isinstance(s.get("pieces"), list) else []):
+            piece = by_id.get(pid)
+            if piece is None or piece.get("lane") not in SCREEN_LANES:
+                rep.fail("screen-piece-unknown", who, "`pieces` names %s, which is not a front or back piece of the "
+                         "map (a screen shows what the person sees, or what the team sees)" % jd(pid))
+            else:
+                listed.add(pid)
+        if is_filled(s.get("same")) and (s["same"] not in ids or s["same"] == sid):
+            rep.fail("screen-same-unknown", who, "`same` says %s, which is not another screen of the inventory"
+                     % jd(s["same"]))
+        known = code_names(screens, s) if real else set()
+        for key in ("code", "live"):
+            block = s.get(key)
+            if block is None:
+                continue
+            types = block.get("types") if isinstance(block, dict) else None
+            if not isinstance(types, dict) or not is_int(block.get("total")):
+                rep.fail("screen-incomplete", who, "`%s` has `total` and `types`" % key)
+                continue
+            total = 0
+            for kind, b in types.items():
+                if kind not in CONTROL_TYPES:
+                    rep.fail("screen-type-unknown", who, "`%s.types` has %s; the types are: %s"
+                             % (key, jd(kind), ", ".join(CONTROL_TYPES)))
+                    continue
+                if not isinstance(b, dict) or not is_int(b.get("n")):
+                    rep.fail("screen-incomplete", who, "`%s.types.%s` has `n`" % (key, kind))
+                    continue
+                total += b["n"]
+                if key == "code" and is_int(b.get("unnamed")) and not is_filled(s.get("same")):
+                    unnamed += b["unnamed"]
+                if key == "live" and real:
+                    for r in (b.get("names") if isinstance(b.get("names"), list) else []):
+                        if norm_label(r) not in known:
+                            rep.fail("live-name-not-in-code", who, "the name %s was seen live and the code of this "
+                                     "screen does not have it: it may be customer data. Take it out of `names` and "
+                                     "count it in `live_only` (`screens live` does that by itself)" % jd(r))
+            if total != block["total"]:
+                rep.fail("screen-count-mismatch", who, "`%s.total` says %d and the types add up to %d"
+                         % (key, block["total"], total))
+        if s.get("live") is None:
+            unseen.append(sid)
+        for c in (s.get("captures") if isinstance(s.get("captures"), list) else []):
+            f = c.get("file") if isinstance(c, dict) else None
+            ok = (has_text(f) and f.replace("\\", "/").startswith(CAPTURE_DIR + "/") and ".." not in f.split("/")
+                  and f.lower().endswith(CAPTURE_EXT) and is_int(c.get("width")))
+            if not ok:
+                rep.fail("capture-invalid", who, "each capture is {\"file\": \"%s/<name>.jpg|png|webp\", \"width\": N, "
+                         "\"d\": date}; got %s" % (CAPTURE_DIR, jd(c)[:120]))
+                continue
+            f = f.replace("\\", "/")
+            if not os.path.isfile(os.path.join(map_dir, f)):
+                missing.append(f)
+            if f in tracked:
+                rep.fail("capture-tracked", who, "the picture %s is tracked by git and shows real customer data "
+                         "(`real_data: true`): take it out of git (`git rm --cached`) and publish it only with a "
+                         "private page" % f)
+    orphans = sorted(i for i, it in by_id.items() if it.get("lane") == "front" and is_int(it.get("level"))
+                     and it["level"] >= 3 and i not in listed)
+    if orphans:
+        rep.signal("front-without-screen", where0, "%d delivered front piece(s) appear on no screen of the inventory "
+                   "(%s): say in `pieces` on which screen the person sees each" % (len(orphans), ", ".join(orphans[:8])))
+    if unseen:
+        rep.signal("screens-not-seen", where0, "%d of %d screen(s) were only read in the code, nobody opened them (%s): "
+                   "a name built when the page runs is missing from their inventory"
+                   % (len(unseen), len(rows), ", ".join(str(u) for u in unseen[:8])))
+    if missing:
+        rep.signal("capture-missing", where0, "%d picture(s) are not in the folder (%s): the page shows \"picture not "
+                   "published\" in their place" % (len(missing), ", ".join(missing[:5])))
+    rep.summary["screens"] = {"n": len(rows), "opened": len(rows) - len(unseen), "unnamed": unnamed,
+                              "captures_missing": len(missing)}
+
+
+def check_evals(evals, screens, repo, data_path, rep):
+    """The rules of the evaluations (references/format.md, "Screens and scores"). The map does not know what is
+    judged: whoever judges brings the ruler; the tool checks that every score has its fact."""
+    where0 = shown(repo, evals_path(data_path))
+    if len(evals) > EVALS_MAX:
+        rep.fail("evals-count", where0, "there are %d evaluations; the page shows at most %d (the newest of each "
+                                        "target)" % (len(evals), EVALS_MAX))
+    known = set(s.get("id") for s in (screens or {}).get("screens", []) if isinstance(s, dict))
+    seen = set()
+    for n, ev in enumerate(evals):
+        who = "evaluations[%d]" % n
+        if not isinstance(ev, dict):
+            rep.fail("evals-invalid", who, "each evaluation is an object")
+            continue
+        who = "evaluation %s" % ev["id"] if has_text(ev.get("id")) else who
+        lacking = [k for k in ("id", "name", "target", "by", "method") if not has_text(ev.get(k))]
+        if parse_date(ev.get("d")) is None:
+            lacking.append("d")
+        ruler = [r for r in (ev.get("ruler") if isinstance(ev.get("ruler"), list) else [])
+                 if isinstance(r, dict) and has_text(r.get("k")) and has_text(r.get("name"))]
+        rows = [t for t in (ev.get("screens") if isinstance(ev.get("screens"), list) else []) if isinstance(t, dict)]
+        if not ruler:
+            lacking.append("ruler")
+        if not rows:
+            lacking.append("screens")
+        if lacking:
+            rep.fail("eval-incomplete", who, "missing %s (what was scored, by whom, how and against which ruler)"
+                     % ", ".join("`%s`" % k for k in lacking))
+        if "reference" in ev and not isinstance(ev["reference"], bool):
+            rep.fail("eval-incomplete", who, "`reference` is true or false")
+        if has_text(ev.get("id")):
+            if ev["id"] in seen:
+                rep.fail("eval-duplicate", who, "two evaluations with the same `id`")
+            seen.add(ev["id"])
+        keys = [r["k"] for r in ruler]
+        for t in rows:
+            name = t.get("name") if has_text(t.get("name")) else t.get("screen")
+            if not has_text(name):
+                rep.fail("eval-incomplete", who, "a screen of the evaluation has no `name`")
+                name = "?"
+            if is_filled(t.get("screen")) and screens is not None and t["screen"] not in known:
+                rep.fail("eval-screen-unknown", who, "the screen %s is not in the screen inventory of the map"
+                         % jd(t.get("screen")))
+            notes = t.get("notes") if isinstance(t.get("notes"), dict) else {}
+            for k in keys:
+                note = notes.get(k)
+                if not isinstance(note, dict):
+                    rep.fail("eval-note-missing", who, "screen %s has no note for `%s`: every screen has one note per "
+                             "criterion, or says why not" % (name, k))
+                    continue
+                score, fact = note.get("n"), note.get("fact")
+                if score is None:
+                    if not (has_text(fact) and fact.strip().lower().startswith(EVAL_NO_SCORE)):
+                        rep.fail("eval-note-empty", who, "screen %s, `%s`: with no score, `fact` starts with \"not "
+                                 "measured:\" or \"does not apply:\" and gives the reason" % (name, k))
+                elif not is_int(score) or score not in EVAL_SCORES:
+                    rep.fail("eval-scale", who, "screen %s, `%s`: the score is 2, 1 or 0 (or null); got %s"
+                             % (name, k, jd(score)))
+                elif not has_text(fact) or not has_text(note.get("ev")):
+                    rep.fail("eval-note-empty", who, "screen %s, `%s`: every score carries what was measured or seen "
+                             "(`fact`) and its evidence (`ev`: the picture, the measure or the step of a proof)"
+                             % (name, k))
+    rep.summary["evaluations"] = [{"id": e.get("id"), "target": e.get("target"), "d": e.get("d"),
+                                   "screens": len(e.get("screens") or [])} for e in evals if isinstance(e, dict)]
+
+
+def image_size(path):
+    """(width, height) of a PNG or JPEG file, or None when it cannot be told (another format, a broken file)."""
+    try:
+        with open(path, "rb") as fh:
+            head = fh.read(32)
+            if head[:8] == b"\x89PNG\r\n\x1a\n" and head[12:16] == b"IHDR":
+                return int.from_bytes(head[16:20], "big"), int.from_bytes(head[20:24], "big")
+            if head[:2] != b"\xff\xd8":
+                return None
+            fh.seek(2)
+            while True:
+                marker = fh.read(4)
+                if len(marker) < 4 or marker[0] != 0xff:
+                    return None
+                size = int.from_bytes(marker[2:4], "big")
+                if 0xc0 <= marker[1] <= 0xcf and marker[1] not in (0xc4, 0xc8, 0xcc):
+                    data = fh.read(5)
+                    return (int.from_bytes(data[3:5], "big"), int.from_bytes(data[1:3], "big")) if len(data) == 5 \
+                        else None
+                fh.seek(size - 2, 1)
+    except (OSError, ValueError):
+        return None
+
+
+def read_live(path):
+    """What screen_inventory.js left for one screen: {"w", "h", "items": [[type, name, n, region], ...], ...}."""
+    text = read_text(path).strip()
+    if "INV::" in text:
+        text = text[text.index("INV::") + 5:]
+    try:
+        data = json.loads(text)
+    except ValueError:
+        return None
+    if isinstance(data, str):  # a tool that returned the JSON as a quoted string
+        try:
+            data = json.loads(data[data.index("{"):] if "{" in data else data)
+        except ValueError:
+            return None
+    return data if isinstance(data, dict) and isinstance(data.get("items"), list) else None
+
+
+def is_number(v):
+    return isinstance(v, (int, float)) and not isinstance(v, bool)
+
+
+def screens_scan(args, rep, repo, data_path, old, day):
+    plan_path = os.path.abspath(args.plan) if args.plan else os.path.join(os.path.dirname(data_path), SCREENS_PLAN)
+    if not os.path.isfile(plan_path):
+        usage_exit("no screen plan at %s: write the list of screens (id, name, group, col, serves, address, root, "
+                   "pieces) and run again" % plan_path)
+    try:
+        plan = json.loads(read_text(plan_path))
+    except ValueError as e:
+        usage_exit("the screen plan is not valid JSON (%s)" % str(e).split("\n")[0])
+    rows = plan.get("screens") if isinstance(plan, dict) else None
+    if not isinstance(rows, list) or not isinstance(plan.get("real_data"), bool):
+        usage_exit("the screen plan is {\"real_data\": true|false, \"frame\": \"file#Component\", \"screens\": [...]}")
+    if args.depth < 0:
+        usage_exit("--depth is 0 or more")
+    path = screens_path(data_path)
+    index = UiIndex(repo)
+    before = dict((s.get("id"), s) for s in (old or {}).get("screens", []) if isinstance(s, dict))
+    out_rows, unread, total, unnamed = [], [], 0, 0
+    for n, row in enumerate(rows):
+        if not isinstance(row, dict) or not has_text(row.get("id")):
+            rep.fail("screen-incomplete", "screens[%d]" % n, "each screen of the plan has at least an `id`")
+            continue
+        s = dict((k, row[k]) for k in ("id", "name", "group", "col", "serves", "address", "pieces", "same", "root")
+                 if k in row)
+        s.setdefault("pieces", [])
+        if has_text(row.get("root")):
+            block, files, why = scan_screen(index, row["root"], args.depth)
+        else:
+            block, files, why = None, [], "no `root`"
+        if block is None:
+            unread.append("%s (%s)" % (row["id"], why))
+            block = {"total": 0, "types": {}}
+        s["files"], s["n_files"] = files[:12], len(files)
+        s["code"] = block
+        was = before.get(row["id"]) or {}
+        for keep in ("captures", "live"):
+            if keep in was:
+                s[keep] = was[keep]
+        s.setdefault("captures", [])
+        if not is_filled(s.get("same")):
+            total += block["total"]
+            unnamed += sum(b["unnamed"] for b in block["types"].values())
+        out_rows.append(s)
+    if rep.findings:
+        return rep.finish("", "a screen of the plan has no `id`; nothing was written")
+    out = {"schema": 1, "d": day, "real_data": plan["real_data"],
+           "source": dict((old or {}).get("source") or {}), "screens": out_rows}
+    out["source"]["code"] = "%d screen(s) read in the code by `journey_map.py screens scan`" % (len(out_rows) - len(unread))
+    if has_text(plan.get("frame")):
+        frame, _, why = scan_screen(index, plan["frame"], 0)
+        if frame is None:
+            unread.append("frame (%s)" % why)
+        else:
+            out["frame"] = dict((k, [g["label"] for g in b["names"]]) for k, b in frame["types"].items() if b["names"])
+            blind = sum(b["unnamed"] for b in frame["types"].values())
+            rep.say("frame (side menu and top bar): %d control(s) in the code, %d without a name (a name built when the "
+                    "page runs shows only in a live reading)" % (frame["total"], blind))
+    elif isinstance((old or {}).get("frame"), dict):
+        out["frame"] = old["frame"]
+    if has_text((old or {}).get("unverified")):
+        out["unverified"] = old["unverified"]
+    gone = sorted(set(before) - set(s["id"] for s in out_rows))
+    write_json(path, out)
+    rep.say("Inventory written: %s" % shown(repo, path))
+    rep.say("screens: %d | controls in the code: %d (screens marked `same` count once) | without a name: %d"
+            % (len(out_rows), total, unnamed))
+    for u in unread:
+        rep.say("- not read in the code: %s" % u)
+    if gone:
+        rep.say("left the inventory (no longer in the plan): %s" % ", ".join(str(g) for g in gone))
+    rep.summary.update({"screens": len(out_rows), "controls": total, "unnamed": unnamed, "unread": unread,
+                        "gone": gone, "out": path})
+    return rep.finish("%d screen(s) in the inventory; %d not read in the code" % (len(out_rows), len(unread)))
+
+
+def screens_live(args, rep, repo, data_path, old, day):
+    path = screens_path(data_path)
+    if old is None:
+        usage_exit("there is no %s yet: run `journey_map.py screens scan` first" % SCREENS_NAME)
+    if not args.id or not (args.from_file or args.capture):
+        usage_exit("screens live takes --id SCREEN and --from FILE (what screen_inventory.js returned) and/or "
+                   "--capture IMAGE")
+    screen = next((s for s in old["screens"] if isinstance(s, dict) and s.get("id") == args.id), None)
+    if screen is None:
+        usage_exit("no screen `%s` in the inventory (it has: %s)" % (args.id, ", ".join(
+            str(s.get("id")) for s in old["screens"] if isinstance(s, dict))[:300]))
+    width = args.width
+    if width is not None and width <= 0:
+        usage_exit("--width is a number of pixels")
+    if args.capture:
+        # refuse a bad picture before anything is written
+        ext = os.path.splitext(args.capture)[1].lower()
+        if not os.path.isfile(args.capture) or ext not in CAPTURE_EXT:
+            usage_exit("--capture is a %s file" % ", ".join(CAPTURE_EXT))
+        if not SCREEN_ID_RE.match(args.id):
+            usage_exit("the screen `id` names the picture file: use letters, digits, dot, hyphen and underscore only")
+        size = image_size(args.capture)
+        if size is not None and min(size) < CAPTURE_MIN:
+            usage_exit("the image is %d x %d pixels: it is not a picture of a screen. Take it again; without one, the "
+                       "screen has no picture and the report says so" % size)
+    if args.from_file:
+        if not os.path.isfile(args.from_file):
+            usage_exit("--from is not a file: %s" % args.from_file)
+        live = read_live(args.from_file)
+        if live is None:
+            usage_exit("%s is not what screen_inventory.js returns ({\"w\", \"h\", \"items\": [[type, name, n, region]]})"
+                       % args.from_file)
+        width = width or (live.get("w") if is_int(live.get("w")) else None)
+        if not is_int(width):
+            usage_exit("the width of the window is not known: pass --width N")
+        real = old.get("real_data") is True
+        known = code_names(old, screen)
+        types, total, only_live, frame = {}, 0, 0, 0
+        for row in live["items"]:
+            if not (isinstance(row, list) and len(row) >= 3 and row[0] in CONTROL_TYPES and is_int(row[2])):
+                usage_exit("a line of the reading is out of shape: %s" % jd(row)[:120])
+            kind, label, n = row[0], str(row[1] or "").strip(), row[2]
+            if len(row) > 3 and row[3] not in ("screen", "", None):
+                frame += n
+                continue
+            b = types.setdefault(kind, {"n": 0, "names": [], "unnamed": 0})
+            b["n"] += n
+            total += n
+            if not label:
+                b["unnamed"] += n
+            elif real and norm_label(label) not in known:
+                only_live += n
+            elif label[:LABEL_MAX] not in b["names"] and len(b["names"]) < NAMES_MAX:
+                b["names"].append(label[:LABEL_MAX])
+        facts = dict((k, live[k]) for k in ("scroll", "first_view") if is_number(live.get(k)))
+        prev = screen.get("live") if isinstance(screen.get("live"), dict) else None
+        if prev is None or not is_int(prev.get("width")) or prev["width"] <= width:
+            screen["live"] = {"d": day, "width": width, "total": total, "live_only": only_live,
+                              "types": dict((k, types[k]) for k in CONTROL_TYPES if k in types)}
+            screen["live"].update(facts)
+            if prev is not None and is_int(prev.get("width")) and prev["width"] < width:
+                # a phone reading taken first moves aside: its numbers stay as the narrow look
+                screen["live"]["narrow"] = dict((k, prev[k]) for k in ("d", "width", "total", "scroll", "first_view")
+                                                if k in prev)
+            elif prev is not None and isinstance(prev.get("narrow"), dict) and is_int(prev["narrow"].get("width")) \
+                    and prev["narrow"]["width"] < width:
+                screen["live"]["narrow"] = prev["narrow"]
+            rep.say("screen %s live (%d wide): %d control(s), %d seen only live (counted, not listed), %d in the frame"
+                    % (args.id, width, total, only_live, frame))
+        else:
+            # the wider reading stays; of the narrower one, the facts of the first view are kept (a phone look)
+            prev["narrow"] = {"d": day, "width": width, "total": total}
+            prev["narrow"].update(facts)
+            rep.say("screen %s: the reading at %d wide did not replace the one at %d; its numbers (%d controls) are kept "
+                    "in `live.narrow`" % (args.id, width, prev["width"], total))
+    if args.capture:
+        if not is_int(width):
+            usage_exit("a capture needs --width N")
+        ext = os.path.splitext(args.capture)[1].lower()
+        name = "%s/%s-%d%s" % (CAPTURE_DIR, args.id, width, ext)
+        dst = os.path.join(os.path.dirname(data_path), name)
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        if not (os.path.exists(dst) and os.path.samefile(args.capture, dst)):
+            shutil.copyfile(args.capture, dst)
+        caps = [c for c in (screen.get("captures") or []) if isinstance(c, dict) and c.get("width") != width]
+        caps.append({"file": name, "width": width, "d": day})
+        screen["captures"] = sorted(caps, key=lambda c: -(c["width"] if is_int(c.get("width")) else 0))
+        rep.say("picture kept: %s" % shown(repo, dst))
+        ignore = os.path.join(os.path.dirname(dst), ".gitignore")
+        if old.get("real_data") is True and not os.path.exists(ignore):
+            # pictures of real customers never enter git: the folder ignores its own content, this file included
+            write_text(ignore, "*\n")
+            rep.say("the pictures show customer data: %s keeps the folder out of git" % shown(repo, ignore))
+    source = old.setdefault("source", {})
+    if has_text(args.source):
+        source["live"] = " ".join(args.source.split())
+    write_json(path, old)
+    rep.summary.update({"screen": args.id, "out": path})
+    return rep.finish("screen %s updated in the inventory" % args.id)
+
+
+def cmd_screens(args):
+    repo, data_path = locate(args)
+    rep = Report("screens", args.json)
+    data = load_data(data_path, rep)
+    if data is None:
+        return rep.finish("", "the map could not be read")
+    day = args.date or today()
+    if not re.match(r"^\d{4}-\d{2}-\d{2}$", day) or parse_date(day) is None:
+        usage_exit("--date is YYYY-MM-DD")
+    old = load_screens(data_path, rep)
+    if rep.findings:
+        return rep.finish("", "the screen inventory that exists could not be read; nothing was written")
+    if args.action == "scan":
+        return screens_scan(args, rep, repo, data_path, old, day)
+    return screens_live(args, rep, repo, data_path, old, day)
+
 
 # ---------------------------------------------------------------- template and page
 def find_template(explicit, repo=None):
@@ -2354,6 +3236,9 @@ def cmd_touched(args):
         if hit:
             touched.append({"id": it.get("id"), "name": it.get("name"), "level": it.get("level"), "files": hit})
     uncited = [f for f in changed if f not in cited]
+    inventory = load_screens(data_path) or {"screens": []}
+    reread = sorted(str(s.get("id")) for s in inventory["screens"] if isinstance(s, dict)
+                    and set(s.get("files") if isinstance(s.get("files"), list) else []) & set(changed))
     rep.say("files changed between %s and %s: %d (the map itself left out)" % (args.base, head, len(changed)))
     rep.say("pieces touched (%d): re-read each card against the code" % len(touched))
     for t in touched:
@@ -2363,8 +3248,11 @@ def cmd_touched(args):
         rep.say("- %s" % f)
     if len(uncited) > 60:
         rep.say("- ... and %d more" % (len(uncited) - 60))
+    if inventory["screens"]:
+        rep.say("screens to re-read (%d): run `screens scan` again and open again the ones the person sees "
+                "changed%s" % (len(reread), ": " + ", ".join(reread) if reread else ""))
     rep.summary.update({"base": args.base, "head": head, "changed": len(changed), "touched": touched,
-                        "uncited": uncited})
+                        "uncited": uncited, "screens": reread})
     return rep.finish("%d piece(s) touched, %d file(s) without a piece" % (len(touched), len(uncited)))
 
 
@@ -2394,6 +3282,23 @@ def cmd_summary(args):
             % (len(owner_open), len(team_open), len(leaks), len(dicts(data, "next")), len(dicts(data, "asks"))))
     rep.say("sources: %s" % ("; ".join("%s %s" % (s.get("kind"), s.get("ref")) for s in dicts(data, "sources"))
                              or "none"))
+    inventory = load_screens(data_path)
+    screens = {}
+    if inventory is not None:
+        rows = [s for s in inventory["screens"] if isinstance(s, dict)]
+        screens = {"n": len(rows), "opened": sum(1 for s in rows if isinstance(s.get("live"), dict)),
+                   "with_picture": sum(1 for s in rows if s.get("captures")), "d": inventory.get("d"),
+                   "unnamed": sum(b.get("unnamed", 0) for s in rows if not is_filled(s.get("same"))
+                                  for b in (obj_of(obj_of(s.get("code")).get("types"))).values()
+                                  if isinstance(b, dict) and is_int(b.get("unnamed")))}
+        rep.say("screens in the inventory: %d | opened live: %d | with a picture: %d | controls without a name in the "
+                "code: %d | inventory of %s" % (screens["n"], screens["opened"], screens["with_picture"],
+                                                 screens["unnamed"], screens["d"]))
+    evals = [e for e in (load_evals(data_path) or []) if isinstance(e, dict)]
+    for e in evals:
+        rep.say("scores of the screens: %s | target: %s | %s | by %s | %d screen(s)%s" % (
+            e.get("name"), e.get("target"), e.get("d"), e.get("by"), len(e.get("screens") or []),
+            " | reference" if e.get("reference") is True else ""))
     since = args.since or "HEAD"
     if not REF_RE.match(since):
         usage_exit("invalid ref: %s" % since)
@@ -2429,7 +3334,8 @@ def cmd_summary(args):
     rep.summary.update({"pieces": len(pieces), "per_level": per_level, "unverified": unverified,
                         "proposals": proposals, "owner_open": owner_open, "team_open": team_open, "leaks": leaks,
                         "ticket_only": ticket_only, "next": len(dicts(data, "next")), "asks": len(dicts(data, "asks")),
-                        "since": since, "compared": isinstance(old, dict), "new": new, "rose": rose, "fell": fell})
+                        "since": since, "compared": isinstance(old, dict), "new": new, "rose": rose, "fell": fell,
+                        "screens": screens, "evaluations": [e.get("id") for e in evals]})
     return rep.finish("%d piece(s); %d new, %d rose" % (len(pieces), len(new), len(rose)))
 
 
@@ -2490,7 +3396,7 @@ def cmd_build(args):
     check_map(data, repo, data_path, rep, stale=False)
     if rep.findings:
         return rep.finish("", "%d problem(s) in the map; no page written (run check)" % len(rep.findings))
-    html = fill_template(template, data)
+    html = fill_template(template, page_payload(data, load_screens(data_path), load_evals(data_path)))
     if args.no_fonts:
         html = "\n".join(l for l in html.split("\n") if "fonts.googleapis.com" not in l and "fonts.gstatic.com" not in l)
     if first_non_ascii_line(html) is not None:
@@ -2708,7 +3614,10 @@ def cmd_vendor(args):
     os.makedirs(dest, exist_ok=True)
     shutil.copyfile(os.path.abspath(__file__), os.path.join(dest, "journey_map.py"))
     shutil.copyfile(tpl, os.path.join(dest, "template.html"))
-    rep.say("Copied the tool and the template into %s" % shown(repo, dest))
+    collector = os.path.join(os.path.dirname(os.path.abspath(__file__)), COLLECTOR_NAME)
+    if os.path.isfile(collector):  # the read-only script a browser runs for `screens live`
+        shutil.copyfile(collector, os.path.join(dest, COLLECTOR_NAME))
+    rep.say("Copied the tool, the template and %s into %s" % (COLLECTOR_NAME, shown(repo, dest)))
     rep.say("CI step: python3 -I -B %s/journey_map.py check --stale" % VENDOR_REL)
     return rep.finish("tool vendored into %s" % shown(repo, dest))
 
@@ -2725,7 +3634,7 @@ def main(argv):
     sub.required = True
     parsers = {}
     for name in ("init", "fetch", "inventory", "ingest", "check", "sync", "touched", "summary", "stamp", "build",
-                 "export", "vendor"):
+                 "export", "vendor", "screens"):
         p = sub.add_parser(name, allow_abbrev=False)
         p.add_argument("--repo")
         p.add_argument("--data")
@@ -2772,10 +3681,20 @@ def main(argv):
     p.add_argument("--width", type=int)
     p.add_argument("--height", type=int)
     p.add_argument("--scale", type=int, choices=(1, 2), default=1)
+    p = parsers["screens"]
+    p.add_argument("action", choices=("scan", "live"))
+    p.add_argument("--plan")
+    p.add_argument("--depth", type=int, default=TREE_DEPTH)
+    p.add_argument("--id")
+    p.add_argument("--from", dest="from_file")
+    p.add_argument("--capture")
+    p.add_argument("--width", type=int)
+    p.add_argument("--source")
+    p.add_argument("--date")
     args = ap.parse_args(argv)
     return {"init": cmd_init, "fetch": cmd_fetch, "inventory": cmd_inventory, "ingest": cmd_ingest,
             "check": cmd_check, "sync": cmd_sync, "touched": cmd_touched, "summary": cmd_summary, "stamp": cmd_stamp,
-            "build": cmd_build, "export": cmd_export, "vendor": cmd_vendor}[args.cmd](args)
+            "build": cmd_build, "export": cmd_export, "vendor": cmd_vendor, "screens": cmd_screens}[args.cmd](args)
 
 
 if __name__ == "__main__":
