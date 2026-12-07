@@ -11,7 +11,9 @@ An agent skill for Claude Code, Claude, Codex and any agent that reads `SKILL.md
 [a subscription club from one kickoff transcript](https://haroldsneto07.github.io/journey-mapper/bread-club.html) ·
 [a catering feature from a docs folder + ClickUp](https://haroldsneto07.github.io/journey-mapper/catering.html)
 
-![journey-mapper: a bakery app drawn as a service blueprint, each piece a water tank filled by its level](docs/assets/journey.png)
+[![Play the film: ticket CRUMB-11 says Done, but nothing in the code sends an SMS](docs/assets/film-poster.jpg)](https://haroldsneto07.github.io/journey-mapper/film.html)
+
+**[Watch the film](https://haroldsneto07.github.io/journey-mapper/film.html)** — 46 seconds. Jira said the SMS reminder was done. The code had nothing.
 
 ---
 
@@ -29,7 +31,9 @@ That map became `journey-mapper`.
 
 One HTML page, generated from one JSON file that lives in your repo:
 
-- **Journey**: a service blueprint. Columns are your customer's steps. Rows are frontstage (what they see), backstage (what your team does), and the support lanes: API, data, AI, external services. No cell is left empty — if nothing happens there, a note says why.
+![journey-mapper: a bakery app drawn as a service blueprint, each piece a water tank filled by its level](docs/assets/journey.png)
+
+- **Journey**: a service blueprint. Columns are your customer's steps. Rows are frontstage (what they see), backstage (what your team does), and the support lanes: API, data, AI, external services. No cell is left empty — if nothing happens there, a note says why. Click a piece and the map lights up what it needs and what needs it.
 - **AI flows**: every process that calls a model, step by step, with what happens when a check rejects. A paid AI call with no check after it gets flagged.
 - **Next steps**: up to seven, typed as *raise* (ready, just ship it), *new*, *fix* or *decide*.
 - **Decisions**: the choices only you can make, with options, what each costs, and whether you can undo it. Click, comment, and paste your answers back to the agent.
@@ -127,7 +131,7 @@ The blueprint is Lynn Shostack's (1984) and Mary Jo Bitner's team's (2008). "No 
 
 ## License
 
-MIT. Use it, fork it, put it in your company's agent setup.
+MIT. Use it, fork it, put it in your company's agent setup. The film is the one exception: the voice is mine, and the music and one sound effect belong to other people. The credits are on [its page](https://haroldsneto07.github.io/journey-mapper/film.html).
 
 ---
 

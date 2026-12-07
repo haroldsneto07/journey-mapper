@@ -41,7 +41,7 @@ A level is never an impression. It is the state of a pull request, a ticket, or 
 
 ## The views on the page
 
-1. **Journey**: a service blueprint (Shostack 1984; Bitner, Ostrom and Morgan 2008). Columns are the steps of the person the product serves, 3 to 12 (8 to 12 for a whole product). Rows from top to bottom: Physical evidence, Customer actions, *line of interaction*, Frontstage, *line of visibility*, Backstage, *line of internal interaction*, Support processes split into API, Data, AI and External services. A strip below, Foundation, holds working tools that are not part of the service.
+1. **Journey**: a service blueprint (Shostack 1984; Bitner, Ostrom and Morgan 2008). Columns are the steps of the person the product serves, 3 to 12 (8 to 12 for a whole product). Rows from top to bottom: Physical evidence, Customer actions, *line of interaction*, Frontstage, *line of visibility*, Backstage, *line of internal interaction*, Support processes split into API, Data, AI and External services. A strip below, Foundation, holds working tools that are not part of the service. Each lane has its own colour and icon, and the water in a box shows its level (`3/4` is also written on it). On screen, a click on a step's title opens its actions and evidence, and the dot of an empty cell says why nothing is there; print and export show all of it. A click on a piece opens its card and lights up what it needs and what needs it. One button fits the whole map in view.
 2. **One tab per AI flow** (`flows`), only when the product calls a model.
 3. **Next steps**, when `next` has steps.
 4. **Decisions**, when a decision or an ask waits for the owner. It is the first tab when anything waits.

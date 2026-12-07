@@ -6,7 +6,9 @@ Uma skill para agentes de IA: Claude Code, Claude, Codex e qualquer agente que l
 
 [English](README.md) · [Demo ao vivo](https://haroldsneto07.github.io/journey-mapper/?lang=pt)
 
-![O mapa de um app de padaria: cada peça do sistema no passo do cliente, como uma caixa d'água que enche conforme o nível](docs/assets/journey.png)
+[![Veja o filme: o ticket CRUMB-11 diz que está pronto, mas nada no código manda SMS](docs/assets/film-poster.jpg)](https://haroldsneto07.github.io/journey-mapper/film.html)
+
+**[Veja o filme](https://haroldsneto07.github.io/journey-mapper/film.html)** — 46 segundos, em inglês com legendas em inglês. O Jira dizia que o lembrete por SMS estava pronto. No código não tinha nada.
 
 ---
 
@@ -19,6 +21,10 @@ Então a gente desenhou. Os passos do cliente em cima, da esquerda para a direit
 E uma regra da qual eu não abro mão: a caixa só enche com prova. Um pull request mesclado. O estado real de um ticket. Alguém que abriu o site no ar e anotou o que viu. Nunca "acho que está pronto".
 
 Esse mapa virou o `journey-mapper`.
+
+![O mapa de um app de padaria: cada peça do sistema no passo do cliente, como uma caixa d'água que enche conforme o nível](docs/assets/journey.png)
+
+Clique numa peça e o mapa acende do que ela precisa e o que precisa dela. Um botão encaixa o produto inteiro na tela.
 
 ## Dê o que você tiver
 
@@ -89,7 +95,7 @@ O blueprint de serviço é de Lynn Shostack (1984) e do time de Mary Jo Bitner (
 
 ## Licença
 
-MIT. Use, adapte, coloque no setup de agentes da sua empresa.
+MIT. Use, adapte, coloque no setup de agentes da sua empresa. A exceção é o filme: a voz é minha, e a música e um dos efeitos sonoros são de outras pessoas. Os créditos estão na [página dele](https://haroldsneto07.github.io/journey-mapper/film.html).
 
 ---
 

@@ -5,29 +5,38 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Catering &#183; journey map</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
 <style>
 /* Layout: one screen. A header row (title, views, what waits for the owner), then the open view filling the rest of the
    viewport and scrolling inside its own panel. The Journey view is a toolbar, one suggested next step and the service
    blueprint. Colour is kept for the water (level) and for the state of a PR or ticket. Two families: Inter and JetBrains Mono. */
 :root{
-  --bg:#f1f4f7; --surface:#ffffff; --ink:#12253a; --muted:#55687d; --line:#d3dbe4;
-  --water:#1f86c2; --water-soft:rgba(42,147,207,.20);
+  --bg:#eaf0f6; --surface:#fbfcfe; --ink:#0e1a2b; --muted:#4b5d78; --line:#d3dce8; --leak:#c0261f;
+  --water:#1f63ad; --water-soft:rgba(41,92,163,.13);
   --open:#9a5a06; --open-soft:rgba(190,120,20,.14); --merged:#1c7d55; --merged-soft:rgba(28,125,85,.13);
   --need:#9a3412; --need-soft:rgba(154,52,18,.10); --code-bg:#0f2033; --code-fg:#dbe7f3; --shadow:0 12px 40px rgba(18,37,58,.18);
   --body:"Inter","Segoe UI",system-ui,sans-serif; --display:var(--body); --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
   color-scheme:light;
 }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
-  --bg:#0e1926; --surface:#152335; --ink:#e4edf6; --muted:#9db0c3; --line:#2f4258;
-  --water:#4fb6ea; --water-soft:rgba(79,182,234,.20);
+  --bg:#070d18; --surface:#0f1828; --ink:#e9eff9; --muted:#a3b3cb; --line:#25344b; --leak:#ff7b72;
+  --water:#7db0f2; --water-soft:rgba(106,158,231,.18);
   --open:#f0b34a; --open-soft:rgba(240,179,74,.14); --merged:#59c798; --merged-soft:rgba(89,199,152,.14);
   --need:#f59e6b; --need-soft:rgba(245,158,107,.12); --code-bg:#0a121c; --code-fg:#d6e3f0; --shadow:0 12px 40px rgba(0,0,0,.5); color-scheme:dark } }
 :root[data-theme="dark"]{
-  --bg:#0e1926; --surface:#152335; --ink:#e4edf6; --muted:#9db0c3; --line:#2f4258;
-  --water:#4fb6ea; --water-soft:rgba(79,182,234,.20);
+  --bg:#070d18; --surface:#0f1828; --ink:#e9eff9; --muted:#a3b3cb; --line:#25344b; --leak:#ff7b72;
+  --water:#7db0f2; --water-soft:rgba(106,158,231,.18);
   --open:#f0b34a; --open-soft:rgba(240,179,74,.14); --merged:#59c798; --merged-soft:rgba(89,199,152,.14);
   --need:#f59e6b; --need-soft:rgba(245,158,107,.12); --code-bg:#0a121c; --code-fg:#d6e3f0; --shadow:0 12px 40px rgba(0,0,0,.5); color-scheme:dark }
+/* one colour per lane, light and dark side by side; the icon repeats the lane, so colour is never alone */
+:root,.L-front{--c:light-dark(#295ca3,#6a9ee7);--lb:light-dark(#edf3fd,#172436);--w1:light-dark(#c6d8f1,#274063);--w2:light-dark(#b3caea,#2f4e79);--ti:light-dark(#0f1a29,#f1f4f9);--badge:light-dark(#fafcfe,#0e1520);--bline:light-dark(#7397c9,#5374a2);--band:light-dark(#f4f8fe,#141c27);--glow:light-dark(#478beb,#196ee6)}
+.L-back{--c:light-dark(#62309c,#b58be5);--lb:light-dark(#f4eefc,#251934);--w1:light-dark(#dac9ee,#432a5f);--w2:light-dark(#cdb7e6,#523475);--ti:light-dark(#1b0f29,#f5f1f9);--badge:light-dark(#fcfbfe,#160f1f);--bline:light-dark(#9c79c3,#78589d);--band:light-dark(#f8f4fd,#1d1526);--glow:light-dark(#9452e0,#7a26d9)}
+.L-api{--c:light-dark(#1c7d75,#66ebe0);--lb:light-dark(#ecfdfc,#163734);--w1:light-dark(#c5f2ee,#256560);--w2:light-dark(#b2ebe7,#2d7b75);--ti:light-dark(#0f2927,#f1f9f8);--badge:light-dark(#fafffe,#0d211f);--bline:light-dark(#71cbc4,#51a49d);--band:light-dark(#f3fefd,#132726);--glow:light-dark(#42f0e1,#13ecda)}
+.L-data{--c:light-dark(#9b621c,#f0af61);--lb:light-dark(#fef6eb,#382815);--w1:light-dark(#f4dec3,#684822);--w2:light-dark(#eed2af,#7f582a);--ti:light-dark(#291d0f,#f9f5f1);--badge:light-dark(#fffdfa,#22180c);--bline:light-dark(#cfa36d,#a77f4d);--band:light-dark(#fef9f3,#281e13);--glow:light-dark(#f7a23b,#f58b0a)}
+.L-ai{--c:light-dark(#9c3086,#df72c9);--lb:light-dark(#fceef9,#34192e);--w1:light-dark(#eec9e7,#5f2a55);--w2:light-dark(#e6b7dd,#753468);--ti:light-dark(#290f24,#f9f1f7);--badge:light-dark(#fefbfe,#1f0f1c);--bline:light-dark(#c379b4,#9d588f);--band:light-dark(#fdf4fb,#261522);--glow:light-dark(#e052c4,#d926b5)}
+.L-external{--c:light-dark(#2a6f41,#79d799);--lb:light-dark(#effbf3,#1b3222);--w1:light-dark(#cbebd6,#2e5c3d);--w2:light-dark(#bae3c8,#38704b);--ti:light-dark(#0f2918,#f1f9f3);--badge:light-dark(#fbfefc,#101e15);--bline:light-dark(#7ebe93,#5d9871);--band:light-dark(#f5fcf7,#16241b);--glow:light-dark(#5cd685,#33cc66)}
+.L-tool{--c:light-dark(#5b6471,#9da6b3);--lb:light-dark(#f3f5f6,#242629);--w1:light-dark(#d8dbdf,#40444a);--w2:light-dark(#caced3,#4e535b);--ti:light-dark(#191b1f,#f4f5f6);--badge:light-dark(#fcfcfd,#151719);--bline:light-dark(#979da6,#747981);--band:light-dark(#f8f8fa,#1c1d1f);--glow:light-dark(#8b97a7,#6e7d91)}
+:root{--wave:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='6' viewBox='0 0 24 6'%3E%3Cpath d='M0 6V3Q6 0 12 3T24 3V6Z'/%3E%3C/svg%3E")}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%;font:15px/1.5 var(--body);color:var(--ink);background:var(--bg)}
@@ -36,7 +45,8 @@ body{margin:0;background:var(--bg);color:var(--ink);overflow-wrap:break-word;hei
 button,select,textarea,input,option,optgroup{font-family:inherit}
 #app{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
 h1,h2,h3,h4{font-family:var(--display);font-weight:700;margin:0;text-wrap:balance;letter-spacing:-.01em}
-h1{font-size:17px;line-height:1.15}
+h1{font-size:19px;line-height:1.15}
+svg.ic{width:1em;height:1em;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 h2{font-size:18px;line-height:1.25} h3{font-size:15px}
 p{margin:0} a{color:var(--water)} .muted{color:var(--muted)} .small{font-size:12.5px}
 .eyebrow{font:600 11px/1.4 var(--body);letter-spacing:.09em;text-transform:uppercase;color:var(--muted);overflow-wrap:anywhere}
@@ -44,101 +54,147 @@ p{margin:0} a{color:var(--water)} .muted{color:var(--muted)} .small{font-size:12
 button:focus-visible,a:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2.5px solid var(--water);outline-offset:2px}
 /* one header row: name, the views (Journey first), what waits for the owner, language, print */
 header.top{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:calc(10px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));min-width:0}
-.brand{display:grid;gap:1px;min-width:0}
-.brand .eyebrow{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10.5px}
-.seg{display:flex;align-items:center;gap:2px;padding:3px;border:1.5px solid var(--line);border-radius:11px;background:var(--surface);overflow-x:auto;max-width:100%;scrollbar-width:none}
+.brand{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 11px;align-items:center;min-width:0}
+.brand .logo{grid-row:1/3;width:30px;height:30px}
+.brand h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;align-self:end}
+.brand .meta{grid-column:2;align-self:start;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:500 11.5px/1.3 var(--mono);color:var(--muted)}
+.brand h1:only-of-type:last-child{grid-row:1/3;align-self:center}
+.seg{display:flex;align-items:center;gap:2px;padding:3px;margin:0 auto;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow-x:auto;max-width:100%;scrollbar-width:none}
 .seg::-webkit-scrollbar{display:none}
 .seg a{font:600 13.5px/1 var(--display);color:var(--muted);text-decoration:none;padding:8px 13px;border-radius:8px;white-space:nowrap}
 .seg a:first-child{font-weight:700;color:var(--ink)}
 .seg a:hover{background:var(--bg);color:var(--ink)}
 .seg a[aria-current="page"]{background:var(--ink);color:var(--bg)}
-.seg select{border:0;background:transparent;font:600 13.5px/1 var(--display);color:var(--muted);padding:7px 6px;min-height:0;border-radius:8px;max-width:200px}
-.seg select.on{background:var(--ink);color:var(--bg)}
-.acoes{display:flex;align-items:center;gap:6px;margin-left:auto}
-.acao{display:inline-flex;align-items:center;gap:7px;font:600 13.5px/1 var(--display);text-decoration:none;color:var(--ink);border:1.5px solid var(--line);background:var(--surface);border-radius:9px;padding:8px 12px;min-height:36px;white-space:nowrap}
+.seg select{border:0;background-color:transparent;font:600 13.5px/1 var(--display);color:var(--muted);padding:7px 28px 7px 10px;min-height:0;border-radius:8px;max-width:200px}
+.seg select.on{background-color:var(--ink);color:var(--bg)}
+.acoes{display:flex;align-items:center;gap:8px}
+.acao{display:inline-flex;align-items:center;gap:7px;font:600 13.5px/1 var(--display);text-decoration:none;color:var(--ink);border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 13px 7px 8px;min-height:34px;white-space:nowrap}
 .acao .n{font:700 11.5px/1 var(--mono);background:var(--line);color:var(--ink);border-radius:999px;padding:3px 7px}
-.acao.hot{border-color:var(--open);color:var(--open);background:var(--open-soft)}
-.acao.hot .n{background:var(--open);color:var(--surface)}
+.acao.hot{border-color:var(--leak)}
+.acao.hot .n{background:var(--leak);color:var(--surface)}
 .acao[aria-current="page"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .acao[aria-current="page"] .n{background:var(--bg);color:var(--ink)}
 .quiet{font:600 12.5px/1 var(--body);color:var(--muted);background:none;border:1.5px solid transparent;border-radius:8px;padding:8px 9px;min-height:34px;cursor:pointer;white-space:nowrap}
 .quiet:hover{color:var(--ink);border-color:var(--line)}
-.lang{display:flex;border:1.5px solid var(--line);border-radius:8px;overflow:hidden}
+.lang{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface)}
 .lang button{font:600 11.5px/1 var(--body);letter-spacing:.04em;border:0;background:transparent;color:var(--muted);padding:8px 9px;min-height:31px;cursor:pointer}
 .lang button[aria-pressed="true"]{background:var(--bg);color:var(--ink)}
+.ib{width:34px;height:34px;display:grid;place-items:center;padding:0;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font-size:17px;cursor:pointer;flex:none}
+.ib:hover{border-color:var(--muted)}
+.ib[aria-pressed="true"],.como[open]>.ib{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 /* the views */
 .view{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:8px;padding:0 max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));min-width:0}
 .pane{flex:1 1 auto;min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain}
-.pane.box{border:1.5px solid var(--line);border-radius:12px;background:var(--surface)}
+.pane.box{border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:0 8px 28px rgba(15,27,45,.06)}
 .pane.text{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:16px;padding:4px 2px 16px}
 .intro{max-width:72ch;color:var(--muted);font-size:14px}
 /* the toolbar over the map: one dropdown, a count, the legend, how to read */
 .ferr{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;min-width:0;position:relative}
 .ferr label{font:600 11px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-select{font:500 14px/1.2 var(--body);color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:9px;padding:7px 10px;min-height:36px;max-width:min(360px,100%)}
-.dest-n{font:600 13px/1 var(--body);color:var(--water);font-variant-numeric:tabular-nums;white-space:nowrap}
-.leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--muted);align-items:center}
+select{font:500 13px/1.2 var(--body);color:var(--ink);-webkit-appearance:none;appearance:none;background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%237a8aa3' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center;border:1px solid var(--line);border-radius:10px;padding:7px 30px 7px 11px;min-height:34px;max-width:min(320px,100%);text-overflow:ellipsis}
+.dest-n{font:600 12px/1 var(--mono);color:var(--muted);white-space:nowrap}
+.leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--ink);align-items:center}
+.ferr .leg{margin-left:auto}
 .leg>span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
-.leg b{font:700 13px/1 var(--display);color:var(--ink);font-variant-numeric:tabular-nums}
-i.tk{--f:0;display:inline-block;flex:none;width:12px;height:15px;border:1.5px solid var(--line);border-radius:3px;background:linear-gradient(to top,var(--water) calc(var(--f)*100%),transparent 0)}
-i.tk[data-n="2"]{background:linear-gradient(to top,transparent calc(var(--f)*100%),var(--surface) 0),repeating-linear-gradient(0deg,var(--water) 0 2px,transparent 2px 4px)}
-.como{margin-left:auto;position:relative;font-size:13px}
-.como summary{cursor:pointer;color:var(--water);font-weight:600;list-style:none;padding:6px 2px;white-space:nowrap}
+.leg b{font:700 13px/1 var(--mono)}
+i.tk{display:inline-block;flex:none;width:15px;height:15px;border:2px solid var(--c);border-radius:4px;background:linear-gradient(to top,var(--bline) calc(var(--f)*100%),transparent 0)}
+i.tk[data-n="0"]{border-style:dashed}
+i.tk[data-n="2"]{background:linear-gradient(to top,transparent calc(var(--f)*100%),var(--surface) 0),repeating-linear-gradient(135deg,var(--bline) 0 2px,var(--w1) 2px 5px)}
+.como{position:relative;font-size:13px}
+.como summary{list-style:none}
+.ferr .como summary{cursor:pointer;color:var(--water);font-weight:600;padding:6px 2px;white-space:nowrap}
 .como summary::-webkit-details-marker{display:none}
-.como>div{position:absolute;right:0;top:calc(100% + 4px);z-index:20;width:min(460px,calc(100vw - 32px));max-height:calc(100vh - 170px);max-height:calc(100dvh - 170px);overflow:auto;background:var(--surface);border:1.5px solid var(--line);border-radius:10px;box-shadow:var(--shadow);padding:14px 16px;display:grid;gap:10px;color:var(--ink);line-height:1.45}
+.como>div{position:absolute;right:0;top:calc(100% + 6px);z-index:40;width:min(460px,calc(100vw - 32px));max-height:calc(100vh - 170px);max-height:calc(100dvh - 170px);overflow:auto;background:var(--surface);border:1.5px solid var(--line);border-radius:10px;box-shadow:var(--shadow);padding:14px 16px;display:grid;gap:10px;color:var(--ink);line-height:1.45}
 .como .scale{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .como .scale li{display:grid;grid-template-columns:14px minmax(0,1fr);gap:8px;align-items:start}
 .como .scale i.tk{margin-top:2px}
 .como a{overflow-wrap:anywhere}
-/* one suggested next step: a slim line, not a card */
-.nba{flex:none;display:flex;align-items:center;gap:10px;min-width:0;border-left:3px solid var(--water);padding:3px 0 3px 10px}
-.nba-k{font:600 11.5px/1 var(--mono);color:var(--muted);white-space:nowrap}
-.nba-t{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13.5px;line-height:1.35}
-.nba-t b{font-weight:600}
-.nba-t span{color:var(--muted)}
+.como h3{font:700 10.5px/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-top:4px}
+.como .lanes{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}
+.como .lanes li,.como .marks li{display:flex;gap:8px;align-items:center}
+.como .lanes svg{font-size:17px;color:var(--c)}
+.como .marks{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.como .marks .drop{width:14px;height:17px;flex:none;color:var(--leak)}
+.como .quiet{justify-self:start;border-color:var(--line);color:var(--ink)}
+/* one suggested next step: what, why, and one quiet button that shows it on the map */
+.nba{flex:none;display:flex;align-items:center;gap:14px;min-width:0;border:1px solid var(--line);border-left:4px solid var(--water);border-radius:12px;background:var(--surface);padding:8px 8px 8px 14px}
+.nba-k{font:700 10.5px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--water);white-space:nowrap}
+.nba-t{flex:1 1 auto;min-width:0;font-size:12.5px;line-height:1.35;color:var(--muted)}
+.nba-t b{display:block;font-size:13.5px;font-weight:600;color:var(--ink)}
 .bd{border-color:var(--line);color:var(--ink)}
 .bd[aria-pressed="true"]{background:var(--water-soft);border-color:var(--water)}
 .nba-x{font:500 18px/1 var(--body);color:var(--muted);background:none;border:0;border-radius:8px;width:34px;height:34px;cursor:pointer;flex:none}
-.nba-x:hover{color:var(--ink);background:var(--surface)}
-/* the water tank */
+.nba-x:hover{color:var(--ink);background:var(--bg)}
+/* the water tank: the button holds the node (the box with its water) and, outside it, the drip of a known leak */
 .tank,i.tk{--f:0}
-.tank{position:relative;overflow:hidden;isolation:isolate;width:100%;text-align:left;font:inherit;color:var(--ink);border:1.5px solid var(--line);border-radius:10px;background:var(--surface);padding:9px 10px 9px 17px;min-height:70px;display:grid;gap:6px;align-content:space-between;cursor:pointer;transition:opacity .2s,border-color .2s}
-.tank::before{content:"";position:absolute;inset:auto 0 0 0;height:calc(var(--f)*100%);background:var(--water-soft);z-index:-1;transition:height .5s ease}
-.tank::after{content:"";position:absolute;left:0;bottom:0;width:7px;height:calc(var(--f)*100%);background:var(--water);z-index:-1;transition:height .5s ease}
-.tank[data-n="2"]::before{background:repeating-linear-gradient(135deg,var(--water-soft) 0 6px,transparent 6px 13px)}
-.tank[data-n="2"]::after{background:repeating-linear-gradient(0deg,var(--water) 0 5px,transparent 5px 9px)}
-.tank .nm,.tank .meta,.tank .st-txt{text-shadow:0 0 4px var(--surface),0 0 2px var(--surface)}
-.tank:hover{border-color:var(--water)}
+.tank{position:relative;z-index:2;display:block;width:100%;padding:0;border:0;background:none;text-align:left;font:inherit;color:inherit;cursor:pointer;transition:opacity .2s,filter .2s}
+.tank.leak{z-index:3}
 .tank.ghost{cursor:default}
-.tank .nm{font:600 13.5px/1.25 var(--display)}
-.tank .meta{display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:11.5px;color:var(--muted)}
-.tank .tl{font:500 11px/1.3 var(--mono);color:var(--muted);overflow-wrap:anywhere;text-shadow:0 0 4px var(--surface),0 0 2px var(--surface)}
-.tank .cm{font:500 10.5px/1 var(--mono);border:1px solid var(--line);border-radius:5px;padding:3px 5px;color:var(--muted)}
-.tank .st-txt{display:block;font-size:13px;color:var(--muted);line-height:1.4}
-.pr{font:600 11px/1 var(--mono);border-radius:5px;padding:3px 6px;white-space:nowrap;border:1px solid transparent}
-.pr.open{background:var(--open-soft);color:var(--open)}
-.pr.merged{background:var(--merged-soft);color:var(--merged)}
-.pr.closed,.pr.muted{background:transparent;color:var(--muted);border:1px dashed currentColor}
+.tank .node{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr);gap:5px;align-content:start;min-height:62px;padding:6px 7px 7px;border:2px solid var(--c);border-radius:11px;background:var(--lb);color:var(--ti);transition:box-shadow .15s,transform .15s}
+button.tank:hover .node{transform:translateY(-1px);box-shadow:0 5px 14px -4px var(--glow)}
+.tank[data-n="0"] .node{border-style:dashed}
+.tank .water{position:absolute;inset:auto 0 0 0;height:calc(var(--f)*100%);background:var(--w1);z-index:-1}
+.tank .water::before{content:"";position:absolute;left:-24px;right:0;top:-5px;height:6px;background:inherit;-webkit-mask:var(--wave) repeat-x 0 0/24px 6px;mask:var(--wave) repeat-x 0 0/24px 6px;animation:drift 5.5s linear infinite}
+.tank[data-n="0"] .water{display:none}
+.tank[data-n="2"] .water::before{background:var(--w2)}
+.tank[data-n="2"] .water::after{content:"";position:absolute;inset:0 0 0 -17px;background:linear-gradient(135deg,var(--w2) 25%,transparent 25% 50%,var(--w2) 50% 75%,transparent 75%) 0 0/17px 17px;animation:flow 1.8s linear infinite}
+.tank .water{clip-path:inset(-6px 0 0 0)}
+.tank .r1{display:flex;align-items:center;gap:3px;min-height:17px}
+.tank .r1 svg{font-size:15px;color:var(--c);margin-right:auto}
+.tank .lv{font:700 10.5px/1 var(--mono);padding:3px 5px;border-radius:6px;background:var(--badge);border:1px solid var(--bline)}
+.tank .nm{font:600 13px/1.25 var(--body);letter-spacing:-.005em;overflow-wrap:break-word;text-wrap:pretty}
+.tank .meta{display:flex;flex-wrap:wrap;gap:3px;align-items:center}
+.tank .meta:empty{display:none}
+.tank .st-txt{display:block;font-size:13px;line-height:1.4}
+.tank .drop{position:absolute;left:14px;bottom:-12px;width:14px;height:17px;color:var(--leak);z-index:3;pointer-events:none;animation:fall 2.8s ease-in infinite}
+.drop path{fill:currentColor;stroke:var(--surface);stroke-width:1.4}
+@keyframes drift{to{transform:translateX(24px)}}
+@keyframes flow{to{transform:translateX(17px)}}
+@keyframes fall{0%{transform:translateY(-7px) scale(.55);opacity:0}25%{opacity:1}100%{transform:translateY(7px) scale(1);opacity:0}}
+/* the card's piece glows; what it needs and what uses it stay sharp, the rest steps back */
+.bp.has-sel .tank:not(.reach){opacity:.26;filter:saturate(.4)}
+.bp.has-sel .tank.reach{z-index:4}
+.tank[aria-pressed="true"] .node{box-shadow:0 0 0 3px var(--surface),0 0 0 5.5px var(--c),0 0 26px 6px var(--glow)}
+.pr{font:500 10px/1 var(--mono);border-radius:5px;padding:3px 4px;white-space:nowrap;border:1px solid var(--bline);background:var(--badge);color:var(--ti)}
+.pr.open{border-style:dashed}
+.pr.closed{text-decoration:line-through}
 .dim{opacity:.22}
-.nxb,.lkb,.qb{font:600 10.5px/1 var(--mono);border-radius:5px;padding:3px 5px;white-space:nowrap}
-.nxb{background:var(--water-soft);color:var(--ink)} .lkb{background:var(--need-soft);color:var(--need)} .qb{background:var(--open-soft);color:var(--open)}
-.tank.leak{border-style:dashed;border-color:var(--need)}
-/* the service blueprint: it fills the rest of the screen and scrolls both ways, steps pinned on top, lanes pinned on the left */
-.bp{display:grid;grid-template-columns:150px repeat(var(--n),minmax(236px,1fr));min-width:calc(150px + var(--n) * 236px)}
-.bp .lab{position:sticky;left:0;z-index:2;background:var(--surface);border-right:1.5px solid var(--line);padding:10px;display:grid;gap:2px;align-content:start}
-.bp .lab b{font:600 12.5px/1.2 var(--display)} .bp .lab small{font-size:11px;color:var(--muted);line-height:1.25}
-.bp .lab.corner{top:0;z-index:3;border-bottom:1.5px solid var(--ink)}
-.bp .cell{padding:8px;display:grid;gap:8px;align-content:start;border-right:1px dashed var(--line);min-width:0}
-.bp .head{position:sticky;top:0;z-index:1;background:var(--surface);font:600 13px/1.2 var(--display);padding:10px 8px 9px;border-bottom:1.5px solid var(--ink);border-right:1px dashed var(--line)}
-.bp .head b{font:500 11px var(--mono);color:var(--muted);display:block;margin-bottom:3px}
+.nxb,.qb{font:700 10.5px/1 var(--mono);border-radius:6px;padding:3px 4px;white-space:nowrap;background:var(--ti);color:var(--lb);border:1px solid var(--ti)}
+/* the service blueprint: one row per lane in the lane's colour, steps pinned on top, lanes pinned on the left */
+.stage{position:relative;flex:1 1 auto;min-height:0;display:flex}
+.stage .fit{position:absolute;right:12px;bottom:12px;z-index:12;box-shadow:0 4px 14px -4px rgba(8,16,30,.3)}
+.bp{position:relative;display:grid;grid-template-columns:var(--lw) repeat(var(--n),minmax(var(--cw),1fr));min-width:calc(var(--lw) + var(--n) * var(--cw));--lw:82px;--cw:120px}
+.bp .lab{position:sticky;left:0;z-index:6;background:var(--band);border-top:1px solid var(--line);padding:9px 6px 8px 9px;display:flex;flex-direction:column;gap:5px}
+.bp .lab svg{font-size:18px;color:var(--c)}
+.bp .lab b{font:700 11.5px/1.25 var(--body);letter-spacing:-.01em;overflow-wrap:break-word}
+.bp .lab small{display:none;font-size:11px;color:var(--muted);line-height:1.3}
+.bp .lab.corner{top:0;z-index:8;background:var(--surface);border:0;border-bottom:1px solid var(--line)}
+.bp .cell{background:var(--band);border-top:1px solid var(--line);border-left:1px dashed var(--line);padding:7px 5px 9px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.bp .head{position:sticky;top:0;z-index:7;background:var(--surface);border-bottom:1px solid var(--line);border-left:1px dashed var(--line);min-width:0}
+.colb{display:flex;flex-direction:column;justify-content:flex-start;width:100%;height:100%;padding:8px;border:0;background:none;color:inherit;text-align:left;font:600 13px/1.25 var(--body);letter-spacing:-.005em;cursor:pointer;overflow-wrap:break-word}
+.colb:hover{background:var(--bg)}
+.colb b{display:block;font:600 10.5px/1.5 var(--mono);color:var(--muted)}
 .bp .txt{font-size:12.5px;color:var(--muted);line-height:1.4}
-.bp .note{font-size:12px;line-height:1.4;color:var(--muted);border:1px dashed var(--line);border-radius:8px;padding:8px 9px}
-.bp .sep{grid-column:1/-1;height:0;border-top:2px dashed var(--line);margin:9px 0}
-.bp .sep.strong{border-top:2.5px solid var(--ink)}
-.bp .sep span{position:sticky;left:10px;display:inline-block;transform:translateY(-58%);background:var(--surface);padding:0 8px;font:600 10.5px/1.6 var(--body);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.bp .why0{flex:1 1 auto;display:grid;place-items:center;min-height:30px;width:100%;padding:4px;border:0;border-radius:9px;background:none;color:var(--muted);font:400 12px/1.4 var(--body);text-align:left;cursor:help}
+.bp .why0 i{width:5px;height:5px;border-radius:50%;background:var(--muted);opacity:.6}
+.bp .why0:hover,.bp .why0:focus-visible{background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
+.bp .why0 span{display:none}
+.bp .tank~.why0,.bp .zoom~.why0{flex:none;min-height:18px}
+.bp .sep{grid-column:1/-1;position:relative;height:17px;background:var(--surface);border-top:1px solid var(--line)}
+.bp .sep::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1.5px dashed var(--muted);opacity:.55}
+.bp .sep span{position:sticky;left:80px;z-index:1;display:inline-block;background:var(--surface);padding:0 8px;font:600 10px/16px var(--body);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);vertical-align:top}
+.bp .sep.strong::before{opacity:1}
 .bp .sep.strong span{color:var(--ink)}
-.bp .found{grid-column:2/-1;border-right:0}
+.bp .found{grid-column:2/-1}
 .bp .found>p{font-size:12px;color:var(--muted);line-height:1.4;max-width:80ch}
+.bp .found .strip{grid-template-columns:repeat(auto-fill,minmax(121px,190px));gap:8px}
+.bp .xrow{display:none}
+.bp .edges{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;overflow:visible}
+.bp .edges path{fill:none;stroke:var(--c);stroke-width:2.2;stroke-dasharray:6 5;stroke-linecap:round}
+.bp .edges path.tip-a{fill:var(--c);stroke:none}
+.bp .edges .far{opacity:.45}
+.bp .pills{position:absolute;inset:0;z-index:5;pointer-events:none}
+.bp .pills span{position:absolute;transform:translate(-50%,-50%);padding:1px 7px;border:1.5px solid var(--c);border-radius:999px;background:var(--surface);font:600 10.5px/1.5 var(--body);white-space:nowrap}
 .empty{font-size:13.5px;color:var(--muted);border:1.5px dashed var(--line);border-radius:10px;padding:12px 14px;max-width:72ch;margin:12px}
 .strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
 .empty+.strip{margin:0 12px 12px}
@@ -149,8 +205,7 @@ i.tk[data-n="2"]{background:linear-gradient(to top,transparent calc(var(--f)*100
 .step{display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px;align-items:stretch}
 .step .kind{font:600 10.5px/1.2 var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:right;padding-top:13px}
 .step .kind.k-ai{color:var(--water)} .step .kind.k-person,.step .kind.k-judge{color:var(--need)}
-.step .tank{min-height:0}
-.gcol .tank .tl,.step .tank .tl{display:none}
+.step .tank .node{min-height:0}
 .arrow{min-height:18px;margin-left:102px;border-left:2px solid var(--line);padding:3px 0 3px 10px;font-size:11.5px;color:var(--need);line-height:1.3}
 .side{display:grid;gap:22px;min-width:0}
 .block{display:grid;gap:10px;min-width:0}
@@ -176,18 +231,46 @@ table.src td:nth-child(3){white-space:nowrap}
 .nx-n{font:600 12px/1 var(--mono);color:var(--muted)} .nx-meta{font-size:12.5px;color:var(--muted)} .nx-why{font-size:14px} .nx-it{font:500 11.5px/1.4 var(--mono);color:var(--muted)}
 /* the graph */
 .graph{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:164px;gap:34px;padding:16px;min-width:max-content;align-items:start}
-.graph svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
-.graph path{fill:none;stroke:var(--line);stroke-width:1.6;transition:opacity .2s}
-.graph path.on{stroke:var(--water);stroke-width:2.4}
+.graph>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.graph>svg path{fill:none;stroke:var(--line);stroke-width:1.6;transition:opacity .2s}
+.graph>svg path.on{stroke:var(--water);stroke-width:2.4}
 .gcol{display:grid;gap:10px;position:relative;z-index:1;align-content:start}
 .gcol h3{font-size:12px;color:var(--muted);min-height:32px}
-.gcol .tank{min-height:52px;padding:8px 9px 8px 16px}
-.gcol .tank .nm{font-size:12.5px}
 /* the sheet of one piece */
-dialog{border:0;padding:0;margin:0 0 0 auto;height:100%;max-height:100%;width:min(600px,100%);max-width:100%;background:var(--surface);color:var(--ink);box-shadow:var(--shadow);overflow-y:auto;overscroll-behavior:contain}
+dialog{border:0;padding:0;background:var(--surface);color:var(--ink);box-shadow:var(--shadow);overflow-y:auto;overscroll-behavior:contain}
 dialog::backdrop{background:rgba(8,16,26,.45)}
-.sheet{min-height:100%;display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:16px;padding:22px;padding-top:calc(22px + env(safe-area-inset-top,0px));padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
-.sheet .x{justify-self:end;border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;padding:7px 12px;font:600 13px var(--body);cursor:pointer}
+/* the card floats over the map, next to the work: the map stays alive behind it, the questions for the agent stay at its foot */
+#sheet{position:fixed;inset:auto;margin:0;z-index:30;width:392px;max-width:calc(100vw - 24px);border:2px solid var(--c);border-radius:16px;overflow:hidden;box-shadow:0 22px 56px -12px rgba(8,16,30,.38)}
+#sheet[open]{display:flex;flex-direction:column}
+#sheet.plain{border-color:var(--muted)}
+.sheet{display:flex;flex-direction:column;min-height:0;flex:1 1 auto}
+.sheet .grip{flex:none;display:flex;align-items:center;justify-content:flex-end;height:36px;padding:0 6px;position:relative;cursor:grab;touch-action:none}
+.sheet .grip::before{content:"";position:absolute;left:50%;top:9px;width:36px;height:4px;margin-left:-18px;border-radius:4px;background:var(--line)}
+.sheet .x{width:30px;height:30px;display:grid;place-items:center;border:0;border-radius:8px;background:none;color:var(--ink);font-size:17px;cursor:pointer}
+.sheet .x:hover{background:var(--bg)}
+.sheet .hd{flex:none;padding:0 16px 12px;margin-top:-10px;display:grid;gap:7px;border-bottom:1px solid var(--line)}
+.sheet .hd .eyebrow{font-size:10.5px;padding-right:30px}
+.sheet .hd h2{font-size:19px;line-height:1.2}
+.sheet .tags{display:flex;flex-wrap:wrap;gap:5px}
+.sheet .tags span{display:inline-flex;align-items:center;gap:5px;font:600 11.5px/1.2 var(--body);padding:4px 9px;border-radius:999px;border:1.5px solid var(--bline);white-space:nowrap}
+.sheet .tags .ln{border-color:var(--c);background:var(--lb);color:var(--ti)}
+.sheet .tags .lk{border-color:var(--leak)}
+.sheet .tags .drop{width:9px;height:11px;color:var(--leak)}
+.sheet .bd2{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:12px 16px 14px;display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:12px}
+.sheet .lead h3,.sheet .srcbox h3,.ask h3{font:600 10.5px/1.2 var(--body);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+.sheet .lead p{font-size:14px;line-height:1.5}
+.sheet .srcbox{border:1.5px solid var(--bline);border-radius:11px;background:var(--lb);color:var(--ti);padding:9px 12px;font:500 12px/1.5 var(--mono);overflow-wrap:anywhere}
+.sheet .srcbox h3,.sheet .srcbox a{color:inherit}
+.sheet .reach2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sheet .reach2 span{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border:1.5px solid var(--line);border-radius:10px;font-size:12.5px;line-height:1.25;color:var(--muted)}
+.sheet .reach2 b{font:700 15px/1 var(--mono);color:var(--ink)}
+.sheet details{border-top:1px solid var(--line)}
+.sheet details+details{margin-top:-12px}
+.sheet summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 2px;font:600 13.5px/1.25 var(--body)}
+.sheet summary::-webkit-details-marker{display:none}
+.sheet summary::after{content:"";flex:none;width:7px;height:7px;margin-right:4px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .15s}
+.sheet details[open]>summary::after{transform:rotate(-135deg)}
+.sheet details>dl{padding:2px 2px 22px}
 .sheet dl{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin:0} .sheet dl>div{min-width:0}
 .sheet dt{font:600 11px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:6px} .sheet dd{margin:0;min-width:0;font-size:14px;line-height:1.55}
 .sheet ul{margin:0;padding-left:18px;display:grid;gap:6px} .sheet li{overflow-wrap:anywhere}
@@ -198,20 +281,19 @@ dialog::backdrop{background:rgba(8,16,26,.45)}
 .sheet blockquote{margin:0 0 10px;border-left:3px solid var(--water);padding:2px 0 2px 12px}
 .sheet blockquote p{font-style:italic}
 .sheet blockquote .by{font-size:12.5px;color:var(--muted);margin-top:4px;font-style:normal;overflow-wrap:anywhere}
-.gauge{display:grid;gap:7px;font:600 14px var(--display);--f:0}
-.gauge i{display:block;position:relative;overflow:hidden;height:12px;border-radius:6px;background:var(--line)}
-.gauge i::before{content:"";position:absolute;inset:0 auto 0 0;width:calc(var(--f)*100%);background:var(--water)}
+
 /* ask the agent: the conversation is where decisions happen; the sheet hands it a ready question */
-.ask{display:grid;gap:8px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 0}
-.ask h3{font:600 11px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.ask .qs{display:flex;flex-wrap:wrap;gap:6px}
-.ask .qs button{font:500 13px/1.25 var(--body);text-align:left;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:8px 10px;min-height:36px;cursor:pointer}
+.ask{flex:none;display:grid;gap:6px;border-top:1px solid var(--line);padding:10px 16px 14px;background:var(--surface)}
+.ask h3{margin:0}
+.ask p{margin-top:-3px;font-size:12px;line-height:1.35}
+.ask .qs{display:grid;gap:5px}
+.ask .qs button{font:600 13px/1.25 var(--body);text-align:left;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:6px 11px;min-height:32px;cursor:pointer}
 .ask .qs button:hover{border-color:var(--water)}
 .ask textarea{width:100%;font:12.5px/1.45 var(--mono);color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;resize:vertical}
 pre{margin:0;background:var(--code-bg);color:var(--code-fg);font:12px/1.55 var(--mono);font-variant-ligatures:none;padding:12px;border-radius:9px;overflow-x:auto;white-space:pre;max-width:100%}
 .lnk{font:inherit;color:var(--water);background:none;border:0;padding:0;margin:0;text-decoration:underline;text-underline-offset:2px;cursor:pointer;text-align:left}
 .dzbox,.lkbox,.nxbox{display:grid;gap:6px;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13.5px;min-width:0}
-.lkbox{border-style:dashed;border-color:var(--need)} .nxbox{border-color:var(--water)}
+.lkbox{border-style:dashed;border-color:var(--leak)} .nxbox{border-color:var(--water)}
 .dzo{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;padding:6px 8px;border:1px solid var(--line);border-radius:8px}
 .dzo.rec{border-color:var(--water);background:var(--water-soft)}
 .dzo small{display:block;color:var(--muted);font-size:12.5px;line-height:1.35}
@@ -334,24 +416,40 @@ table.av{border-collapse:separate;border-spacing:0;width:100%;min-width:0;font-s
 }
 @media (max-width:860px){
   .fab{grid-template-columns:1fr}
-  html:not(.export) .bp{grid-template-columns:104px repeat(var(--n),minmax(172px,1fr));min-width:calc(104px + var(--n) * 172px)}
-  html:not(.export) .bp .lab{padding:8px}
-  html:not(.export) .bp .lab small{display:none}
+  html:not(.export) .bp{--lw:82px;--cw:136px}
+  .sheet .hd{margin-top:0}
+  .stage .fit{display:none}
+  /* with a card open, a phone gives the room of the toolbar and the next step to the map */
+  html.card-open .ferr,html.card-open .nba{display:none}
+  html:not(.export) #sheet{left:6px!important;right:6px;top:auto!important;bottom:calc(6px + env(safe-area-inset-bottom,0px));width:auto;max-width:none;max-height:56vh!important;max-height:56dvh!important}
+  html:not(.export) .sheet{overflow:auto}
+  .sheet .grip{cursor:default;position:sticky;top:0;z-index:2;background:var(--surface)}
+  .sheet .bd2{flex:none;overflow:visible}
   header.top{gap:6px 10px}
   .brand{flex:1 1 0;min-width:0}
   .seg{order:3;width:100%}
   .seg a{flex:1 0 auto;text-align:center;padding:8px 10px}
 }
 @media (max-width:600px){
-  .acoes .print{display:none}
   .ferr{gap:6px 10px}
   .ferr label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
   .ferr select{flex:1 1 180px;min-width:0;max-width:100%}
   .leg{gap:4px 10px}
   .leg .ln,.leg .opt{display:none}
-  .nba{align-items:center}
-  .nba-t{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:13px}
-  .nba .bd{padding:7px 8px}
+  .ferr .leg{margin-left:0}
+  .brand .logo{display:none}
+  .brand .meta{display:none}
+  .brand h1{font-size:17px;grid-column:1/-1}
+  .acoes{gap:6px}
+  #theme{display:none}
+  .como{position:static}
+  .como>div{left:12px;right:12px;top:56px;width:auto}
+  .nba{flex-wrap:wrap;gap:4px 8px;padding:8px 6px 8px 11px}
+  .nba-k{margin-right:auto}
+  .nba-t{order:3;flex-basis:100%}
+  .nba-t span{display:none}
+  .nba .bd{padding:5px 8px;min-height:30px}
+  .nba-x{height:30px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style>
@@ -359,11 +457,12 @@ table.av{border-collapse:separate;border-spacing:0;width:100%;min-width:0;font-s
 /* Print and export (?export=1): no viewport limits, the whole blueprint laid out, header reduced to title, project and date, light theme. */
 @page{size:landscape;margin:10mm}
 :root:root:root{
-  --bg:#f1f4f7; --surface:#ffffff; --ink:#12253a; --muted:#55687d; --line:#d3dbe4;
-  --water:#1f86c2; --water-soft:rgba(42,147,207,.20);
+  --bg:#eaf0f6; --surface:#fbfcfe; --ink:#0e1a2b; --muted:#4b5d78; --line:#d3dce8; --leak:#c0261f;
+  --water:#1f63ad; --water-soft:rgba(41,92,163,.13);
   --open:#9a5a06; --open-soft:rgba(190,120,20,.14); --merged:#1c7d55; --merged-soft:rgba(28,125,85,.13);
   --need:#9a3412; --need-soft:rgba(154,52,18,.10); --code-bg:#0f2033; --code-fg:#dbe7f3; --shadow:none; color-scheme:light }
 *{transition:none!important;animation:none!important}
+.tank .drop{transform:translateY(2px)}
 html,body{height:auto!important;overflow:visible!important}
 body{display:block;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 #app{display:block}
@@ -373,11 +472,24 @@ header.top .seg,header.top .acoes,.ferr,.nba,.tip,.ask{display:none!important}
 .view>*+*{margin-top:10px}
 .pane{overflow:visible!important;height:auto;max-height:none}
 .pane.box.mapa{width:max-content;min-width:100%}
-.bp{grid-template-columns:150px repeat(var(--n),236px)!important;min-width:calc(150px + var(--n) * 236px)!important}
+.stage{display:block}
+.stage .fit,.sheet .grip{display:none!important}
+/* a page nobody can click shows what the screen keeps one click away: the step's text and the reason for each empty cell */
+.bp{--lw:128px!important;--cw:190px!important;grid-template-columns:var(--lw) repeat(var(--n),var(--cw))!important}
+.bp .xrow{display:flex}
+.bp .sep.xrow{display:block}
+.bp .lab small{display:block}
+.bp .why0{display:block;border:1px dashed var(--line);padding:7px 9px;flex:none}
+.bp .why0 i{display:none}
+.bp .why0 span{display:inline}
 .bp .lab,.bp .head,.bp .sep span{position:static}
-dialog{position:absolute;top:0;right:0;left:auto;margin:0;height:auto;max-height:none;overflow:visible;box-shadow:none;border-left:1.5px solid var(--line);z-index:30}
+.bp .sep span{position:relative;left:120px}
+#sheet{position:absolute;top:12px!important;right:12px;left:auto!important;width:460px;height:auto;max-height:none!important;overflow:visible;box-shadow:none;z-index:30}
+.sheet .bd2{overflow:visible}
+.sheet .hd{margin-top:14px}
 dialog::backdrop{background:transparent}
 .sheet .x{display:none}
+.sheet summary::after{display:none}
 </style>
 </head>
 <body>
@@ -1788,6 +1900,11 @@ dialog::backdrop{background:transparent}
     const xc = document.getElementById('xcss'); if (xc) xc.media = 'all';
   }
 
+  // ---- theme: the system's, until the reader picks one -------------------
+  const THEME_KEY = 'journey-map-theme';
+  const isDark = () => { const a = document.documentElement.getAttribute('data-theme'); if (a) return a === 'dark'; try { return window.matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) { return false; } };
+  if (!exportMode) { const v = store.get(THEME_KEY); if (v === 'dark' || v === 'light') document.documentElement.setAttribute('data-theme', v); }
+
   // ---- words ------------------------------------------------------------
   // PT: "de o cliente" reads "do cliente": the article of the name contracts with the preposition
   const de = x => { const m = /^(o|a|os|as)\s+(.+)$/i.exec(x); return m ? ({o:'do', a:'da', os:'dos', as:'das'})[m[1].toLowerCase()] + ' ' + m[2] : 'de ' + x; };
@@ -1795,19 +1912,24 @@ dialog::backdrop{background:transparent}
     en: {
       language:'Language', h1:'Journey map', updated:'updated',
       reviewedLine:d => 'All the evidence was last read against this map on ' + d + '.',
-      lede:'Each box is a piece of the product, placed on the step of the journey it serves. Like a water tank, it fills as the piece moves up a level: plan approved, code in progress, merged on the main branch, live. Hover a box to see its pull requests and tickets; click it to open its card, with how it works, technologies, reasons, files and a piece of the code.',
+      lede:'Each box is a piece of the product, on the step of the journey it serves. Like a water tank, it fills as the piece moves up a level. Click a box to open its card and to see what it needs and what needs it.',
       rulerLabel:'How many pieces are at each level', scaleTitle:'The five levels',
       levels:[['Not started', 'Nothing built yet.'], ['Planned', 'The owner approved a plan or design.'], ['In progress', 'Code being written or waiting for review.'], ['Built', 'Merged on the main branch.'], ['Live', 'Published and looked at.']],
       highlight:'Highlight', all:'Everything', inCode:'in code', inCodeChip:'In code, no trail', stepLower:'step',
       hlSteps:'Next steps', hlPrs:'Pull requests', hlTickets:'Tickets',
       countAll:n => n + ' pieces', countSome:(n, all) => n + ' of ' + all + ' pieces',
-      howToRead:'How to read',
+      howToRead:'How to read', theme:'Light or dark', fit:'Fit the whole map in view', hlLeaks:'Known leaks',
+      lanesShort:{front:'Frontstage', back:'Backstage', api:'API', data:'Data', ai:'AI', external:'External services', tool:'Foundation'},
+      legLanes:'Lanes', legMarks:'Marks', markDrip:'Known leak: the level says more than the code does.', markOpen:'Dashed: the pull request is open.', markClosed:'Struck: closed without merging.', markNext:'A next step, with its number.', markDec:'An open decision.',
+      noPiece:n => 'No piece here. ' + n, stepN:n => 'Step ' + n, emptyLanes:'Why some lanes are empty', openStep:n => 'Open the step: ' + n,
+      lvOf:(n, c, name) => 'Level ' + n + ' of ' + c + ', ' + name + '.', reachUp:'Pieces it needs', reachDown:'Pieces that need it', edgeNeeds:'needs', edgeUsed:'used by',
+      source:'Source', noCode:'No code yet.', accTech:'Technologies and reasons', accProof:'Proof of the level', proposalTag:'Proposal',
       tabsLabel:'Views', tabJourney:'Journey', tabNext:'Next steps', tabDecisions:'Decisions', tabGraph:'Graph', tabSources:'Sources', aiFlow:'AI flow', aiFlows:'AI flows',
       waitingN:n => n === 1 ? 'waits for you' : 'wait for you', waitingNone:'All answered', waitingTitle:'Decisions: what waits for you',
       print:'Print',
       nbaLabel:'Suggested next step', showOnMap:'Show on map', dismiss:'Dismiss this suggestion',
       defCustomer:'the customer', defTeam:'the team',
-      journeyText:(c, tm) => 'Service blueprint. The columns are the steps ' + c + ' takes. In each step every lane is filled: the screen ' + c + ' sees (frontstage), what ' + tm + ' does behind it (backstage) and, in the support processes, the API, the data, the AI and the outside services. Each box shows its main technology and file. Where there is nothing, a note says why. The map scrolls both ways inside its frame; the steps stay on top and the lanes on the left.',
+      journeyText:(c, tm) => 'The columns are the steps ' + c + ' takes; click a title to read what happens there. Each row is a lane: the screen ' + c + ' sees (frontstage), what ' + tm + ' does behind it (backstage), then the API, the data, the AI and the outside services that support them. A dot marks a place with no piece; point at it or tap it to see why.',
       noColumns:'This map has no steps yet.',
       bpLabel:'Service blueprint, scrolls both ways', graphLabel:'Dependency graph, scrolls both ways', srcLabel:'Sources table',
       subEvidence:c => 'what ' + c + ' touches', subAction:c => 'what ' + c + ' does', subFront:c => 'the screen ' + c + ' sees', subBack:tm => 'what ' + tm + ' does behind it',
@@ -1909,19 +2031,24 @@ dialog::backdrop{background:transparent}
     pt: {
       language:'Idioma', h1:'Mapa da jornada', updated:'atualizado em',
       reviewedLine:d => 'Toda a evid\u00eancia foi lida de novo contra este mapa em ' + d + '.',
-      lede:'Cada caixa \u00e9 uma pe\u00e7a do produto, posta no passo da jornada que ela serve. Como uma caixa d\'\u00e1gua, ela enche conforme a pe\u00e7a sobe de n\u00edvel: plano aprovado, c\u00f3digo em andamento, mesclado no ramo principal, no ar. Passe o mouse numa caixa para ver os PRs e tickets; clique para abrir a ficha, com como funciona, tecnologias, porqu\u00eas, arquivos e um trecho do c\u00f3digo.',
+      lede:'Cada caixa \u00e9 uma pe\u00e7a do produto, no passo da jornada que ela atende. Como uma caixa d\u2019\u00e1gua, ela enche conforme a pe\u00e7a sobe de n\u00edvel. Clique numa caixa para abrir a ficha dela e ver do que ela precisa e o que precisa dela.',
       rulerLabel:'Quantas pe\u00e7as est\u00e3o em cada n\u00edvel', scaleTitle:'Os cinco n\u00edveis',
       levels:[['N\u00e3o come\u00e7ou', 'Nada constru\u00eddo ainda.'], ['Planejado', 'O dono aprovou um plano ou desenho.'], ['Em andamento', 'C\u00f3digo sendo escrito ou esperando revis\u00e3o.'], ['Constru\u00eddo', 'Mesclado no ramo principal.'], ['No ar', 'Publicado e conferido.']],
       highlight:'Destacar', all:'Tudo', inCode:'no c\u00f3digo', inCodeChip:'No c\u00f3digo, sem rastro', stepLower:'passo',
       hlSteps:'Pr\u00f3ximos passos', hlPrs:'Pull requests', hlTickets:'Tickets',
       countAll:n => n + ' pe\u00e7as', countSome:(n, all) => n + ' de ' + all + ' pe\u00e7as',
-      howToRead:'Como ler',
+      howToRead:'Como ler', theme:'Claro ou escuro', fit:'Encaixar o mapa inteiro na tela', hlLeaks:'Vazamentos conhecidos',
+      lanesShort:{front:'Frontstage', back:'Backstage', api:'API', data:'Dados', ai:'IA', external:'Servi\u00e7os externos', tool:'Funda\u00e7\u00e3o'},
+      legLanes:'Raias', legMarks:'Marcas', markDrip:'Vazamento conhecido: o n\u00edvel diz mais do que o c\u00f3digo faz.', markOpen:'Tracejado: o pull request est\u00e1 aberto.', markClosed:'Riscado: fechado sem mesclar.', markNext:'Um pr\u00f3ximo passo, com o n\u00famero dele.', markDec:'Uma decis\u00e3o aberta.',
+      noPiece:n => 'Nenhuma pe\u00e7a aqui. ' + n, stepN:n => 'Passo ' + n, emptyLanes:'Por que algumas raias est\u00e3o vazias', openStep:n => 'Abrir o passo: ' + n,
+      lvOf:(n, c, name) => 'N\u00edvel ' + n + ' de ' + c + ', ' + name + '.', reachUp:'Pe\u00e7as de que precisa', reachDown:'Pe\u00e7as que precisam dela', edgeNeeds:'precisa de', edgeUsed:'usada por',
+      source:'Fonte', noCode:'Ainda sem c\u00f3digo.', accTech:'Tecnologias e motivos', accProof:'Prova do n\u00edvel', proposalTag:'Proposta',
       tabsLabel:'Vis\u00f5es', tabJourney:'Jornada', tabNext:'Pr\u00f3ximos passos', tabDecisions:'Decis\u00f5es', tabGraph:'Grafo', tabSources:'Fontes', aiFlow:'Fluxo de IA', aiFlows:'Fluxos de IA',
       waitingN:n => n === 1 ? 'espera voc\u00ea' : 'esperam voc\u00ea', waitingNone:'Tudo respondido', waitingTitle:'Decis\u00f5es: o que espera voc\u00ea',
       print:'Imprimir',
       nbaLabel:'Pr\u00f3ximo passo sugerido', showOnMap:'Mostrar no mapa', dismiss:'Dispensar esta sugest\u00e3o',
       defCustomer:'o cliente', defTeam:'a equipe',
-      journeyText:(c, tm) => 'Service blueprint. As colunas s\u00e3o os passos ' + de(c) + '. Em cada passo, toda raia est\u00e1 preenchida: a tela que ' + c + ' v\u00ea (frontstage), o que ' + tm + ' faz por tr\u00e1s (backstage) e, nos support processes, a API, os dados, a IA e os servi\u00e7os de fora. Cada caixa mostra a tecnologia e o arquivo principal. Onde n\u00e3o h\u00e1 nada, uma nota diz por qu\u00ea. O mapa rola nos dois sentidos dentro da moldura; os passos ficam no alto e as raias \u00e0 esquerda.',
+      journeyText:(c, tm) => 'As colunas s\u00e3o os passos ' + de(c) + '; clique num t\u00edtulo para ler o que acontece ali. Cada linha \u00e9 uma raia: a tela que ' + c + ' v\u00ea (frontstage), o que ' + tm + ' faz por tr\u00e1s (backstage) e, depois, a API, os dados, a IA e os servi\u00e7os de fora que sustentam as duas. Um ponto marca um lugar sem pe\u00e7a; passe o mouse ou toque nele para ver o motivo.',
       noColumns:'Este mapa ainda n\u00e3o tem passos.',
       bpLabel:'Service blueprint, rola nos dois sentidos', graphLabel:'Grafo de depend\u00eancias, rola nos dois sentidos', srcLabel:'Tabela de fontes',
       subEvidence:c => 'o que ' + c + ' toca', subAction:c => 'o que ' + c + ' faz', subFront:c => 'a tela que ' + c + ' v\u00ea', subBack:tm => 'o que ' + tm + ' faz por tr\u00e1s',
@@ -2071,6 +2198,28 @@ dialog::backdrop{background:transparent}
   const list = xs => { const u = el('ul'); xs.forEach(x => u.append(el('li', {text:str(x)}))); return u; };
   const asList = x => Array.isArray(x) ? x : (x ? [x] : []);
   const tkIcon = (n, f) => { const i = el('i', {class:'tk', 'data-n':n, 'aria-hidden':'true'}); i.style.setProperty('--f', f); return i; };
+  const ICON = {
+    front:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+    back:'<circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.6 3-6 7-6s7 2.4 7 6"/>',
+    api:'<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 6l-3 12"/>',
+    data:'<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/>',
+    ai:'<path d="M11 3l1.8 5.2L18 10l-5.2 1.8L11 17l-1.8-5.2L4 10l5.2-1.8zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
+    external:'<path d="M7 18a4 4 0 010-8 5.5 5.5 0 0110.7 1.5A3.3 3.3 0 0117 18z"/>',
+    tool:'<path d="M12 3l8 4v10l-8 4-8-4V7zM4 7l8 4 8-4M12 11v10"/>',
+    close:'<path d="M6 6l12 12M18 6L6 18"/>', help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-.9.6-1.5 1.1-1.5 2.2M12 17h.01"/>',
+    theme:'<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 010 17z" fill="currentColor"/>', fit:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'
+  };
+  // the markup of an icon is a constant of this file, never data
+  const svgOf = (cls, box, inner) => { const h = document.createElement('template'); h.innerHTML = '<svg class="' + cls + '" viewBox="' + box + '" aria-hidden="true">' + inner + '</svg>'; return h.content.firstChild; };
+  const icon = k => svgOf('ic', '0 0 24 24', ICON[k] || ICON.tool);
+  const drop = () => svgOf('drop', '0 0 24 28', '<path d="M12 2C15 7 20 12 20 17.5a8 8 0 01-16 0C4 12 9 7 12 2z"/>');
+  const laneK = p => has(ICON, str(p.lane)) && str(p.col) !== 'foundation' ? str(p.lane) : 'tool';
+  const laneShort = k => tm('lanesShort', k, laneName(k));
+  // reach: everything a piece needs, and everything that needs it, all the way
+  const needsOf = {}, usersOf = {};
+  pieces.forEach(p => { needsOf[str(p.id)] = arr(p.deps).map(str).filter(d => pcBy[d] && d !== str(p.id)); usersOf[str(p.id)] = usersOf[str(p.id)] || []; });
+  pieces.forEach(p => needsOf[str(p.id)].forEach(d => { if (usersOf[d].indexOf(str(p.id)) < 0) usersOf[d].push(str(p.id)); }));
+  const walk = (from, next) => { const seen = {}, st = [from]; while (st.length) next[st.pop()].forEach(b => { if (!has(seen, b) && b !== from) { seen[b] = 1; st.push(b); } }); return seen; };
   function pieceLink(p){ const b = el('button', {type:'button', class:'lnk', text:str(p.name) || str(p.id)}); b.addEventListener('click', () => openSheet(p)); return b; }
 
   // ---- state that survives a re-render (language switch) ----------------
@@ -2079,12 +2228,15 @@ dialog::backdrop{background:transparent}
   // the Screens and Scores views: which screen and which evaluation are open, kept across a language switch
   let scrCur = null, scrMode = 'live', scrPhone = false, pickScreen = () => {};
   let evCur = null, evWorst = false, pickEval = () => {};
+  // the open card: the piece it is about (null for a step), the whole-map zoom and its scale
+  let selId = null, fitOn = false, fitS = 1, backTo = null;
   const tip = $('tip'), sheet = $('sheet'), gal = $('gallery');
 
   // ---- highlight --------------------------------------------------------
   function matches(p){
     if (!p || filter === 'all') return true;
     if (filter === 'existing') return !!p.existing;
+    if (filter === 'leaks') return !!p.leak;
     const i = filter.indexOf(':'), kind = filter.slice(0, i), v = filter.slice(i + 1);
     if (kind === 's') return stepsOf(p.id).some(s => str(s.n) === v);
     if (kind === 'pr') return arr(p.prs).some(n => str(n) === v);
@@ -2094,6 +2246,7 @@ dialog::backdrop{background:transparent}
   // the choices of the Highlight dropdown: everything, code with no trail, then one group per kind
   function filterGroups(){
     const top = [['all', t('all')]];
+    if (pieces.some(p => p.leak)) top.push(['leaks', t('hlLeaks')]);
     if (pieces.some(p => p.existing)) top.push(['existing', t('inCodeChip')]);
     const g = [{label:'', opts:top}];
     if (steps.length) g.push({label:t('hlSteps'), opts:steps.map(s => ['s:' + str(s.n), glyph(s.kind) + ' ' + str(s.n) + ' \u00b7 ' + str(s.title)])});
@@ -2110,6 +2263,7 @@ dialog::backdrop{background:transparent}
   }
   function setFilter(k, reveal){
     filter = k;
+    if (k !== 'all' && sheet.open) closeSheet();
     const sel = $('hl'); if (sel && sel.value !== k) sel.value = k;
     document.querySelectorAll('#app .tank[data-id]').forEach(tk => tk.classList.toggle('dim', !matches(pcBy[tk.getAttribute('data-id')])));
     const nb = $('nba-show'); if (nb) nb.setAttribute('aria-pressed', String(nb.getAttribute('data-k') === k));
@@ -2134,6 +2288,21 @@ dialog::backdrop{background:transparent}
   // ---- tooltip ----------------------------------------------------------
   function moveTip(e){ tip.style.left = Math.max(8, Math.min(e.clientX + 14, window.innerWidth - 276)) + 'px'; tip.style.top = Math.min(e.clientY + 16, window.innerHeight - 40) + 'px'; }
   function hideTip(){ tip.hidden = true; }
+  function noteTip(b, txt){
+    tip.textContent = txt; tip.hidden = false;
+    const r = b.getBoundingClientRect();
+    tip.style.left = Math.max(8, Math.min(r.left + r.width / 2 - tip.offsetWidth / 2, window.innerWidth - tip.offsetWidth - 8)) + 'px';
+    const y = r.top + r.height / 2 + 12;
+    tip.style.top = (y + tip.offsetHeight > window.innerHeight - 8 ? r.top + r.height / 2 - tip.offsetHeight - 12 : y) + 'px';
+  }
+  // an empty cell is a fact with a reason: the dot says it when asked
+  function whyEmpty(txt){
+    const b = el('button', {type:'button', class:'why0', 'aria-label':t('noPiece', txt)}, [el('i'), el('span', {text:txt})]);
+    b.addEventListener('mouseenter', () => noteTip(b, txt)); b.addEventListener('mouseleave', hideTip);
+    b.addEventListener('focus', () => noteTip(b, txt)); b.addEventListener('blur', hideTip);
+    b.addEventListener('click', e => { e.stopPropagation(); noteTip(b, txt); });
+    return b;
+  }
   function showTip(e, p){
     const lines = [];
     if (p.existing) lines.push(t('tipExisting'));
@@ -2145,42 +2314,37 @@ dialog::backdrop{background:transparent}
 
   // ---- the water tank ---------------------------------------------------
   function tank(p){
-    const n = lvl(p);
-    const b = el('button', {type:'button', class:'tank' + (p.leak ? ' leak' : '') + (matches(p) ? '' : ' dim'), 'data-id':str(p.id), 'data-n':n});
+    const n = lvl(p), c = ceil(p), k = laneK(p);
+    const b = el('button', {type:'button', class:'tank L-' + k + (p.leak ? ' leak' : '') + (matches(p) ? '' : ' dim'), 'data-id':str(p.id), 'data-n':n});
     b.style.setProperty('--f', fill(p));
-    b.append(el('span', {class:'nm', text:str(p.name) || str(p.id)}));
-    const f0 = arr(p.files)[0], t0 = arr(p.tech)[0];
-    const file = f0 ? str(Array.isArray(f0) ? f0[0] : f0).split('/').pop() : '';
-    const tech = t0 ? str(Array.isArray(t0) ? t0[0] : t0) : '';
-    const tl = [tech, file].filter(Boolean).join(' \u00b7 ');
-    if (tl) b.append(el('span', {class:'tl', text:tl}));
-    const meta = el('span', {class:'meta'});
-    const dz = obj(p.decision);
-    if (dz.state === 'open') meta.append(el('span', {class:'qb', text:t('decisionBadge')}));
-    if (p.leak) meta.append(el('span', {class:'lkb', text:t('leak')}));
-    stepsOf(p.id).forEach(s => meta.append(el('span', {class:'nxb', text:glyph(s.kind) + ' ' + str(s.n), title:t('nextBadge', str(s.n), str(s.title))})));
-    meta.append(el('span', {text:levelName(n)}));
-    if (p.existing) meta.append(el('span', {class:'pr muted', text:t('inCode')}));
-    arr(p.prs).forEach(x => meta.append(el('span', {class:'pr ' + prClass(x), text:'PR ' + str(x)})));
-    arr(p.tickets).forEach(k => meta.append(el('span', {class:'pr ' + tkClass(k), text:str(k)})));
-    if (p.commit && p.commit.h) meta.append(el('span', {class:'cm', text:str(p.commit.h).slice(0, 7)}));
-    b.append(meta);
-    b.addEventListener('click', () => openSheet(p));
+    const r1 = el('span', {class:'r1'}, [icon(k)]);
+    if (obj(p.decision).state === 'open' && !stepsOf(p.id).some(s => str(s.kind) === 'decide')) r1.append(el('span', {class:'qb', text:'?', title:t('decisionBadge')}));
+    stepsOf(p.id).forEach(s => r1.append(el('span', {class:'nxb', text:glyph(s.kind) + str(s.n), title:t('nextBadge', str(s.n), str(s.title))})));
+    r1.append(el('span', {class:'lv', 'aria-hidden':'true', text:n + '/' + c}));
+    // pull requests and tickets in short form; the tooltip and the card say them in full
+    const meta = el('span', {class:'meta'}), ps = arr(p.prs), ks = arr(p.tickets);
+    if (p.existing) meta.append(el('span', {class:'pr', text:t('inCode')}));
+    ['merged', 'open', 'closed'].forEach(st => { const xs = ps.filter(x => prClass(x) === st); if (xs.length) meta.append(el('span', {class:'pr ' + st, text:'PR ' + xs.map(str).join(' ')})); });
+    if (ks.length) meta.append(el('span', {class:'pr', text:str(ks[0]) + (ks.length > 1 ? ' +' + (ks.length - 1) : '')}));
+    b.append(el('span', {class:'node'}, [el('span', {class:'water'}), r1, el('span', {class:'nm', text:str(p.name) || str(p.id)}), meta]));
+    if (p.leak) b.append(drop());
+    b.append(el('span', {class:'sr', text:' ' + laneShort(k) + '. ' + t('lvOf', n, c, levelName(n)) + (p.leak ? ' ' + t('leakTitle') + '.' : '')}));
+    b.addEventListener('click', () => { if (sheet.open && selId === str(p.id)) closeSheet(); else openSheet(p); });
     b.addEventListener('mouseenter', e => showTip(e, p));
     b.addEventListener('mousemove', moveTip);
     b.addEventListener('mouseleave', hideTip);
     return b;
   }
-
   // ---- header -----------------------------------------------------------
   function view(k, label){ const s = el('section', {class:'view', id:'v-' + k, 'aria-label':label, hidden:true}); panels[k] = s; return s; }
 
   function buildHeader(){
     const top = el('header', {class:'top'});
     const about = [];
-    if (P.name) about.push(str(P.name));
+    if (P.name) about.push(t('h1').toLowerCase());
     if (D.updated) about.push(t('updated') + ' ' + fmtDate(D.updated));
-    top.append(el('div', {class:'brand'}, [el('h1', {text:t('h1')}), about.length ? el('p', {class:'eyebrow', text:about.join(' \u00b7 ')}) : null]));
+    const logo = svgOf('logo', '0 0 32 32', '<rect x="3" y="3" width="26" height="26" rx="8" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M3 17q4-3 8 0t8 0 8 0v6a6 6 0 01-6 6H9a6 6 0 01-6-6z" fill="currentColor" opacity=".85"/>');
+    top.append(el('div', {class:'brand'}, [logo, el('h1', {text:str(P.name) || t('h1')}), about.length ? el('p', {class:'meta', text:about.join(' \u00b7 ')}) : null]));
     // the views, Journey first, at most five entries: past five, the AI flows fold into one dropdown, and when that is
     // not enough the last views (Sources, Graph, ...) join it under "More"
     const nav = el('nav', {class:'seg', id:'seg', 'aria-label':t('tabsLabel')});
@@ -2220,9 +2384,9 @@ dialog::backdrop{background:transparent}
       b.addEventListener('click', () => setLang(L));
       lg.append(b);
     });
-    const pr = el('button', {type:'button', class:'quiet print', text:t('print')});
-    pr.addEventListener('click', () => { try { window.print(); } catch (e) { /* no print here */ } });
-    acts.append(lg, pr);
+    const th = el('button', {type:'button', class:'ib', id:'theme', 'aria-label':t('theme'), title:t('theme')}, [icon('theme')]);
+    th.addEventListener('click', () => { const v = isDark() ? 'light' : 'dark'; document.documentElement.setAttribute('data-theme', v); store.set(THEME_KEY, v); });
+    acts.append(lg, th, el('details', {class:'como'}, [el('summary', {class:'ib', 'aria-label':t('howToRead'), title:t('howToRead')}, [icon('help')]), howTo()]));
     top.append(acts);
     return top;
   }
@@ -2233,7 +2397,20 @@ dialog::backdrop{background:transparent}
     d.append(el('p', {text:t('lede')}));
     const ul = el('ul', {class:'scale', 'aria-label':t('scaleTitle')});
     t('levels').forEach((L, n) => ul.append(el('li', {}, [tkIcon(n, n / 4), el('span', {}, [el('b', {text:L[0]}), el('span', {class:'muted', text:' ' + L[1]})])])));
-    d.append(el('b', {text:t('scaleTitle')}), ul);
+    d.append(el('h3', {text:t('scaleTitle')}), ul);
+    const ln = el('ul', {class:'lanes'});
+    ['front', 'back', 'api', 'data', 'ai', 'external', 'tool'].forEach(k => ln.append(el('li', {class:'L-' + k}, [icon(k), laneShort(k)])));
+    d.append(el('h3', {text:t('legLanes')}), ln);
+    const mk = el('ul', {class:'marks'}), row = (m, txt) => mk.append(el('li', {}, [m, el('span', {text:txt})]));
+    if (pieces.some(p => p.leak)) row(drop(), t('markDrip'));
+    if (steps.length) row(el('span', {class:'nxb', text:glyph(steps[0].kind) + str(steps[0].n)}), t('markNext'));
+    if (pieces.some(p => obj(p.decision).state === 'open')) row(el('span', {class:'qb', text:'?'}), t('markDec'));
+    const po = prs.find(p => p.state === 'open'), pc = prs.find(p => p.state === 'closed');
+    if (po) row(el('span', {class:'pr open', text:'PR ' + str(po.n)}), t('markOpen'));
+    if (pc) row(el('span', {class:'pr closed', text:'PR ' + str(pc.n)}), t('markClosed'));
+    if (mk.children.length) d.append(el('h3', {text:t('legMarks')}), mk);
+    const pr = el('button', {type:'button', class:'quiet', text:t('print')});
+    pr.addEventListener('click', () => { const h = d.parentNode; if (h) h.open = false; try { window.print(); } catch (e) { /* no print here */ } });
     if (columns.length) d.append(el('p', {text:t('journeyText', cust(), team())}));
     if (screenList.some(s => capsOwn(s).length)) d.append(el('p', {text:t('howPics')}));
     arr(D.footer).forEach(x => d.append(el('p', {class:'muted', text:str(x)})));
@@ -2242,6 +2419,7 @@ dialog::backdrop{background:transparent}
     const pub = obj(D.published);
     if (isHttps(pub.url)) d.append(el('p', {class:'muted'}, [t('published', pub.d ? fmtDate(pub.d) : ''), ext(pub.url, str(pub.url))]));
     if (repo) d.append(el('p', {class:'muted'}, [t('repoLine') + ' ', ext(repo, repo.replace(/^https:\/\//i, ''))]));
+    d.append(pr);
     return d;
   }
   function buildToolbar(){
@@ -2260,8 +2438,7 @@ dialog::backdrop{background:transparent}
       if (!q) return;
       lg.append(el('span', {role:'listitem', title:L[0] + ': ' + L[1]}, [tkIcon(n, n / 4), el('b', {text:String(q)}), el('span', {class:'ln', text:L[0]})]));
     });
-    const how = el('details', {class:'como'}, [el('summary', {text:t('howToRead')}), howTo()]);
-    bar.append(el('label', {htmlFor:'hl', text:t('highlight')}), sel, el('span', {class:'dest-n', id:'hl-n', role:'status'}), lg, how);
+    bar.append(el('label', {htmlFor:'hl', text:t('highlight')}), sel, el('span', {class:'dest-n', id:'hl-n', role:'status'}), lg);
     return bar;
   }
   // rule: one next best action. The first step of `next`, dismissible per step.
@@ -2270,17 +2447,17 @@ dialog::backdrop{background:transparent}
     if (!s || exportMode) return null;
     const key = 'journey-map-nba:' + MAPKEY + ':' + str(s.n) + ':' + str(s.title);
     if (store.get(key) === '1') return null;
-    // the line keeps the first view under 80 words: title and why together stay within 33 words, the rest is in Next steps
+    // the line keeps the first view under 80 words: title and why together stay within 38 words, the rest is in Next steps
     const k = 's:' + str(s.n), full = firstSentence(s.why), ww = full.split(/\s+/).filter(Boolean);
-    const room = 33 - str(s.title).split(/\s+/).filter(Boolean).length;
+    const room = 38 - str(s.title).split(/\s+/).filter(Boolean).length;
     const why = ww.length <= room ? full : room > 3 ? ww.slice(0, room).join(' ').replace(/[,;:.]+$/, '') + '\u2026' : '';
     // a step that touches no piece (approve the whole map, say) has nothing to show on the map
     const showB = pieces.some(p => stepsOf(p.id).indexOf(s) >= 0) ? el('button', {type:'button', class:'quiet bd', id:'nba-show', 'data-k':k, 'aria-pressed':filter === k, text:t('showOnMap')}) : null;
     if (showB) showB.addEventListener('click', () => setFilter(filter === k ? 'all' : k, true));
     const x = el('button', {type:'button', class:'nba-x', 'aria-label':t('dismiss'), title:t('dismiss'), text:'\u00d7'});
     const line = el('div', {class:'nba', id:'nba', role:'note', 'aria-label':t('nbaLabel')}, [
-      el('span', {class:'nba-k', text:glyph(s.kind) + ' ' + str(s.n)}),
-      el('p', {class:'nba-t', title:str(s.title) + (full ? ' \u2014 ' + full : '')}, [el('b', {text:str(s.title)}), why ? ' \u2014 ' : '', why ? el('span', {text:why}) : null]),
+      el('span', {class:'nba-k', text:t('nextBadge', str(s.n), '').replace(/[:\s]+$/, '')}),
+      el('p', {class:'nba-t', title:str(s.title) + (full ? ' \u2014 ' + full : '')}, [el('b', {text:str(s.title)}), why ? el('span', {text:why}) : null]),
       showB, x
     ]);
     x.addEventListener('click', () => {
@@ -2304,35 +2481,41 @@ dialog::backdrop{background:transparent}
       const bp = el('div', {class:'bp'}); bp.style.setProperty('--n', columns.length);
       const rows = [
         {head:true},
+        // these three show in print and export only: on screen the text of a step opens from its title
         {k:'evidence', name:'Physical evidence', sub:t('subEvidence', c), text:true},
         {k:'action', name:'Customer actions', sub:t('subAction', c), text:true},
-        {sep:'Line of interaction'},
+        {sep:'Line of interaction', text:true},
         {k:'front', name:'Frontstage', sub:t('subFront', c)},
         {sep:'Line of visibility', strong:true},
         {k:'back', name:'Backstage', sub:t('subBack', tmn)},
         {sep:'Line of internal interaction'},
-        {k:'api', name:'Support processes \u00b7 API', sub:t('subApi')},
-        {k:'data', name:'Support processes \u00b7 Data', sub:t('subData')},
-        {k:'ai', name:'Support processes \u00b7 AI', sub:t('subAi')},
-        {k:'external', name:'Support processes \u00b7 External services', sub:t('subExternal')}
+        {k:'api', name:laneShort('api'), sub:t('subApi')},
+        {k:'data', name:laneShort('data'), sub:t('subData')},
+        {k:'ai', name:laneShort('ai'), sub:t('subAi')},
+        {k:'external', name:laneShort('external'), sub:t('subExternal')}
       ];
       rows.forEach(L => {
-        if (L.sep) { bp.append(el('div', {class:'sep' + (L.strong ? ' strong' : ''), role:'separator'}, [el('span', {text:L.sep})])); return; }
+        if (L.sep) { bp.append(el('div', {class:'sep' + (L.strong ? ' strong' : '') + (L.text ? ' xrow' : ''), role:'separator'}, [el('span', {text:L.sep})])); return; }
         if (L.head) {
           bp.append(el('div', {class:'lab corner'}));
-          columns.forEach((col, i) => bp.append(el('div', {class:'head'}, [el('b', {text:String(i + 1).padStart(2, '0')}), str(col.name) || str(col.k)])));
+          columns.forEach((col, i) => {
+            const hb = el('button', {type:'button', class:'colb', title:t('openStep', str(col.name) || str(col.k))}, [el('b', {text:String(i + 1).padStart(2, '0')}), str(col.name) || str(col.k)]);
+            hb.addEventListener('click', () => openStep(col, i));
+            bp.append(el('div', {class:'head'}, [hb]));
+          });
           return;
         }
-        bp.append(el('div', {class:'lab'}, [el('b', {text:L.name}), el('small', {text:L.sub})]));
+        const lc = L.text ? ' xrow' : ' L-' + L.k;
+        bp.append(el('div', {class:'lab' + lc, title:L.sub}, [L.text ? null : icon(L.k), el('b', {text:L.name}), el('small', {text:L.sub})]));
         columns.forEach(col => {
-          const cell = el('div', {class:'cell'});
+          const cell = el('div', {class:'cell' + lc});
           if (L.text) { if (col[L.k]) cell.append(el('p', {class:'txt', text:str(col[L.k])})); }
           else {
             // one picture per step: the first screen of the column, the others one click away
             if (L.k === 'front') { const m = stepPicture(col); if (m) cell.append(m); }
             pieces.filter(p => str(p.col) === str(col.k) && p.lane === L.k).forEach(p => cell.append(tank(p)));
             const note = obj(notes[str(col.k)])[L.k];
-            if (note) cell.append(el('p', {class:'note', text:str(note)}));
+            if (note) cell.append(whyEmpty(str(note)));
           }
           bp.append(cell);
         });
@@ -2342,14 +2525,85 @@ dialog::backdrop{background:transparent}
         bp.append(el('div', {class:'sep strong', role:'separator'}));
         const strip = el('div', {class:'strip'});
         base.forEach(p => strip.append(tank(p)));
-        bp.append(el('div', {class:'lab'}, [el('b', {text:t('foundation')}), el('small', {text:t('subFoundation')})]));
-        bp.append(el('div', {class:'cell found'}, [strip, el('p', {text:t('foundationText', c)})]));
+        bp.append(el('div', {class:'lab L-tool', title:t('subFoundation')}, [icon('tool'), el('b', {text:t('foundation')}), el('small', {text:t('subFoundation')})]));
+        bp.append(el('div', {class:'cell found L-tool'}, [strip, el('p', {text:t('foundationText', c)})]));
       }
-      pane.append(bp);
+      const ed = document.createElementNS(SVGNS, 'svg'); ed.setAttribute('class', 'edges'); ed.setAttribute('aria-hidden', 'true');
+      bp.append(ed, el('div', {class:'pills', 'aria-hidden':'true'}));
+      pane.append(el('div', {class:'fitwrap'}, [bp]));
+      pane.addEventListener('click', e => { if (sheet.open && !e.target.closest('button,a')) closeSheet(); });
     }
     pane.addEventListener('scroll', hideTip, {passive:true});
     bpScroll = pane;
-    sec.append(pane);
+    const stage = el('div', {class:'stage'}, [pane]);
+    if (columns.length) {
+      const f = el('button', {type:'button', class:'ib fit', id:'fit', 'aria-label':t('fit'), title:t('fit'), 'aria-pressed':fitOn}, [icon('fit')]);
+      f.addEventListener('click', () => { fitOn = !fitOn; layoutFit(); });
+      stage.append(f);
+    }
+    sec.append(stage);
+  }
+  // the whole map in one view: the board grows wider than the panel and is scaled down until its height fits
+  function layoutFit(){
+    const bp = bpScroll && bpScroll.querySelector('.bp'), w = bp && bp.parentNode;
+    if (!bp) return;
+    bp.style.width = bp.style.transform = bp.style.transformOrigin = w.style.width = w.style.height = ''; fitS = 1;
+    const b = $('fit'); if (b) b.setAttribute('aria-pressed', String(fitOn));
+    if (fitOn && !exportMode && bpScroll.clientHeight > 80) {
+      const sw = bpScroll.clientWidth, sh = bpScroll.clientHeight, min = parseFloat(getComputedStyle(bp).minWidth) || sw;
+      let s = Math.min(1, sw / min);
+      for (let i = 0; i < 6; i++) { bp.style.width = sw / s + 'px'; const n = Math.min(1, sw / min, sh / bp.offsetHeight); if (Math.abs(n - s) < .004) break; s = n; }
+      while (s > .2 && (bp.style.width = sw / s + 'px') && bp.offsetHeight * s > sh) s -= .01;
+      bp.style.transformOrigin = '0 0'; bp.style.transform = 'scale(' + s + ')'; fitS = s;
+      w.style.width = sw + 'px'; w.style.height = Math.floor(bp.offsetHeight * s) + 'px'; w.style.overflow = 'hidden';
+      bpScroll.scrollTo(0, 0);
+    } else w.style.overflow = '';
+    drawReach();
+  }
+  // ---- reach: the open card's piece, what it needs and what needs it ------
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  function paintReach(){
+    const bp = bpScroll && bpScroll.querySelector('.bp'); if (!bp) return;
+    const on = !!selId && sheet.open, up = on ? walk(selId, needsOf) : {}, dn = on ? walk(selId, usersOf) : {};
+    bp.classList.toggle('has-sel', on);
+    bp.querySelectorAll('.tank[data-id]').forEach(b => {
+      const id = b.getAttribute('data-id'), me = on && id === selId;
+      b.setAttribute('aria-pressed', String(me)); b.classList.toggle('reach', me || has(up, id) || has(dn, id));
+    });
+    drawReach();
+  }
+  function drawReach(){
+    const bp = bpScroll && bpScroll.querySelector('.bp'), sv = bp && bp.querySelector('.edges'), pl = bp && bp.querySelector('.pills');
+    if (!sv) return;
+    sv.replaceChildren(); pl.replaceChildren();
+    if (!selId || !sheet.open || current !== 'journey') return;
+    const b0 = bp.getBoundingClientRect(), nodes = {};
+    bp.querySelectorAll('.tank.reach').forEach(b => { const r = b.querySelector('.node').getBoundingClientRect(); nodes[b.getAttribute('data-id')] = {x:(r.left - b0.left) / fitS, y:(r.top - b0.top) / fitS, w:r.width / fitS, h:r.height / fitS, k:laneK(pcBy[b.getAttribute('data-id')])}; });
+    const up = walk(selId, needsOf), dn = walk(selId, usersOf), list = [];
+    const side = set => { const inn = id => id === selId || has(set, id); Object.keys(nodes).filter(inn).forEach(a => needsOf[a].filter(b => inn(b) && nodes[b]).forEach(b => { if (!list.some(e => e[0] === a && e[1] === b)) list.push([a, b]); })); };
+    side(up); side(dn);
+    // the far links first, so the piece's own links lie over them
+    const own = e => e[0] === selId || e[1] === selId, taken = [];
+    list.sort((x, y) => own(x) - own(y)).forEach(([a, b]) => {
+      const A = nodes[a], B = nodes[b], ay = A.y + A.h / 2, by = B.y + B.h / 2, me = own([a, b]), pt = (x, y) => x + ' ' + y;
+      let p1, p2, c1, c2;
+      if (Math.abs(A.x - B.x) < 8) { const k = Math.min(34, 16 + Math.abs(by - ay) * .06); p1 = [A.x, ay]; p2 = [B.x, by]; c1 = [A.x - k, ay]; c2 = [B.x - k, by]; }
+      else { const d = B.x > A.x ? 1 : -1, k = Math.max(26, Math.abs(B.x - A.x) * .42); p1 = [d > 0 ? A.x + A.w : A.x, ay]; p2 = [d > 0 ? B.x : B.x + B.w, by]; c1 = [p1[0] + d * k, ay]; c2 = [p2[0] - d * k, by]; }
+      const dir = p2[0] > c2[0] ? 1 : -1, tipX = p2[0] - dir;
+      const mk = (d, cls) => { const p = document.createElementNS(SVGNS, 'path'); p.setAttribute('d', d); p.setAttribute('class', cls + 'L-' + A.k + (me ? '' : ' far')); sv.append(p); };
+      mk('M' + pt(p1[0], p1[1]) + 'C' + pt(c1[0], c1[1]) + ' ' + pt(c2[0], c2[1]) + ' ' + pt(tipX - dir * 6, p2[1]), '');
+      mk('M' + pt(tipX, p2[1]) + 'L' + pt(tipX - dir * 9, p2[1] - 5.5) + 'L' + pt(tipX - dir * 9, p2[1] + 5.5) + 'Z', 'tip-a ');
+      if (!me) return;
+      // the label takes the first free spot along the line; with none free the arrow speaks alone (the card lists the links)
+      const lab = el('span', {class:'L-' + A.k, text:a === selId ? t('edgeNeeds') : t('edgeUsed')}), same = Math.abs(A.x - B.x) < 8;
+      pl.append(lab);
+      const w = lab.offsetWidth / 2 + 2, h = lab.offsetHeight / 2 + 1;
+      const spot = [.5, .4, .6, .3, .7, .2, .8].map(u => { const v = 1 - u, at = i => v * v * v * p1[i] + 3 * v * v * u * c1[i] + 3 * v * u * u * c2[i] + u * u * u * p2[i]; return [same ? Math.min(at(0), A.x - w - 8) : at(0), at(1)]; })
+        .find(([x, y]) => !Object.keys(nodes).some(n => x + w > nodes[n].x - 4 && x - w < nodes[n].x + nodes[n].w + 4 && y + h > nodes[n].y && y - h < nodes[n].y + nodes[n].h) && !taken.some(q => Math.abs(q[0] - x) < w + q[2] && Math.abs(q[1] - y) < h + q[3]));
+      if (!spot) { lab.remove(); return; }
+      taken.push([spot[0], spot[1], w, h]);
+      lab.style.left = spot[0] + 'px'; lab.style.top = spot[1] + 'px';
+    });
   }
 
   function textPane(k, label){ const sec = view(k, label), pane = el('div', {class:'pane text'}); sec.append(pane); pane.addEventListener('scroll', hideTip, {passive:true}); return pane; }
@@ -2368,9 +2622,9 @@ dialog::backdrop{background:transparent}
       if (p) {
         box = tank(p);
         box.querySelector('.nm').textContent = str(s.name) || str(p.name);
-        if (s.text) box.insertBefore(el('span', {class:'st-txt', text:str(s.text)}), box.querySelector('.meta'));
+        if (s.text) box.querySelector('.meta').before(el('span', {class:'st-txt', text:str(s.text)}));
       } else {
-        box = el('div', {class:'tank ghost'}, [el('span', {class:'nm', text:str(s.name) || str(s.id)}), s.text ? el('span', {class:'st-txt', text:str(s.text)}) : null]);
+        box = el('div', {class:'tank ghost L-tool', 'data-n':1}, [el('span', {class:'node'}, [el('span', {class:'nm', text:str(s.name) || str(s.id)}), s.text ? el('span', {class:'st-txt', text:str(s.text)}) : null])]);
       }
       fl.append(el('div', {class:'step'}, [el('span', {class:'kind k-' + str(s.kind), text:tm('kinds', s.kind, str(s.kind))}), box]));
     });
@@ -3011,23 +3265,23 @@ dialog::backdrop{background:transparent}
     return t('askBreakP', m, ref, cust());
   }
   function askBlock(p){
-    const out = el('textarea', {class:'ask-out', id:'ask-out', readOnly:true, rows:4, hidden:true, 'aria-label':t('askOut')});
+    const out = el('textarea', {class:'ask-out', id:'ask-out', readOnly:true, rows:3, hidden:true, 'aria-label':t('askOut')});
     const qs = el('div', {class:'qs'});
     ['askWhy', 'askLive', 'askBreak'].forEach(k => {
       const b = el('button', {type:'button', 'data-ask':k, text:t(k)});
       b.addEventListener('click', () => { out.value = askPrompt(k, p); out.hidden = false; copyText(out, b); });
       qs.append(b);
     });
-    return el('section', {class:'ask', 'aria-labelledby':'ask-h'}, [el('h3', {id:'ask-h', text:t('askTitle')}), el('p', {class:'muted small', text:t('askHint')}), qs, out]);
+    return el('section', {class:'ask L-tool', 'aria-labelledby':'ask-h'}, [el('h3', {id:'ask-h', text:t('askTitle')}), el('p', {class:'muted small', text:t('askHint')}), qs, out]);
   }
-  function openSheet(p){
+  function openSheet(p, quiet){
     if (!p) return;
     hideTip();
-    const c = $('sheet-c'); c.replaceChildren();
-    const close = el('button', {type:'button', class:'x', text:t('close')});
-    close.addEventListener('click', closeSheet);
-    const n = lvl(p), cl = ceil(p);
-    const head = [close, el('p', {class:'eyebrow', text:colName(p.col) + ' \u00b7 ' + laneName(p.lane)}), el('h2', {id:'sheet-t', text:str(p.name) || str(p.id)})];
+    const n = lvl(p), cl = ceil(p), k = laneK(p), id = str(p.id), head = [], body = [];
+    const tags = el('div', {class:'tags'}, [el('span', {class:'ln'}, [icon(k), laneShort(k)]), el('span', {text:levelName(n) + ' ' + n + '/' + cl})]);
+    if (p.leak) tags.append(el('span', {class:'lk'}, [drop(), t('leakTitle')]));
+    if (p.proposal) tags.append(el('span', {text:t('proposalTag')}));
+    let screens = null;
     // the screens that show this piece, as they are today
     const onScreens = screensOfPiece(p.id);
     if (onScreens.length) {
@@ -3041,7 +3295,7 @@ dialog::backdrop{background:transparent}
         if (caps.length > 1) { const more = el('button', {type:'button', class:'lnk', text:t('morePics', caps.length - 1)}); more.addEventListener('click', () => openGallery(caps, (k0 + 1) % caps.length)); capt.append(' \u00b7 ', more); }
       }
       fig.append(capt);
-      head.push(fig);
+      screens = fig;
     }
     if (p.proposal) head.push(el('p', {class:'prop', text:t('proposal')}));
     const dz = obj(p.decision);
@@ -3068,12 +3322,13 @@ dialog::backdrop{background:transparent}
       el('b', {text:t('nextBox', str(s.n), str(tm('nextKinds', s.kind, str(s.kind))).toLowerCase(), str(s.title))}),
       obj(s.here)[str(p.id)] ? el('span', {text:str(obj(s.here)[str(p.id)])}) : null
     ])));
-    const g = el('div', {class:'gauge'}, [el('span', {text:t('gauge', levelName(n), n, cl)}), el('i')]);
-    g.style.setProperty('--f', fill(p));
-    const dl = el('dl');
-    const row = (label, body) => { if (body === null || body === undefined || body === '') return; dl.append(el('div', {}, [el('dt', {text:label}), el('dd', {}, [body])])); };
-    row(t('what'), str(p.what));
-    row(p.proposal ? t('howProposal') : t('how'), str(p.how));
+    // the rest of the card, folded by question; print and export open every fold
+    let dl = null;
+    const fold = label => { dl = el('dl'); dl._d = el('details', {open:exportMode}, [el('summary', {text:label}), dl]); };
+    const unfold = () => { if (dl.children.length) body.push(dl._d); };
+    const row = (label, x) => { if (x === null || x === undefined || x === '') return; dl.append(el('div', {}, [label ? el('dt', {text:label}) : null, el('dd', {}, [x])])); };
+    fold(p.proposal ? t('howProposal') : t('how')); row('', str(p.how)); unfold();
+    fold(t('accTech'));
     const techs = arr(p.tech);
     if (techs.length) {
       const ul = el('ul', {class:'tec'});
@@ -3082,7 +3337,8 @@ dialog::backdrop{background:transparent}
     }
     const why = asList(p.why);
     if (why.length) row(t('why'), list(why));
-    row(t('who'), str(p.who));
+    row(t('who'), str(p.who)); unfold();
+    fold(t('accProof'));
     if (p.plan) row(t('plan'), isHttps(str(p.plan)) ? ext(str(p.plan), str(p.plan)) : str(p.plan));
     if (p.live && typeof p.live === 'object') {
       const lv = p.live, proof = el('span', {text:t('liveProof', fmtDate(lv.d), str(lv.how))});
@@ -3111,6 +3367,8 @@ dialog::backdrop{background:transparent}
       });
       row(t('tickets'), lt);
     }
+    unfold();
+    fold(t('files'));
     const files = arr(p.files);
     if (files.length) {
       const la = el('ul');
@@ -3121,37 +3379,105 @@ dialog::backdrop{background:transparent}
       row(repo ? t('filesRepo') : t('files'), la);
     }
     if (p.snippet) row(t('snippet'), el('pre', {text:str(p.snippet)}));
+    unfold();
+    fold(t('said'));
     const said = arr(p.said).filter(q => q && typeof q === 'object' && q.q);
     if (said.length) {
       const box = el('div');
       said.forEach(q => box.append(el('blockquote', {}, [el('p', {text:'\u201c' + str(q.q) + '\u201d'}), el('p', {class:'by', text:'\u2014 ' + [str(q.who), str(q.src)].filter(Boolean).join(' \u00b7 ')})])));
-      row(t('said'), box);
+      row('', box);
     }
-    row(t('missing'), str(p.missing));
+    unfold();
+    fold(t('missing'));
+    row('', str(p.missing));
     if (p.unverified) row(t('unverified'), str(p.unverified));
+    unfold();
+    fold(t('links'));
     const links = el('ul');
     arr(p.deps).forEach(d => { const o = pcBy[str(d)]; if (o) links.append(el('li', {}, [t('needs'), pieceLink(o)])); });
     pieces.filter(o => arr(o.deps).map(str).indexOf(str(p.id)) >= 0).forEach(o => links.append(el('li', {}, [t('usedBy'), pieceLink(o)])));
-    if (links.children.length) row(t('links'), links);
-    c.append.apply(c, head.concat([g, askBlock(p), dl]));
-    if (exportMode) {
-      // export: the card is laid out whole beside the map, not as a scrolling modal
-      if (!sheet.open) { try { sheet.show(); } catch (e) { sheet.setAttribute('open', ''); } }
-      writeExportSize();
-      return;
-    }
-    if (!sheet.open) { try { sheet.showModal(); } catch (e) { sheet.setAttribute('open', ''); } }
-    sheet.scrollTop = 0;
-    close.focus();
+    if (links.children.length) row('', links);
+    unfold();
+    // first what it is and where it stands, then the folds
+    const f0 = arr(p.files)[0], cm = obj(p.commit), src = el('div', {class:'srcbox'}, [el('h3', {text:t('source')})]);
+    if (f0) { const path = str(Array.isArray(f0) ? f0[0] : f0), ref = str(Array.isArray(f0) ? f0[1] : '') || branch; src.append(el('div', {}, [repoLink('/blob/' + encodeURI(ref) + '/' + encodeURI(path.replace(/^\/+/, '')), path)])); }
+    else src.append(el('div', {text:t('noCode')}));
+    if (cm.h) src.append(el('div', {text:(str(cm.ref) || branch) + ' @ ' + str(cm.h).slice(0, 7) + ' \u00b7 ' + fmtDate(cm.d)}));
+    const big = (label, q) => el('span', {}, [label, el('b', {text:String(q)})]);
+    const reach = el('div', {class:'reach2'}, [big(t('reachUp'), Object.keys(walk(id, needsOf)).length), big(t('reachDown'), Object.keys(walk(id, usersOf)).length)]);
+    const lead = p.what ? el('div', {class:'lead'}, [el('h3', {text:t('what')}), el('p', {text:str(p.what)})]) : null;
+    showCard({eyebrow:colName(p.col) + ' \u00b7 ' + laneShort(k), title:str(p.name) || id, tags:tags, cls:'L-' + k, sel:id, quiet:quiet === true, foot:askBlock(p), body:[lead].concat(head, [screens, src, reach], body)});
   }
-  function closeSheet(){ try { sheet.close(); } catch (e) { sheet.removeAttribute('open'); } }
-  sheet.addEventListener('click', e => { if (e.target === sheet) closeSheet(); });
-  // a closed card leaves the address on the journey, so switching language does not open it again
-  sheet.addEventListener('close', () => {
-    if (exportMode || window.location.hash.indexOf('#card/') !== 0) return;
-    try { window.history.replaceState(null, '', window.location.pathname + window.location.search + '#journey'); } catch (e) { /* keeps the address */ }
-  });
-
+  // the card of a step: what the person does and touches there, and why some lanes have no piece
+  function openStep(col, i){
+    hideTip();
+    const bits = [], why = obj(notes[str(col.k)]), ul = el('dl');
+    const lead = (h, x) => { if (x) bits.push(el('div', {class:'lead'}, [el('h3', {text:h}), el('p', {text:str(x)})])); };
+    lead(t('subAction', cust()), col.action); lead(t('subEvidence', cust()), col.evidence);
+    Object.keys(why).forEach(k => ul.append(el('div', {}, [el('dt', {text:laneShort(k)}), el('dd', {text:str(why[k])})])));
+    if (ul.children.length) bits.push(el('details', {open:true}, [el('summary', {text:t('emptyLanes')}), ul]));
+    showCard({eyebrow:t('stepN', i + 1), title:str(col.name) || str(col.k), cls:'plain', sel:null, body:bits, at:i});
+  }
+  function showCard(o){
+    const c = $('sheet-c'), x = el('button', {type:'button', class:'x', 'aria-label':t('close'), title:t('close')}, [icon('close')]);
+    x.addEventListener('click', closeSheet);
+    const grip = el('div', {class:'grip'}, [x]), was = sheet.open;
+    if (!was) backTo = document.activeElement;
+    sheet.className = o.cls;
+    c.replaceChildren(grip, el('div', {class:'hd'}, [el('p', {class:'eyebrow', text:o.eyebrow}), el('h2', {id:'sheet-t', text:o.title}), o.tags || null]), el('div', {class:'bd2', tabIndex:0}, o.body));
+    if (o.foot) c.append(o.foot);
+    selId = o.sel;
+    if (!was) { try { sheet.show(); } catch (e) { sheet.setAttribute('open', ''); } }
+    if (exportMode) { writeExportSize(); return; }
+    document.documentElement.classList.add('card-open');
+    dragCard(grip);
+    paintReach();
+    placeCard(o.at);
+    if (!o.quiet) x.focus({preventScroll:true});   // a card opened by a link or a language switch does not take the focus
+    if (current === 'journey' && o.sel) { try { window.history.replaceState(null, '', window.location.pathname + window.location.search + '#card/' + encodeURIComponent(o.sel)); } catch (e) { /* keeps the address */ } }
+  }
+  const narrow = () => window.innerWidth <= 860;
+  // the card stays on the right; it moves to the left only when it would cover the piece it is about
+  function placeCard(at){
+    if (!sheet.open || exportMode) return;
+    const host = current === 'journey' ? bpScroll : panels[current];
+    if (!host) return;
+    const r = host.getBoundingClientRect(), w = sheet.offsetWidth, tk = current === 'journey' && selId ? bpScroll.querySelector('.tank[aria-pressed="true"]') : null;
+    if (tk) bringIn(tk, r);
+    const head = at != null && bpScroll ? bpScroll.querySelectorAll('.colb')[at] : null, q = (tk || head) ? (tk || head).getBoundingClientRect() : null;
+    sheet.style.top = r.top + 12 + 'px';
+    sheet.style.maxHeight = Math.max(220, r.height - 24) + 'px';
+    const lab = current === 'journey' ? bpScroll.querySelector('.lab') : null, left = r.left + (lab ? lab.offsetWidth * fitS : 0) + 10;   // beside the lane names, which stay readable
+    sheet.style.left = (q && q.right > r.right - w - 28 && q.left > left + w + 16 ? left : r.right - w - 12) + 'px';
+    drawReach();
+  }
+  // scrolls the map just enough to show the piece clear of the pinned step and lane names (and, on a phone, of the card)
+  function bringIn(tk, r){
+    const q = tk.getBoundingClientRect(), lab = bpScroll.querySelector('.lab'), hd = bpScroll.querySelector('.head');
+    const L = r.left + (lab ? lab.offsetWidth * fitS : 0) + 12, T0 = r.top + (hd ? hd.offsetHeight * fitS : 0) + 14, B = narrow() ? Math.min(r.bottom, sheet.getBoundingClientRect().top) - 14 : r.bottom - 18;
+    const dx = q.left < L ? q.left - L : q.right > r.right - 14 ? q.right - r.right + 14 : 0, dy = q.top < T0 || q.height > B - T0 ? q.top - T0 : q.bottom > B ? q.bottom - B : 0;
+    if (dx || dy) bpScroll.scrollBy({left:dx, top:dy, behavior:'auto'});
+  }
+  function dragCard(g){
+    g.addEventListener('pointerdown', e => {
+      if (narrow() || e.target.closest('button')) return;
+      const r = sheet.getBoundingClientRect(), ox = e.clientX - r.left, oy = e.clientY - r.top;
+      try { g.setPointerCapture(e.pointerId); } catch (x) { /* the drag still follows the pointer over the grip */ }
+      const mv = v => { sheet.style.left = Math.max(4, Math.min(window.innerWidth - r.width - 4, v.clientX - ox)) + 'px'; sheet.style.top = Math.max(4, Math.min(window.innerHeight - 80, v.clientY - oy)) + 'px'; };
+      const up = () => { g.removeEventListener('pointermove', mv); g.removeEventListener('pointerup', up); g.removeEventListener('pointercancel', up); };
+      g.addEventListener('pointermove', mv); g.addEventListener('pointerup', up); g.addEventListener('pointercancel', up);
+    });
+  }
+  function closeSheet(){
+    if (!sheet.open) return;
+    const inside = sheet.contains(document.activeElement);
+    try { sheet.close(); } catch (e) { sheet.removeAttribute('open'); }
+    document.documentElement.classList.remove('card-open');
+    selId = null; paintReach();
+    if (inside && backTo && backTo.isConnected) backTo.focus({preventScroll:true});
+    // a closed card leaves the address on the journey
+    if (!exportMode && window.location.hash.indexOf('#card/') === 0) { try { window.history.replaceState(null, '', window.location.pathname + window.location.search + '#journey'); } catch (e) { /* keeps the address */ } }
+  }
   // ---- export size: what a headless capture reads with --dump-dom -------
   function writeExportSize(){
     if (!exportMode) return;
@@ -3181,7 +3507,8 @@ dialog::backdrop{background:transparent}
     else if (h.indexOf('scores/') === 0) { eid = h.slice(7); h = 'scores'; }
     let v = names.indexOf(h) >= 0 ? h : 'journey';
     if (exportMode) v = 'journey';
-    if (deep) setTimeout(() => openSheet(deep), 0);
+    if (!deep && !exportMode) closeSheet();
+    if (deep) setTimeout(() => openSheet(deep, true), 0);
     current = v;
     if (sid !== null && v === 'screens') pickScreen(sid);
     if (eid !== null && v === 'scores') pickEval(eid);
@@ -3192,6 +3519,7 @@ dialog::backdrop{background:transparent}
     const w = $('waiting');
     if (w) { if (v === 'decisions') w.setAttribute('aria-current', 'page'); else w.removeAttribute('aria-current'); }
     hideTip();
+    if (v === 'journey') layoutFit();
     drawGraph();
     writeExportSize();
   }
@@ -3214,6 +3542,8 @@ dialog::backdrop{background:transparent}
   function render(){
     try { document.documentElement.lang = lang === 'pt' ? 'pt-BR' : 'en'; } catch (e) { /* ignore */ }
     hideTip();
+    // the open card comes back in the new language
+    const keep = sheet.open && selId ? pcBy[selId] : null, seen = bpScroll ? [bpScroll.scrollLeft, bpScroll.scrollTop] : null, was = current;
     if (sheet.open) closeSheet();
     if (gal && gal.open) closeGallery();
     const app = $('app');
@@ -3241,6 +3571,8 @@ dialog::backdrop{background:transparent}
     paintDecisions();
     paintCount();
     show();
+    if (seen && bpScroll) bpScroll.scrollTo(seen[0], seen[1]);
+    if (keep && current === was) openSheet(keep, true);
   }
 
   // ---- print: the export layout, scaled to the width of a landscape page --
@@ -3248,6 +3580,8 @@ dialog::backdrop{background:transparent}
   window.addEventListener('beforeprint', () => {
     if (exportMode || !xcss) return;
     const root = document.documentElement, app = $('app');
+    if (fitOn) { fitOn = false; layoutFit(); }
+    document.querySelectorAll('.sheet details:not([open])').forEach(d => { d.open = true; d._p = true; });
     root.classList.add('export'); xcss.media = 'all';
     const target = current === 'journey' ? $('mapa') : app;
     const w = target ? target.scrollWidth + 32 : 0;
@@ -3257,20 +3591,23 @@ dialog::backdrop{background:transparent}
   window.addEventListener('afterprint', () => {
     if (exportMode) return;
     document.documentElement.classList.remove('export');
+    document.querySelectorAll('.sheet details').forEach(d => { if (d._p) { d.open = false; d._p = false; } });
     const app = $('app'); if (app) app.style.zoom = '';
   });
 
   // ---- the How to read panel closes on a click outside it or on Escape ---
   document.addEventListener('click', e => { document.querySelectorAll('details.como[open]').forEach(d => { if (!d.contains(e.target)) d.open = false; }); });
   document.addEventListener('keydown', e => {
-    if (e.key !== 'Escape') return;
+    if (e.key !== 'Escape' || (gal && gal.open)) return;
+    if (!tip.hidden && !sheet.open) hideTip();
+    if (!document.querySelector('details.como[open]')) { closeSheet(); return; }
     document.querySelectorAll('details.como[open]').forEach(d => { d.open = false; const s = d.querySelector('summary'); if (s) s.focus(); });
   });
 
   window.addEventListener('hashchange', show);
-  window.addEventListener('resize', () => { drawGraph(); writeExportSize(); });
+  window.addEventListener('resize', () => { if (current === 'journey') layoutFit(); placeCard(); drawGraph(); writeExportSize(); });
   render();
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { drawGraph(); writeExportSize(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (current === 'journey') layoutFit(); drawGraph(); writeExportSize(); });
   window.addEventListener('load', writeExportSize);
 })();
 </script>
